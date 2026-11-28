@@ -1,0 +1,100 @@
+# tau2-bench (retail) for the single-agent line — implementation notes
+
+Branch `tau-bench` (from `workflow-integration`). Every number here is marked **[run]** (measured in this
+repo) or **[inferred]** (read from code/data or derived).
+
+## T1. Setup (part 1)
+
+- tau2-bench cloned to `third_party/tau2-bench` (gitignored), commit `768f3d8f` (2026-11-19 merge, package
+  `tau2` 2.0.0). Installed with `uv sync --frozen --extra dev` into a separate env
+  `/mnt/rds/VipinRDS/VipinRDS/users/yxs1432/envs/tau2` (Python 3.12.9). `tau2 check-data` OK [run].
+  The benchmark's core tests: 1653 passed, 8 skipped, 1 failed (`tests/test_cli_output.py::test_help_is_only_help[--help]`,
+  CLI help-text formatting; unrelated to simulation/evaluation; stopped at the first failure with -x) [run].
+- **Retail domain** [inferred from data/code]:
+  - 114 tasks (`data/tau2/domains/retail/tasks.json`); the repo ships its own split `train` 74 / `test` 40.
+  - 15 agent tools. Change the DB (ToolType.WRITE, 7): `cancel_pending_order`, `exchange_delivered_order_items`,
+    `modify_pending_order_address`, `modify_pending_order_items`, `modify_pending_order_payment`,
+    `modify_user_address`, `return_delivered_order_items`.
+    Read-only (READ, 7): `find_user_id_by_name_zip`, `find_user_id_by_email`, `get_order_details`,
+    `get_product_details`, `get_item_details`, `get_user_details`, `list_all_product_types`. Generic: `calculate`,
+    `transfer_to_human_agents`. The user simulator has no tools in retail.
+  - Judging (`tau2/evaluator/evaluator.py`, EvaluationType.ALL): reward = product over the task's `reward_basis`.
+    Retail: 112 tasks `["DB", "NL_ASSERTION"]`, 2 tasks `["DB"]`. DB check = replay the conversation's tool calls on
+    a fresh DB and compare its hash with the DB after replaying the expected actions. NL assertions (only 40/114
+    tasks actually have any; the others score 1 on that factor) are graded by an LLM judge,
+    `DEFAULT_LLM_NL_ASSERTIONS = gpt-5.4-mini-2026-03-17` (reasoning_effort low) — an **external OpenAI model**.
+    A conversation that does not end by agent/user stop scores 0. Expected actions are *not* matched directly
+    (ACTION is in no retail reward basis).
+  - Services: none beyond plain Python (in-memory pydantic DB from `db.json`, 2.8 MB). Only the NL judge needs an
+    external API (and a key) — see T2.
+- **Local model through the OpenAI-compatible endpoint.** vLLM 0.19.0 tool calling for Qwen3:
+  `--enable-auto-tool-choice --tool-call-parser hermes --reasoning-parser qwen3` (added to the otherwise unchanged
+  server flags: `--dtype bfloat16 --max-model-len 40960 --kv-cache-dtype fp8 --gpu-memory-utilization 0.90
+  --enable-prefix-caching --seed 0`), same on every server, H200 only: `slurm/tau_serve_and_run.sbatch`.
+- **How our code plugs in (no benchmark file is modified).** `tau/llm.py` replaces the module attribute
+  `tau2.utils.llm_utils.completion` (the single LiteLLM call that tau2's `generate` makes for agent, user simulator
+  and NL judge) at run time with `LocalCompletion`: local model only (anything else raises), cache, routing by task
+  over N identical servers, per-conversation accounting by role. Agents are registered through tau2's registry
+  (`registry.register_agent_factory`); B0 is tau2's own `llm_agent`, unchanged. Conversations are built and run with
+  tau2's `build_text_orchestrator` + `run_simulation` (its loop, max_steps 200, max_errors 10, evaluator).
+- **Settings.** Agent (all methods, incl. every extra model step): thinking on, temperature 0.7, max_tokens 16384.
+  User simulator (fixed, never changed between methods): thinking off, temperature 0.0 (tau2's default user
+  temperature), max_tokens 4096. Both get the trial seed (tau2 sets `llm_args["seed"]` of agent and user to the
+  trial seed). vLLM applies Qwen3's generation_config defaults (top_p 0.95, top_k 20) to unset fields [inferred].
+  Trial seeds = what `tau2 run --num-trials 4` uses with its default seed 300: `random.seed(300);
+  [randint(0, 10**6) for _ in range(4)]`. Same seeds for every method (common random numbers: identical requests
+  are shared across methods through the cache, e.g. every H method's first proposal at a step equals B0's call).
+- **Agent tokens vs user tokens**: every call carries its role (`metadata.tau_role`, not sent, not in the key):
+  agent-side roles `agent`, `agent_vote`, `h1_check`, `h2_plan`, `h3_check`; user `user`. Reported separately.
+- **No task information reaches an agent.** tau2 passes `task=` to every agent factory (its GT agent uses it); our
+  factory drops it. `tests/tau/test_no_leak.py` runs all methods on 6 test tasks with a scripted fake model and
+  fails if any agent-side prompt contains an expected action (id, arguments, argument values ≥ 6 chars), an NL
+  assertion, a communicate_info item or the simulator's hidden instructions (strings also present in the public
+  policy/tool schemas are exempt); a second test checks that the detector catches a prompt with the criteria in it.
+- **Cache**: key = sha256(model alias, cleaned message list, tools, tool_choice, settings incl. seed, tag
+  `kvfp8-h200`); record = raw OpenAI response; first write wins across processes (lockf + link,
+  `tests/tau/test_cache_race.py`, local disk and repo NFS). `tests/tau/test_replay.py`: all 6 methods × 2 tasks × 2
+  trials against a fake server whose replies carry random nonces, then replayed with `--cache-only` and no server:
+  identical messages, tool calls, rewards and accounting. All 5 tau tests pass [run].
+- **Context limit**: if a prompt plus max_tokens exceeds 40960, the same request is resent with the answer budget cut
+  to what fits; with < 1024 tokens left the conversation ends as `limit_reached`.
+- **Splits** (`configs/tau_retail_splits.json`, seed 20261128, random shuffle of the 114 ids): test 40, train 30,
+  heldout 30, final_test 14 (untouched). Our test split differs from the repo's own `test` split. Airline/telecom
+  unused.
+
+## T2. NL-assertion judge (decision 2026-11-28, user)
+
+The official judge (gpt-5.4-mini, official settings unchanged) is used, with a key the user sets in the
+environment; the key is never read, printed or stored by our code (`tau/score.py` only checks it is set and stops
+otherwise). Conversations are scored inside the run with the DB check only (EvaluationType.ENV, no judge); the
+official reward (EvaluationType.ALL = DB × NL) is computed afterwards by `tau/score.py` with tau2's own
+`evaluate_simulation` on the saved trajectories. The judge is the only model allowed off-cluster
+(`LocalCompletion(external_models=...)`), cached (one call per conversation grades all its assertions, as the
+official code does; key = judge model + its prompt, which is a fixed function of the assertions and the rendered
+trajectory; trajectory sha256 recorded in scores.jsonl). Judge calls/tokens in `judge_usage.json`.
+Primary metric: official reward; also DB-only, and both on tasks with / without NL assertions
+(test split: 11 of 40 tasks have NL assertions [inferred]).
+
+## T3. Metrics and ending categories (fixed before any run)
+
+Success = reward 1 (mean over trials, then over tasks). Ending of a failed conversation, first match:
+`limit_reached` (max_steps / too_many_errors / timeout / context limit), `malformed_tool_call` (a tool call left
+as unparsed `<tool_call>` text, a JSON-decode crash, or a tool error for an unknown tool / bad arguments),
+`wrong_final_db` (DB check false), `other` (DB right but NL assertion failed, agent/user protocol errors, crashes).
+Tool calls = executed agent tool calls; turns = customer messages; model calls / tokens per conversation by role.
+
+## T4. Methods (part 3) — prompts in `tau/prompts/`, written once
+
+See `tau/agents.py`. H1 policy check, H2 plan first (plan after the first customer message, added to the system
+prompt), H3 argument check (records re-read by code with the read-only tools: order, its user, every item id), H4
+= H1 then H3 on each proposal with 2 revisions in total, B1 = 3 samples per agent step, majority by exact action
+(tool name + arguments, or whitespace-normalised text), ties → first sample (= B0's call). Revisions are passed
+as a `<review>` block appended to the system prompt for that call (Qwen3's template allows system text only at
+the start). A verdict line that cannot be parsed counts as ALLOW/MATCH. B1 is "token-matched" only nominally: it
+uses about 3× B0's agent tokens; the actual ratios are reported.
+
+## T5. Compute
+
+H200, partition aiscii. When this work started the account already had 8 jobs (other work; 4 GPUs held), above
+the 6-job limit, so nothing was submitted until the count dropped below 6; each submission uses at most 6 minus
+the GPUs already held. No Farm search was running from this line of work (none was ever started).
