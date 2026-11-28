@@ -83,7 +83,7 @@ API=$(for i in $(seq 0 $((NGPU - 1))); do printf "http://127.0.0.1:%d/v1," $((BA
 echo "=== READY $API"
 start=$(date +%s)
 TAU_ENV=${TAU_ENV:-/mnt/rds/VipinRDS/VipinRDS/users/yxs1432/envs/tau2}
-LITELLM_LOCAL_MODEL_COST_MAP=True "$TAU_ENV/bin/python" "$@" --api-base "$API" 2>&1 | tee "$OUT/driver.log"
+LITELLM_MODE=PRODUCTION LITELLM_LOCAL_MODEL_COST_MAP=True "$TAU_ENV/bin/python" "$@" --api-base "$API" 2>&1 | tee "$OUT/driver.log"
 rc=${PIPESTATUS[0]}
 echo "=== driver exited rc=$rc after $(( $(date +%s) - start ))s; stopping servers"
 exit "$rc"

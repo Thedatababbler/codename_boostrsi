@@ -75,6 +75,10 @@ trajectory; trajectory sha256 recorded in scores.jsonl). Judge calls/tokens in `
 Primary metric: official reward; also DB-only, and both on tasks with / without NL assertions
 (test split: 11 of 40 tasks have NL assertions [inferred]).
 
+LiteLLM loads a `.env` file on import unless `LITELLM_MODE=PRODUCTION`; our driver and job script set it, so no
+`.env` (an empty one appeared in the repo root on 2026-11-28, not created by this work; never opened, gitignored)
+is ever read.
+
 ## T3. Metrics and ending categories (fixed before any run)
 
 Success = reward 1 (mean over trials, then over tasks). Ending of a failed conversation, first match:

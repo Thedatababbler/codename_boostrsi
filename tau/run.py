@@ -27,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TAU2 = ROOT / "third_party" / "tau2-bench"
 os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")   # no download of LiteLLM's price list
+os.environ["LITELLM_MODE"] = "PRODUCTION"                       # LiteLLM must not load any .env file (credentials)
 os.environ.setdefault("TAU2_DATA_DIR", str(TAU2 / "data"))
 sys.path[:0] = [str(ROOT)]
 
