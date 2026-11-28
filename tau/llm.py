@@ -156,10 +156,6 @@ def request_key(model: str, messages: list[dict], tools, tool_choice, settings: 
     return hashlib.sha256(blob.encode()).hexdigest()
 
 
-_CTX_RE = re.compile(r"(\d+)\s+(?:input\s+)?tokens?\s+in\s+the\s+messages|prompt\s+(?:contains|has)\s+(?:at\s+least\s+)?(\d+)"
-                     r"|(\d+)\s+input\s+tokens", re.I)
-
-
 class LocalCompletion:
     def __init__(self, cache_dir: str, api_bases: list[str], tag: str, call_log: str | None = None,
                  cache_only: bool = False, timeout: float = 1800.0, min_answer_tokens: int = 1024,
@@ -261,26 +257,37 @@ class LocalCompletion:
         url = self.bases[srv] + "/chat/completions"
         mt = body.get("max_tokens")
         t0 = time.time()
-        for attempt in range(6):
+        attempt = cuts = 0
+        resp = None
+        while resp is None:
             try:
                 resp = _post(url, body, self.timeout)
-                break
             except urllib.error.HTTPError as e:
                 text = e.read().decode("utf-8", "replace")
-                n = _prompt_tokens_from_error(text) if e.code == 400 else None
-                if n is not None and mt:
-                    room = MAX_MODEL_LEN - n - 16
-                    if room < self.min_answer:
-                        raise ContextLimit(f"prompt {n} tokens leaves {room} < {self.min_answer}") from None
-                    body["max_tokens"] = room          # same request, the answer budget cut to what fits
+                n, exact = _prompt_tokens_from_error(text) if e.code == 400 else (None, False)
+                if n is not None and mt and cuts < 4:
+                    cuts += 1
+                    if exact:                          # same request, the answer budget cut to what fits
+                        room = MAX_MODEL_LEN - n - 16
+                        if room < self.min_answer:
+                            raise ContextLimit(f"prompt {n} tokens leaves {room} < {self.min_answer}") from None
+                        body["max_tokens"] = room
+                    elif body.get("max_tokens") != self.min_answer:
+                        body["max_tokens"] = self.min_answer   # count not exact: try the smallest answer budget
+                    else:
+                        raise ContextLimit(f"prompt longer than {MAX_MODEL_LEN - self.min_answer} tokens") from None
                     continue
+                if n is not None:
+                    raise ContextLimit(text[:300]) from None
                 if e.code >= 500 and attempt < 5:
-                    time.sleep(5 * (attempt + 1))
+                    attempt += 1
+                    time.sleep(5 * attempt)
                     continue
                 raise RuntimeError(f"HTTP {e.code}: {text[:500]}") from None
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
                 if attempt < 5:
-                    time.sleep(10 * (attempt + 1))
+                    attempt += 1
+                    time.sleep(10 * attempt)
                     continue
                 raise RuntimeError(f"server {url} unreachable: {e}") from None
         dt = time.time() - t0
@@ -303,13 +310,18 @@ def _post(url: str, body: dict, timeout: float) -> dict:
         return json.loads(r.read())
 
 
-def _prompt_tokens_from_error(text: str) -> int | None:
-    if "context length" not in text and "max_model_len" not in text and "maximum" not in text:
-        return None
-    m = _CTX_RE.search(text)
-    if not m:
-        return None
-    return int(next(g for g in m.groups() if g))
+def _prompt_tokens_from_error(text: str) -> tuple[int | None, bool]:
+    """(prompt tokens, exact?) from vLLM's context-length errors; (None, False) for any other error.
+    vLLM 0.19 says '... your prompt contains [at least ]N input tokens ...' (exact unless 'at least'), or
+    '... your prompt contains N characters ...' (no token count: not exact)."""
+    if "maximum context length" not in text:
+        return None, False
+    m = re.search(r"contains (at least )?(\d+) input tokens", text) or re.search(r"request has (\d+) input tokens", text)
+    if m and m.re.pattern.startswith("contains"):
+        return int(m.group(2)), m.group(1) is None
+    if m:
+        return int(m.group(1)), True
+    return 0, False
 
 
 def _task_sort(t: str):

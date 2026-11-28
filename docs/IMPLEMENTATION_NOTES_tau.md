@@ -102,3 +102,26 @@ uses about 3× B0's agent tokens; the actual ratios are reported.
 H200, partition aiscii. When this work started the account already had 8 jobs (other work; 4 GPUs held), above
 the 6-job limit, so nothing was submitted until the count dropped below 6; each submission uses at most 6 minus
 the GPUs already held. No Farm search was running from this line of work (none was ever started).
+
+## T6. B0 calibration (part 2) and the stop
+
+Job 4323139: 2 × H200 (aiscii), 18 min 25 s = 0.61 GPU-h; 160 conversations (40 test tasks × 4 trials), 6051
+new model calls ≈ 9.9k calls per GPU-hour over the whole job incl. server start-up [run]. All numbers [run], reward
+= DB check (the official NL factor is pending the judge key; 14 of the 40 test tasks have NL assertions).
+
+- Success (mean over trials, then tasks) 0.350; solved in all 4 trials 0.15; tasks without NL assertions 0.317
+  (= official), tasks with NL 0.411 (official ≤ this). Official overall is therefore in [0.206, 0.350] [inferred].
+- Per conversation: agent tokens 202k (prompt + completion, thinking included), agent calls 21.9, user-simulator
+  tokens 47k, tool calls 6.7, customer turns 15.2. 0 truncated answers.
+- Endings: success 56, wrong final DB 87, limit reached 15 (all max_steps), malformed tool call 0, other 2.
+- The 2 "other" were a bug in our context-limit retry (tau/llm.py: an inexact 'at least N tokens' error looped
+  until a variable was unbound). Fixed + tests/tau/test_context_limit.py; the 2 units are removed from
+  runs/tau_retail/b0/checkpoint.jsonl (kept in checkpoint.with_crashes.jsonl) and will re-run from the cache.
+- Benchmark data warnings seen: some expected actions fail on the DB ("Error in golden actions
+  find_user_id_by_email ... User not found", "get_product_details ... Product not found") — tau2's own data.
+
+Step 8 (runs/tau_retail/b0/simulator_faults_first10.md): of the 6 failures among the first 10 tasks (trial 0), 3
+are caused by the simulator (50%; 4/6 if the mixed case counts). The dominant simulator defect with our fixed
+settings (Qwen3-14B, thinking off, temperature 0): it does not emit ###STOP### after the task is done and trades
+goodbyes with the agent until max_steps; 14 of the 15 max_steps endings are such loops and 5 of those had the
+correct final DB. **Step 9 stop rule met (simulator faults > 20% of failures): part 3 not started.**
