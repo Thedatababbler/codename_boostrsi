@@ -88,8 +88,14 @@ def main(argv=None):
     ap.add_argument("--run", action="append", required=True)
     ap.add_argument("--gpu-hours", type=float, default=None)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--exclude-tasks", default="", help="comma list of task ids dropped for every method "
+                    "(e.g. the B0-simulator-fault tasks)")
     args = ap.parse_args(argv)
     rows = load(args.run)
+    excl = {t for t in args.exclude_tasks.split(",") if t}
+    if excl:
+        rows = {k: r for k, r in rows.items() if k[1] not in excl}
+        print(f"excluded tasks: {sorted(excl, key=int)}")
     methods = sorted({m for m, _, _ in rows}, key=lambda m: (m != "B0", m != "B1_vote3", m))
     res = {"metrics": {}, "pairs": {}}
     for key in ("db_reward", "official"):
