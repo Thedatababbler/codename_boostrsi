@@ -101,7 +101,7 @@ uses about 3× B0's agent tokens; the actual ratios are reported.
 
 ## T5. Compute
 
-H200, partition aiscii. When this work started the account already had 8 jobs (other work; 4 GPUs held), above
+H200, partition aiscii. Clarified by the user 2026-11-29: only GPU jobs count toward the 6-job / 6-GPU limit; CPU-only jobs (SV, LV on compt327/compt335, pw_daily, wrap, paseo) do not. When this work started the account already had 8 jobs (other work; 4 GPUs held), above
 the 6-job limit, so nothing was submitted until the count dropped below 6; each submission uses at most 6 minus
 the GPUs already held. No Farm search was running from this line of work (none was ever started).
 
