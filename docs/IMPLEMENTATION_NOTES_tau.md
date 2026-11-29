@@ -184,3 +184,30 @@ with seed+1, then seed+2 (at most 2 retries, each its own cached request); every
 the simulator's tokens. If the last retry also fails the empty reply goes to tau2, which ends the conversation as
 before (simulator crash). Test: `tests/tau/test_sim_retry.py`. Go/no-go (user): simulator faults <= 20% of the
 failures in the same 10 conversations, <= 3 of 160 crashes, <= 5 of 160 goodbye loops -> part 3; otherwise stop.
+
+### T8 result: go/no-go rule NOT met (1 of 3), part 3 not started
+
+Job 4324606: 4 x H200 (aiscii, aisciit01), 10 min 26 s = 0.70 GPU-h, 2310 new calls (~3.3k per GPU-hour incl.
+start-up) [run]. Reward = DB check (official NL factor pending the judge).
+
+| B0 | sim off, T=0 (b0_simthink_off) | sim on, T=0 (b0_simthink_on_t0) | sim on, T=0.6 + guard (b0_simthink_on_t06) |
+|---|---|---|---|
+| success (DB) | 0.350 | 0.381 | 0.469 |
+| solved in all 4 trials | 0.15 | 0.23 | 0.23 |
+| tasks without NL (= official) | 0.317 | 0.317 | 0.385 |
+| tasks with NL (DB only) | 0.411 | 0.500 | 0.625 |
+| agent tokens / conv | 202k | 64.6k | 69.9k |
+| agent calls / conv | 21.9 | 9.0 | 9.8 |
+| simulator tokens / conv | 47k | 9.5k | 7.9k |
+| simulator calls / conv | n/a | 4.4 | 4.7 |
+| tool calls / conv | 6.7 | 5.1 | 6.2 |
+| customer turns / conv | 15.2 | 3.9 | 4.7 |
+| endings success / wrong DB / limit / malformed / other | 56/87/15/0/2 | 61/74/0/0/25 | 75/85/0/0/0 |
+| simulator crashes | 0 (2 crashes were our retry bug) | 25 | 0 |
+| simulator retries | - | - | 1 (cut_in_thinking, recovered at seed+1) |
+| step-limit endings / goodbye loops / loops with correct DB | 15/15/5 | 0/0/0 | 0/0/0 |
+| GPU-h | 0.61 (2 GPUs) | 0.73 (4) | 0.70 (4) |
+
+All [run]. Gate: crashes 0 <= 3 (met), goodbye loops 0 <= 5 (met), simulator faults among the failures of the 10
+pre-chosen conversations 1 of 3 = 33% > 20% (not met; runs/tau_retail/b0_simthink_on_t06/simulator_faults_first10.md;
+the verdict rests on task 8, which also has an agent share). Stopped as instructed.
