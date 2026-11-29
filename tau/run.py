@@ -35,11 +35,13 @@ from tau import llm as tl  # noqa: E402
 
 MODEL = f"openai/{tl.MODEL_ALIAS}"
 # Agent: thinking on, temperature 0.7 (user plan). User simulator: its own fixed settings, never changed between
-# methods: thinking off, temperature 0.0 (tau2's default user temperature), seeded with the trial seed.
+# methods: thinking on (user decision 2026-11-28, after the simulator-fault stop with thinking off), temperature 0.0
+# (tau2's default user temperature), max_tokens 16384 (as the agent: room for the thinking), seeded with the trial
+# seed. Only the reply text (not the thinking) enters tau2's conversation (vLLM's qwen3 reasoning parser).
 AGENT_ARGS = {"temperature": 0.7, "max_tokens": 16384,
               "extra_body": {"chat_template_kwargs": {"enable_thinking": True}}, "metadata": {"tau_role": "agent"}}
-USER_ARGS = {"temperature": 0.0, "max_tokens": 4096,
-             "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}, "metadata": {"tau_role": "user"}}
+USER_ARGS = {"temperature": 0.0, "max_tokens": 16384,
+             "extra_body": {"chat_template_kwargs": {"enable_thinking": True}}, "metadata": {"tau_role": "user"}}
 AGENT_ROLES = {"agent", "agent_vote", "h1_check", "h2_plan", "h3_check"}
 LIMIT_REASONS = {"max_steps", "too_many_errors", "timeout", "context_window_exceeded"}
 

@@ -38,8 +38,9 @@ repo) or **[inferred]** (read from code/data or derived).
   (`registry.register_agent_factory`); B0 is tau2's own `llm_agent`, unchanged. Conversations are built and run with
   tau2's `build_text_orchestrator` + `run_simulation` (its loop, max_steps 200, max_errors 10, evaluator).
 - **Settings.** Agent (all methods, incl. every extra model step): thinking on, temperature 0.7, max_tokens 16384.
-  User simulator (fixed, never changed between methods): thinking off, temperature 0.0 (tau2's default user
-  temperature), max_tokens 4096. Both get the trial seed (tau2 sets `llm_args["seed"]` of agent and user to the
+  User simulator (fixed, never changed between methods): thinking on, temperature 0.0 (tau2's default user
+  temperature), max_tokens 16384 (from 2026-11-28, see T7; the first B0 run, `runs/tau_retail/b0_simthink_off`, used
+  thinking off and max_tokens 4096). Only the simulator's reply text, not its thinking, enters the conversation. Both get the trial seed (tau2 sets `llm_args["seed"]` of agent and user to the
   trial seed). vLLM applies Qwen3's generation_config defaults (top_p 0.95, top_k 20) to unset fields [inferred].
   Trial seeds = what `tau2 run --num-trials 4` uses with its default seed 300: `random.seed(300);
   [randint(0, 10**6) for _ in range(4)]`. Same seeds for every method (common random numbers: identical requests
@@ -116,12 +117,27 @@ new model calls ≈ 9.9k calls per GPU-hour over the whole job incl. server star
 - Endings: success 56, wrong final DB 87, limit reached 15 (all max_steps), malformed tool call 0, other 2.
 - The 2 "other" were a bug in our context-limit retry (tau/llm.py: an inexact 'at least N tokens' error looped
   until a variable was unbound). Fixed + tests/tau/test_context_limit.py; the 2 units are removed from
-  runs/tau_retail/b0/checkpoint.jsonl (kept in checkpoint.with_crashes.jsonl) and will re-run from the cache.
+  runs/tau_retail/b0_simthink_off/checkpoint.jsonl (kept in checkpoint.with_crashes.jsonl) and will re-run from the cache.
 - Benchmark data warnings seen: some expected actions fail on the DB ("Error in golden actions
   find_user_id_by_email ... User not found", "get_product_details ... Product not found") — tau2's own data.
 
-Step 8 (runs/tau_retail/b0/simulator_faults_first10.md): of the 6 failures among the first 10 tasks (trial 0), 3
+Step 8 (runs/tau_retail/b0_simthink_off/simulator_faults_first10.md): of the 6 failures among the first 10 tasks (trial 0), 3
 are caused by the simulator (50%; 4/6 if the mixed case counts). The dominant simulator defect with our fixed
 settings (Qwen3-14B, thinking off, temperature 0): it does not emit ###STOP### after the task is done and trades
 goodbyes with the agent until max_steps; 14 of the 15 max_steps endings are such loops and 5 of those had the
 correct final DB. **Step 9 stop rule met (simulator faults > 20% of failures): part 3 not started.**
+
+## T7. Simulator thinking on (decision 2026-11-28, user)
+
+After the step-9 stop the user chose: simulator thinking on (still the local Qwen3-14B, temperature 0, the same for
+every method from now on), B0 rerun on the same 40 tasks x 4 trials; the old run is kept unchanged as
+`runs/tau_retail/b0_simthink_off` (+ `b0_simthink_off_with_crashes`). tau2's simulator prompt and the step limit
+(200) are unchanged. **Deviation**: the simulator's max_tokens is raised from 4096 to 16384 (the agent's value) so
+its thinking is not cut off; nothing else changed. Go/no-go rule given by the user: go on to part 3 only if simulator
+faults are <= 20% of the failures in the same 10 conversations (task ids 2..26, trial 0) and <= 5 of 160
+conversations end in a goodbye loop; otherwise stop (no further simulator settings or prompt changes).
+
+Goodbye loop (`tau/loops.py`, rule fixed on the old run before the new one finished): a step-limit ending whose last
+20 messages have no tool call and >= 75% farewells (regex in the file); final DB re-checked with tau2's
+EnvironmentEvaluator on the saved trajectory. On the old run the rule gives 15 step-limit endings, 15 loops, 5 with
+the correct DB [run] (my hand count in T6 was 14 loops; the 5 correct-DB cases are the same).
