@@ -38,9 +38,10 @@ repo) or **[inferred]** (read from code/data or derived).
   (`registry.register_agent_factory`); B0 is tau2's own `llm_agent`, unchanged. Conversations are built and run with
   tau2's `build_text_orchestrator` + `run_simulation` (its loop, max_steps 200, max_errors 10, evaluator).
 - **Settings.** Agent (all methods, incl. every extra model step): thinking on, temperature 0.7, max_tokens 16384.
-  User simulator (fixed, never changed between methods): thinking on, temperature 0.0 (tau2's default user
-  temperature), max_tokens 16384 (from 2026-11-28, see T7; the first B0 run, `runs/tau_retail/b0_simthink_off`, used
-  thinking off and max_tokens 4096). Only the simulator's reply text, not its thinking, enters the conversation. Both get the trial seed (tau2 sets `llm_args["seed"]` of agent and user to the
+  User simulator (fixed, never changed between methods from 2026-11-29, see T8): thinking on, temperature 0.6,
+  top_p 0.95, top_k 20 (Qwen's recommended thinking-mode sampling), max_tokens 16384, plus the retry guard of T8.
+  Earlier B0 runs: `b0_simthink_off` (thinking off, temperature 0, max_tokens 4096) and `b0_simthink_on_t0`
+  (thinking on, temperature 0, max_tokens 16384; T7). Only the simulator's reply text, not its thinking, enters the conversation. Both get the trial seed (tau2 sets `llm_args["seed"]` of agent and user to the
   trial seed). vLLM applies Qwen3's generation_config defaults (top_p 0.95, top_k 20) to unset fields [inferred].
   Trial seeds = what `tau2 run --num-trials 4` uses with its default seed 300: `random.seed(300);
   [randint(0, 10**6) for _ in range(4)]`. Same seeds for every method (common random numbers: identical requests
@@ -148,7 +149,7 @@ Job 4324333: 4 x H200 (aiscii, aisciit01), 10 min 56 s = 0.73 GPU-h; 160 convers
 (~2.9k calls per GPU-hour incl. start-up; fewer calls because conversations are much shorter) [run]. Same server
 flags as before (server_config.txt). Reward = DB check (official NL factor pending the judge).
 
-| B0 | sim thinking off (b0_simthink_off) | sim thinking on (b0_simthink_on) |
+| B0 | sim thinking off (b0_simthink_off) | sim thinking on (b0_simthink_on_t0) |
 |---|---|---|
 | success (DB) | 0.350 | 0.381 |
 | solved in all 4 trials | 0.15 | 0.23 |
@@ -168,6 +169,18 @@ max_tokens 16384 (25 of 697 simulator calls ended with finish_reason=length, 0 a
 and tau2 raises "UserMessage must have either content or tool_calls"; 19 tasks, 6 of the 25 conversations on tasks
 with NL assertions; no trajectory is saved (reward 0, also for the official score). Simulator faults among the 10
 pre-chosen conversations: 4 of 7 failures (57%; 5/7 if task 9 counts) —
-runs/tau_retail/b0_simthink_on/simulator_faults_first10.md. Over all 160: 25 of 99 failures (25%) are these
+runs/tau_retail/b0_simthink_on_t0/simulator_faults_first10.md. Over all 160: 25 of 99 failures (25%) are these
 crashes alone [run]. Goodbye loops: 0 of 160 (rule met). Simulator faults <= 20%: not met -> stop (user rule: no
 further simulator settings or prompt changes on my own).
+
+## T8. Simulator thinking on, temperature 0.6 + retry guard (decision 2026-11-29, user)
+
+The run of T7 is renamed `runs/tau_retail/b0_simthink_on_t0` (contents unchanged). Simulator from now on, for every
+method: thinking on, temperature 0.6, top_p 0.95, top_k 20 (sent in extra_body; vLLM reads it), max_tokens 16384,
+the trial seed. Guard in our wrapper (`tau/llm.py`, `_bad_sim_reply`; tau2 unchanged): a simulator reply with no
+text and no tool call ("empty"), or one stopped by max_tokens inside its thinking ("cut_in_thinking"), is retried
+with seed+1, then seed+2 (at most 2 retries, each its own cached request); every retry goes to
+`<run>/sim_retries.jsonl` and the conversation's events (`sim_retries` in checkpoint.jsonl); all attempts count in
+the simulator's tokens. If the last retry also fails the empty reply goes to tau2, which ends the conversation as
+before (simulator crash). Test: `tests/tau/test_sim_retry.py`. Go/no-go (user): simulator faults <= 20% of the
+failures in the same 10 conversations, <= 3 of 160 crashes, <= 5 of 160 goodbye loops -> part 3; otherwise stop.

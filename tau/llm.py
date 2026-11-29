@@ -37,6 +37,22 @@ KEY_FIELDS = ("temperature", "top_p", "max_tokens", "max_completion_tokens", "ex
               "presence_penalty", "frequency_penalty", "response_format")
 
 
+SIM_RETRIES = 2
+
+
+def _bad_sim_reply(resp: dict) -> str | None:
+    """'empty' (no reply text, no tool call) or 'cut_in_thinking' (stopped by max_tokens inside <think>)."""
+    m = resp["choices"][0]["message"]
+    content = m.get("content") or ""
+    if m.get("tool_calls"):
+        return None
+    if "<think>" in content and "</think>" not in content:
+        return "cut_in_thinking"
+    if not content.strip():
+        return "cut_in_thinking" if resp["choices"][0].get("finish_reason") == "length" else "empty"
+    return None
+
+
 class ExternalModelRefused(RuntimeError):
     """A model other than the local one was requested (e.g. the benchmark's default NL-assertion judge)."""
 
@@ -159,8 +175,9 @@ def request_key(model: str, messages: list[dict], tools, tool_choice, settings: 
 class LocalCompletion:
     def __init__(self, cache_dir: str, api_bases: list[str], tag: str, call_log: str | None = None,
                  cache_only: bool = False, timeout: float = 1800.0, min_answer_tokens: int = 1024,
-                 external_models: frozenset = frozenset()):
+                 external_models: frozenset = frozenset(), retry_log: str | None = None):
         self.cache = DiskCache(cache_dir)
+        self.retry_log = retry_log
         self.bases = [b.rstrip("/") for b in api_bases]
         self.tag = tag
         self.call_log = call_log
@@ -192,8 +209,6 @@ class LocalCompletion:
 
     # the signature LiteLLM's completion is called with by tau2.utils.llm_utils._generate_once
     def __call__(self, model: str, messages: list[dict], tools=None, tool_choice=None, **kwargs):
-        from litellm import ModelResponse
-
         if model in self.external:
             return self._external(model, messages, tools, tool_choice, **kwargs)
         if model not in LOCAL_MODELS:
@@ -201,10 +216,30 @@ class LocalCompletion:
         role = (kwargs.get("metadata") or {}).get("tau_role", "unknown")
         msgs = clean_messages(messages)
         settings = {k: kwargs[k] for k in KEY_FIELDS if kwargs.get(k) is not None}
-        key = request_key(MODEL_ALIAS, msgs, tools, tool_choice, settings, self.tag)
         meter = CURRENT_METER.get()
         if meter is not None and meter.keep_prompts:
             meter.prompts.append((role, msgs))
+        resp = self._local(msgs, tools, tool_choice, settings, role, meter)
+        # Simulator guard (user decision 2026-11-29; our wrapper, not tau2): an empty reply, or one cut off inside
+        # its thinking, is retried with the next seed (seed+1, seed+2), at most SIM_RETRIES times; every retry is
+        # logged. If it still fails, the empty reply goes back to tau2, which ends the conversation (simulator crash).
+        r = 0
+        while role == "user" and r < SIM_RETRIES and _bad_sim_reply(resp) and "seed" in settings:
+            r += 1
+            why = _bad_sim_reply(resp)
+            settings = {**settings, "seed": settings["seed"] + 1}
+            if meter is not None:
+                meter.events.append({"kind": "sim_retry", "retry": r, "reason": why, "seed": settings["seed"]})
+            if self.retry_log:
+                with self._lock, open(self.retry_log, "a") as f:
+                    f.write(json.dumps({"task": CURRENT_TASK.get(), "retry": r, "reason": why,
+                                        "new_seed": settings["seed"], "t": time.time()}) + "\n")
+            resp = self._local(msgs, tools, tool_choice, settings, role, meter)
+        from litellm import ModelResponse as _MR
+        return _MR(**resp)
+
+    def _local(self, msgs, tools, tool_choice, settings, role, meter) -> dict:
+        key = request_key(MODEL_ALIAS, msgs, tools, tool_choice, settings, self.tag)
         rec = self.cache.get(key)
         hit = rec is not None
         if not hit:
@@ -221,7 +256,7 @@ class LocalCompletion:
                                 "completion_tokens": u.get("completion_tokens", 0), "hit": hit,
                                 "finish_reason": ch.get("finish_reason"), "malformed": malformed,
                                 "max_tokens_used": rec.get("max_tokens_used")})
-        return ModelResponse(**resp)
+        return resp
 
     def _external(self, model, messages, tools, tool_choice, **kwargs):
         from litellm import ModelResponse

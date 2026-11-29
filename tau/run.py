@@ -35,13 +35,15 @@ from tau import llm as tl  # noqa: E402
 
 MODEL = f"openai/{tl.MODEL_ALIAS}"
 # Agent: thinking on, temperature 0.7 (user plan). User simulator: its own fixed settings, never changed between
-# methods: thinking on (user decision 2026-11-28, after the simulator-fault stop with thinking off), temperature 0.0
-# (tau2's default user temperature), max_tokens 16384 (as the agent: room for the thinking), seeded with the trial
-# seed. Only the reply text (not the thinking) enters tau2's conversation (vLLM's qwen3 reasoning parser).
+# methods (user decision 2026-11-29, third setting; docs/IMPLEMENTATION_NOTES_tau.md T8): thinking on,
+# temperature 0.6, top_p 0.95, top_k 20 (Qwen's recommended thinking-mode sampling), max_tokens 16384, seeded with
+# the trial seed; empty / cut-off replies are retried with the next seed by tau.llm (at most 2). Only the reply text
+# (not the thinking) enters tau2's conversation (vLLM's qwen3 reasoning parser).
 AGENT_ARGS = {"temperature": 0.7, "max_tokens": 16384,
               "extra_body": {"chat_template_kwargs": {"enable_thinking": True}}, "metadata": {"tau_role": "agent"}}
-USER_ARGS = {"temperature": 0.0, "max_tokens": 16384,
-             "extra_body": {"chat_template_kwargs": {"enable_thinking": True}}, "metadata": {"tau_role": "user"}}
+USER_ARGS = {"temperature": 0.6, "top_p": 0.95, "max_tokens": 16384,
+             "extra_body": {"top_k": 20, "chat_template_kwargs": {"enable_thinking": True}},
+             "metadata": {"tau_role": "user"}}
 AGENT_ROLES = {"agent", "agent_vote", "h1_check", "h2_plan", "h3_check"}
 LIMIT_REASONS = {"max_steps", "too_many_errors", "timeout", "context_window_exceeded"}
 
@@ -95,6 +97,7 @@ def summarize(sim, meter, exc: Exception | None, task) -> dict:
            "tool_calls": tool_calls, "turns": sum(1 for m in msgs if isinstance(m, UserMessage) and not
                                                   m.is_tool_call()),
            "messages": len(msgs), "malformed_text_tool_calls": text_tool, "malformed_tool_errors": bad_tool,
+           "sim_retries": sum(1 for e in meter.events if isinstance(e, dict) and e.get("kind") == "sim_retry"),
            "events": meter.events, "error": None if exc is None else f"{type(exc).__name__}: {str(exc)[:300]}"}
     out["malformed_any"] = bool(text_tool or bad_tool or exc_kind == "malformed")
     return out
@@ -147,7 +150,7 @@ def main(argv=None):
     (out / "sims").mkdir(parents=True, exist_ok=True)
     bases = [b for b in args.api_base.split(",") if b]
     lc = tl.install(tl.LocalCompletion(args.cache_dir, bases, args.tag, call_log=str(out / "calls.jsonl"),
-                                       cache_only=args.cache_only))
+                                       cache_only=args.cache_only, retry_log=str(out / "sim_retries.jsonl")))
     register("retail")
     tasks = {t.id: t for t in registry.get_tasks_loader("retail")(None)}
     ids = args.tasks.split(",") if args.tasks else load_split(args.split)[: args.limit]
