@@ -44,7 +44,7 @@ AGENT_ARGS = {"temperature": 0.7, "max_tokens": 16384,
 USER_ARGS = {"temperature": 0.6, "top_p": 0.95, "max_tokens": 16384,
              "extra_body": {"top_k": 20, "chat_template_kwargs": {"enable_thinking": True}},
              "metadata": {"tau_role": "user"}}
-AGENT_ROLES = {"agent", "agent_vote", "h1_check", "h2_plan", "h3_check"}
+AGENT_ROLES = {"agent", "agent_vote", "h1_check", "h2_plan", "h3_check", "h_tracker", "h_confirm", "h_reflect"}
 LIMIT_REASONS = {"max_steps", "too_many_errors", "timeout", "context_window_exceeded"}
 
 
@@ -132,6 +132,8 @@ def main(argv=None):
     ap.add_argument("--max-steps", type=int, default=200)
     ap.add_argument("--max-errors", type=int, default=10)
     ap.add_argument("--keep-prompts", action="store_true", help="save every agent-side prompt (leak test)")
+    ap.add_argument("--workflows", default=None, help="JSON file {name: hook list} (tau.hooks); these names can "
+                    "be used in --methods")
     args = ap.parse_args(argv)
 
     from loguru import logger
@@ -156,8 +158,15 @@ def main(argv=None):
     ids = args.tasks.split(",") if args.tasks else load_split(args.split)[: args.limit]
     lc.assign(ids)
     methods = args.methods.split(",")
+    from tau.hooks import register_workflow, wf_from_json
+    hook_wfs = json.load(open(args.workflows)) if args.workflows else {}
+    agent_of = {}
     for m in methods:
-        assert m in METHODS, m
+        if m in hook_wfs:
+            agent_of[m] = register_workflow(wf_from_json(hook_wfs[m]))
+        else:
+            assert m in METHODS, m
+            agent_of[m] = agent_name(m)
     seeds = trial_seeds(args.trials)
     ck = out / "checkpoint.jsonl"
     done = set()
@@ -171,12 +180,12 @@ def main(argv=None):
     units = [(m, t, k) for m in methods for k in range(args.trials) for t in ids if (m, t, k) not in done]
     json.dump({"methods": methods, "tasks": ids, "trials": args.trials, "seeds": seeds, "agent_args": AGENT_ARGS,
                "user_args": USER_ARGS, "model": MODEL, "api_base": bases, "tag": args.tag,
-               "max_steps": args.max_steps, "max_errors": args.max_errors},
+               "max_steps": args.max_steps, "max_errors": args.max_errors, "workflows": hook_wfs},
               open(out / "run_config.json", "w"), indent=1)
     print(f"{len(units)} units to run ({len(done)} done) on {len(bases)} servers", flush=True)
 
     def cfg_for(m: str, seed: int) -> TextRunConfig:
-        return TextRunConfig(domain="retail", agent=agent_name(m), llm_agent=MODEL, llm_args_agent=AGENT_ARGS,
+        return TextRunConfig(domain="retail", agent=agent_of[m], llm_agent=MODEL, llm_args_agent=AGENT_ARGS,
                              user="user_simulator", llm_user=MODEL, llm_args_user=USER_ARGS,
                              max_steps=args.max_steps, max_errors=args.max_errors, seed=seed, num_trials=1)
 

@@ -295,3 +295,51 @@ Checker activity: H1 asked for a revision on 188 of 340 checked WRITE proposals 
 part 193 of 348, H3 part 6 of 155. The one malformed tool call: H3, task 98 trial 0, called a non-existent tool
 `create_order`. Caveats [inferred]: 8 comparisons x 2 metrics, no multiplicity correction; 40 tasks; intervals over
 tasks only (trial noise inside a task is averaged, not resampled); the judge is not tau2's official one.
+
+## T12. Boosting search over hook workflows (user plan 2026-11-29) — design, fixed before any search result
+
+Fixed for everything: the b0_simthink_on_t06 simulator, the agent settings, the deepseek-v4-flash judge (labelled).
+Fitness and acceptance: DB-only success (EvaluationType.ENV), mean over trials; no workflow step and no search
+decision uses the judge or a task's expected end state (the agent side never receives the task: tau.hooks factory;
+tests/tau/test_hooks.py runs the leak check on hook workflows covering every step).
+
+Representation (`tau/hooks.py`). Workflow = B0 + ordered hooks (trigger, step, params, scope), at most 5, no
+(step, trigger) pair twice; order matters only among hooks of one trigger (canonical order: by trigger, stable).
+Legal (step, trigger) pairs — my choice, the plan does not fix them:
+  plan: after_first_user_message; request_tracker: after_first_user_message, after_tool_result,
+  before_reply_to_user, before_ending; policy_check, arg_check, confirm_guard: before_write_call; vote(n):
+  before_write_call, before_reply_to_user; reflect: after_tool_result.
+Params: max_rev in {1,2,3} for policy_check / arg_check / confirm_guard / request_tracker (= how many times the hook
+may revise / ask / block per agent turn); n in {3,5} for vote. Defaults when added: max_rev 2 for H1/H3 (as in
+Part 3), 1 for confirm_guard and request_tracker, n 3. Scope: before_write_call steps and reflect only; any
+non-empty strict subset of the 7 write tools (None = all). Prompts (written once): request_tracker.md,
+confirm_guard.md, reflect.md, confirm_note.md, tracker_block_note.md; H1/H2/H3 prompts unchanged.
+"Ending" (no such event exists for a tau2 agent, my definition): a transfer_to_human_agents call, or a text reply
+matching a closing phrase (CLOSING in tau/hooks.py). A revision restarts the hook pass for the new proposal (at most
+8 passes per turn); vote runs once per hook per turn; reflect's text is shown for the next proposal only.
+Firing / change rates are logged per hook (`changed` = the proposal was replaced: REVISE/MISMATCH, confirmation
+asked instead of the write, ending blocked, vote majority != first sample; plan, reflect and tracker updates are
+context-only and have no change rate).
+
+Search (`tau/search.py`): edits = add / remove / params / scope (narrow: random strict subset; widen: random strict
+superset or all) / swap (two hooks of one trigger); one random legal candidate per edit kind per step, deduped by
+structure over the whole search (a structure is evaluated at most once per search). Edits act on the whole hook
+list in both searches (deviation from the Farm design's frozen fragments: a hook list has no prefix state to
+freeze, so "stages" here are the rounds with re-weighting, the heldout gate and fresh seeds).
+- boost (seeds 0, 1, 2): per round at most 2 greedy steps (a step is taken only if its best candidate beats the
+  current fitness by > 0.005, boost/common.py min_gain); fitness = sum_i w_i * success_i - lam * agent tokens per
+  conversation / 1000 (agent tokens include every hook call), w = 1/(0.1 + success_i of the current workflow) capped at
+  5x the mean, normalised (boost/common.py residual_weights with g = per-task success). Round accepted iff the
+  one-sided 10th percentile (percentile bootstrap, 2000 resamples, seed 0) of the paired per-task heldout gain > 0; then
+  heldout is re-run with fresh trial seeds and that number is carried; a round with no train-improving candidate or
+  failing the gate is a rejection: fresh train and heldout seeds are drawn and the current workflow re-evaluated.
+  5 rounds max, patience 2.
+- global (no-stage ablation, seeds 0, 1, 2): from B0, greedy steps over the whole list with the same candidate
+  generator, unweighted train success - lam * tokens, base trial seeds, until no candidate gains > 0.005 or the
+  number of train candidate evaluations reaches that of boost with the same seed (boost/global_search.py).
+- lam auto (boost/common.py calibrate_lam, hand workflow = H4): lam = 0.02 * 1000 / (H4 - B0 agent tokens per
+  conversation on the first 8 train tasks x 4 base seeds), i.e. H4's extra cost = 0.02 success.
+- prep: B0 on train + heldout (base seeds = the test seeds, transcripts saved for the failure-type reading), H4 on
+  the first 8 train tasks, B0 on train with a second seed set (train-fitness noise).
+Jobs: prep, then one job per seed running boost then global ("pair"), then the test job; evaluations are stored
+(<out>/evals.jsonl) and every call cached, so a restarted job replays exactly (tests/tau/test_hooks.py).
