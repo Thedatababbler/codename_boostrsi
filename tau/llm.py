@@ -188,6 +188,7 @@ class LocalCompletion:
         # Models allowed to leave the cluster (only tau.score's official NL judge, once the user has set the key
         # in the environment; this code never reads it - LiteLLM does). Their calls are cached the same way.
         self.external = frozenset(external_models)
+        self.external_kwargs: dict = {}
         self.real_completion = None
         self.external_calls = self.external_new = 0
         self.external_tokens = [0, 0]
@@ -271,7 +272,9 @@ class LocalCompletion:
         if rec is None:
             if self.cache_only:
                 raise LookupError(f"cache miss in cache-only mode (external {model})")
-            r = self.real_completion(model=model, messages=messages, tools=tools, tool_choice=tool_choice, **kw)
+            # endpoint (not part of the key; the key is never touched here - LiteLLM reads it from the environment)
+            r = self.real_completion(model=model, messages=messages, tools=tools, tool_choice=tool_choice,
+                                     **kw, **self.external_kwargs)
             rec = self.cache.put_first(key, {"response": r.to_dict(), "external": model})
             with self._lock:
                 self.external_new += 1

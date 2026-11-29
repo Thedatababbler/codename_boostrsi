@@ -211,3 +211,23 @@ start-up) [run]. Reward = DB check (official NL factor pending the judge).
 All [run]. Gate: crashes 0 <= 3 (met), goodbye loops 0 <= 5 (met), simulator faults among the failures of the 10
 pre-chosen conversations 1 of 3 = 33% > 20% (not met; runs/tau_retail/b0_simthink_on_t06/simulator_faults_first10.md;
 the verdict rests on task 8, which also has an agent share). Stopped as instructed.
+
+## T9. NL judge: deepseek-v4-flash through the user's endpoint (decision 2026-11-29, user) — a deviation
+
+The user put OPENAI_API_KEY and OPENAI_BASE_URL (an OpenAI-compatible proxy) in the repo's `.env` and asked to use
+them. tau2's default judge `gpt-5.4-mini-2026-03-17` is not served there (HTTP 503 model_not_found, also for
+`gpt-5.4-mini`, on both the chat and responses endpoints) [run]; gpt-5.5 works but the user found it too expensive;
+the user chose `deepseek-v4-flash` (served as `deepseek-v4-flash-0731`, thinking model; returns valid JSON for the
+judge's format; accepts reasoning_effort) [run]. `tau/score.py --judge-model openai/deepseek-v4-flash` replaces the
+module attribute of tau2's NL evaluator at run time (tau2's files, judge prompt and arguments - reasoning_effort
+low - unchanged); endpoint = OPENAI_BASE_URL + /v1; the key is exported from `.env` into the scoring shell only
+(`set -a; . ./.env; set +a`), never printed, logged or written anywhere by our code. Every score row and
+judge_usage.json record the judge. **Consequence**: the reward is "DB x NL (deepseek-v4-flash judge)", not tau2's
+official reward; it is comparable across our methods (same judge for all), not with published tau2 numbers (which
+were never comparable here anyway: Qwen3-14B simulator instead of gpt-4.1, our own split). tau2 logs a harmless
+"LLM Provider NOT provided" error from its cost lookup for this model (cost is not used).
+
+B0 (b0_simthink_on_t06) graded [run]: 56 judge calls (55 new + 1 from the one-conversation test), 153,861 prompt +
+29,791 completion tokens. DB x NL success 0.412 (DB only 0.469); solved in all 4 trials 0.17 (DB only 0.23); tasks
+with NL assertions 0.464 (DB only 0.625); tasks without NL 0.385 (judge-free). Endings with the judge: success 66,
+wrong DB 85, other 9 (= DB right, NL assertion failed).
