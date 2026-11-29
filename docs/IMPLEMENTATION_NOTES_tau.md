@@ -343,3 +343,16 @@ freeze, so "stages" here are the rounds with re-weighting, the heldout gate and 
   the first 8 train tasks, B0 on train with a second seed set (train-fitness noise).
 Jobs: prep, then one job per seed running boost then global ("pair"), then the test job; evaluations are stored
 (<out>/evals.jsonl) and every call cached, so a restarted job replays exactly (tests/tau/test_hooks.py).
+
+### T12 prep results and the failure-type reading (before any search result was looked at)
+
+prep job 4325988: 4 x H200, 21 min 0 s = 1.40 GPU-h, 392 conversations, 5846 new calls [run]. B0 DB-only success:
+train 0.342, heldout 0.400 [run]. lam = 0.00098 per 1k agent tokens (H4 91.9k vs B0 71.6k tokens per conversation on
+the first 8 train tasks) [run]. Train-fitness noise (B0 on train, two seed sets): 0.342 and 0.342; per-task
+difference SD 0.25, mean |diff| 0.167, one-sided p10 of the mean -0.058, W/T/L 9/15/6 [run].
+
+Failure types of the 39 failed B0 trial-0 conversations (train 20 / heldout 19; DB check < 1; cache only), saved in
+docs/tau_results/failure_types_b0_train_heldout_trial0.md [run, read by a Claude subagent with types defined by me,
+spot-checked]: simulator_fault 6/7 = 13; missed_part_of_request 3/4 = 7; acted_without_confirmation 1/6 = 7;
+wrong_item_or_variant 3/2 = 5; wrong_tool_or_target 3/0 = 3; gave_up_or_transferred 3/0 = 3; policy_violation
+1/0 = 1; other 0. The simulator-fault share here (33%) is higher than my test-split reading (3/19 = 16%).
