@@ -245,3 +245,53 @@ Added for the final report (not a gate): every failed B0 trial-0 conversation of
 (runs/tau_retail/b0_simthink_on_t06/simulator_faults_trial0_all40.md): 19 failures (DB x NL), 3 simulator-caused
 (tasks 8, 41, 87; 16%), 16 agent-caused (5 with a simulator contribution) [run, read by Claude]. Part 3 results are
 reported on all 40 tasks and with tasks 8, 41, 87 excluded for every method (`tau.analyze --exclude-tasks 8,41,87`).
+
+## T11. Part 3 results (all [run]; reward "official" = DB x NL with the deepseek-v4-flash judge, T9)
+
+Jobs 4325874 (3 x H200, 21 min 35 s = 1.08 GPU-h; B1_vote3 + H2) and 4325875 (3 x H200, 25 min 33 s = 1.28 GPU-h;
+H1, H3, H4); 0 crashes, 3 simulator retries (one cached request of task 96 shared by H1/H3/H4, recovered), 0
+step-limit endings. With B0 (0.70 GPU-h): 3.05 GPU-h, 10,025 new model calls (~3.3k / GPU-h). Judge: 280 calls for
+the two Part 3 runs, 118 new (identical trajectories are graded once). Tables: runs/tau_retail/part3_report/
+all40.json and excl_simfault.json (`tau.analyze --run b0 --run part3_a --run part3_b [--exclude-tasks 8,41,87]`).
+
+All 40 tasks (per conversation: agent tokens / agent calls; success = mean over 4 trials, then tasks):
+
+| method | DBxNL | all-4 | DB only | agent tok | agent calls | sim tok | endings succ/wrongDB/limit/malf/other (DBxNL) |
+|---|---|---|---|---|---|---|---|
+| B0 | 0.412 | 0.17 | 0.469 | 69.9k | 9.8 | 7.9k | 66/85/0/0/9 |
+| B1_vote3 | 0.431 | 0.23 | 0.469 | 213.4k | 29.4 | 7.2k | 69/85/0/0/6 |
+| H1_policy_check | 0.463 | 0.20 | 0.506 | 91.8k | 13.2 | 8.7k | 74/79/0/0/7 |
+| H2_plan_first | 0.438 | 0.23 | 0.463 | 72.3k | 10.6 | 7.3k | 70/86/0/0/4 |
+| H3_arg_check | 0.438 | 0.17 | 0.475 | 80.7k | 11.7 | 8.0k | 70/83/0/1/6 |
+| H4_policy_arg_check | 0.469 | 0.20 | 0.512 | 97.0k | 14.3 | 8.6k | 75/78/0/0/7 |
+
+Paired per-task differences, DB x NL (percentile bootstrap over 40 tasks, 4000 resamples, seed 0; 90% interval,
+one-sided p10 = 10th percentile; win/tie/loss over tasks):
+
+| pair | diff | 90% CI | p10 | W/T/L |
+|---|---|---|---|---|
+| H1 - B0 | +0.050 | [+0.013, +0.087] | +0.019 | 8/30/2 |
+| H2 - B0 | +0.025 | [-0.031, +0.081] | -0.019 | 11/22/7 |
+| H3 - B0 | +0.025 | [+0.006, +0.044] | +0.013 | 4/36/0 |
+| H4 - B0 | +0.056 | [+0.019, +0.094] | +0.025 | 9/29/2 |
+| H1 - B1 | +0.031 | [-0.025, +0.087] | -0.013 | 8/26/6 |
+| H2 - B1 | +0.006 | [-0.044, +0.062] | -0.037 | 8/24/8 |
+| H3 - B1 | +0.006 | [-0.031, +0.050] | -0.025 | 6/28/6 |
+| H4 - B1 | +0.037 | [-0.019, +0.094] | -0.006 | 8/27/5 |
+
+DB only: H1-B0 +0.037 [+0.000, +0.075]; H2-B0 -0.006 [-0.069, +0.056]; H3-B0 +0.006 [-0.013, +0.025]; H4-B0 +0.044
+[+0.013, +0.081]; vs B1: H1 +0.037 [-0.013, +0.094], H2 -0.006, H3 +0.006, H4 +0.044 [-0.006, +0.100].
+
+Excluding the B0-simulator-fault tasks 8, 41, 87 (37 tasks), DB x NL: B0 0.432, B1 0.466, H1 0.466, H2 0.466, H3
+0.459, H4 0.473. H1-B0 +0.034 [+0.000, +0.068] p10 +0.007 (6/29/2); H2-B0 +0.034 [-0.020, +0.095] (10/21/6); H3-B0
++0.027 [+0.007, +0.047] p10 +0.014 (4/33/0); H4-B0 +0.041 [+0.007, +0.081] p10 +0.014 (7/28/2); every H - B1 interval
+contains 0 (H1 +0.000, H2 +0.000, H3 -0.007, H4 +0.007).
+
+Tasks with / without NL assertions (14 / 26), DB x NL: B0 0.464 / 0.385, B1 0.554 / 0.365, H1 0.464 / 0.462, H2
+0.429 / 0.442, H3 0.500 / 0.404, H4 0.482 / 0.462; DB only on the 14 NL tasks: B0 0.625, B1 0.661, H1 0.589, H2
+0.500, H3 0.607, H4 0.607.
+
+Checker activity: H1 asked for a revision on 188 of 340 checked WRITE proposals (55%); H3 on 63 of 254 (25%); H4: H1
+part 193 of 348, H3 part 6 of 155. The one malformed tool call: H3, task 98 trial 0, called a non-existent tool
+`create_order`. Caveats [inferred]: 8 comparisons x 2 metrics, no multiplicity correction; 40 tasks; intervals over
+tasks only (trial noise inside a task is averaged, not resampled); the judge is not tau2's official one.
