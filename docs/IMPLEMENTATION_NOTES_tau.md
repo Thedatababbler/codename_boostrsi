@@ -231,3 +231,17 @@ B0 (b0_simthink_on_t06) graded [run]: 56 judge calls (55 new + 1 from the one-co
 29,791 completion tokens. DB x NL success 0.412 (DB only 0.469); solved in all 4 trials 0.17 (DB only 0.23); tasks
 with NL assertions 0.464 (DB only 0.625); tasks without NL 0.385 (judge-free). Endings with the judge: success 66,
 wrong DB 85, other 9 (= DB right, NL assertion failed).
+
+## T10. Part 3 started (decision 2026-11-29, user)
+
+The user replaced the "<= 20% of failures" gate (badly specified for 3 failures) with "simulator faults in at most
+2 of the 10 pre-chosen conversations" (b0_simthink_on_t06: 1 -> met); the other conditions still apply: B0 DB
+success 0.469 in [0.10, 0.80] (met), malformed tool calls 0 (met). Part 3 runs with the b0_simthink_on_t06 simulator
+and the same seeds/cache, so every method's first proposal at a step equals B0's call where the prefix agrees:
+job 4325874 (3 GPUs) B1_vote3 + H2_plan_first -> runs/tau_retail/part3_t06_a; job 4325875 (3 GPUs) H1_policy_check +
+H3_arg_check + H4_policy_arg_check -> runs/tau_retail/part3_t06_b (account at 6 jobs / 6 GPUs after submission).
+
+Added for the final report (not a gate): every failed B0 trial-0 conversation of all 40 test tasks classified
+(runs/tau_retail/b0_simthink_on_t06/simulator_faults_trial0_all40.md): 19 failures (DB x NL), 3 simulator-caused
+(tasks 8, 41, 87; 16%), 16 agent-caused (5 with a simulator contribution) [run, read by Claude]. Part 3 results are
+reported on all 40 tasks and with tasks 8, 41, 87 excluded for every method (`tau.analyze --exclude-tasks 8,41,87`).
