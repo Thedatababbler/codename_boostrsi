@@ -141,3 +141,33 @@ Goodbye loop (`tau/loops.py`, rule fixed on the old run before the new one finis
 20 messages have no tool call and >= 75% farewells (regex in the file); final DB re-checked with tau2's
 EnvironmentEvaluator on the saved trajectory. On the old run the rule gives 15 step-limit endings, 15 loops, 5 with
 the correct DB [run] (my hand count in T6 was 14 loops; the 5 correct-DB cases are the same).
+
+### T7 result: B0 with simulator thinking on — go/no-go rule NOT met, part 3 not started
+
+Job 4324333: 4 x H200 (aiscii, aisciit01), 10 min 56 s = 0.73 GPU-h; 160 conversations, 2138 new model calls
+(~2.9k calls per GPU-hour incl. start-up; fewer calls because conversations are much shorter) [run]. Same server
+flags as before (server_config.txt). Reward = DB check (official NL factor pending the judge).
+
+| B0 | sim thinking off (b0_simthink_off) | sim thinking on (b0_simthink_on) |
+|---|---|---|
+| success (DB) | 0.350 | 0.381 |
+| solved in all 4 trials | 0.15 | 0.23 |
+| tasks without NL (official) | 0.317 | 0.317 |
+| tasks with NL (DB only) | 0.411 | 0.500 |
+| agent tokens / conv | 202k | 64.6k |
+| agent calls / conv | 21.9 | 9.0 |
+| simulator tokens / conv | 47k | 9.5k |
+| simulator calls / conv | – | 4.4 |
+| tool calls / conv | 6.7 | 5.1 |
+| customer turns / conv | 15.2 | 3.9 |
+| endings: success / wrong DB / limit / malformed / other | 56 / 87 / 15 / 0 / 2 | 61 / 74 / 0 / 0 / 25 |
+| step-limit endings / goodbye loops / loops with correct DB | 15 / 15 / 5 | 0 / 0 / 0 |
+
+All [run]. The 25 "other" are all simulator crashes: the simulator's thinking at temperature 0 repeats itself until
+max_tokens 16384 (25 of 697 simulator calls ended with finish_reason=length, 0 agent calls), the reply text is empty
+and tau2 raises "UserMessage must have either content or tool_calls"; 19 tasks, 6 of the 25 conversations on tasks
+with NL assertions; no trajectory is saved (reward 0, also for the official score). Simulator faults among the 10
+pre-chosen conversations: 4 of 7 failures (57%; 5/7 if task 9 counts) —
+runs/tau_retail/b0_simthink_on/simulator_faults_first10.md. Over all 160: 25 of 99 failures (25%) are these
+crashes alone [run]. Goodbye loops: 0 of 160 (rule met). Simulator faults <= 20%: not met -> stop (user rule: no
+further simulator settings or prompt changes on my own).
