@@ -1,0 +1,38 @@
+{
+ "mode": "global",
+ "seed": 2,
+ "steps": [
+  {
+   "step": 0,
+   "from": "B0",
+   "to": "policy_check(max_rev=2)@before_write_call",
+   "fit": 0.2779430823291788,
+   "n_candidates": 1,
+   "train_evals_so_far": 1
+  },
+  {
+   "step": 1,
+   "from": "policy_check(max_rev=2)@before_write_call",
+   "to": null,
+   "fit": 0.2779430823291788,
+   "n_candidates": 3,
+   "train_evals_so_far": 4
+  }
+ ],
+ "train_evals": 4,
+ "budget": 4,
+ "lam": 0.0009807842902876303,
+ "final": "policy_check(max_rev=2)@before_write_call",
+ "final_wf": [
+  {
+   "trigger": "before_write_call",
+   "step": "policy_check",
+   "params": {
+    "max_rev": 2
+   },
+   "scope": null
+  }
+ ],
+ "new_conversations": 600,
+ "seconds": 1763
+}

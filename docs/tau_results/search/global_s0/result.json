@@ -1,0 +1,36 @@
+{
+ "mode": "global",
+ "seed": 0,
+ "steps": [
+  {
+   "step": 0,
+   "from": "B0",
+   "to": "plan()@after_first_user_message",
+   "fit": 0.28179792931916714,
+   "n_candidates": 1,
+   "train_evals_so_far": 1
+  },
+  {
+   "step": 1,
+   "from": "plan()@after_first_user_message",
+   "to": null,
+   "fit": 0.28179792931916714,
+   "n_candidates": 1,
+   "train_evals_so_far": 2
+  }
+ ],
+ "train_evals": 2,
+ "budget": 7,
+ "lam": 0.0009807842902876303,
+ "final": "plan()@after_first_user_message",
+ "final_wf": [
+  {
+   "trigger": "after_first_user_message",
+   "step": "plan",
+   "params": {},
+   "scope": null
+  }
+ ],
+ "new_conversations": 360,
+ "seconds": 1192
+}

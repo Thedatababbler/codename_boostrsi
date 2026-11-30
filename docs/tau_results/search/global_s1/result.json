@@ -1,0 +1,21 @@
+{
+ "mode": "global",
+ "seed": 1,
+ "steps": [
+  {
+   "step": 0,
+   "from": "B0",
+   "to": null,
+   "fit": 0.2677920977392412,
+   "n_candidates": 1,
+   "train_evals_so_far": 1
+  }
+ ],
+ "train_evals": 1,
+ "budget": 8,
+ "lam": 0.0009807842902876303,
+ "final": "B0",
+ "final_wf": [],
+ "new_conversations": 240,
+ "seconds": 465
+}

@@ -356,3 +356,26 @@ docs/tau_results/failure_types_b0_train_heldout_trial0.md [run, read by a Claude
 spot-checked]: simulator_fault 6/7 = 13; missed_part_of_request 3/4 = 7; acted_without_confirmation 1/6 = 7;
 wrong_item_or_variant 3/2 = 5; wrong_tool_or_target 3/0 = 3; gave_up_or_transferred 3/0 = 3; policy_violation
 1/0 = 1; other 0. The simulator-fault share here (33%) is higher than my test-split reading (3/19 = 16%).
+
+### T13 search results and test (all [run] unless marked)
+
+Search jobs 4326000 / 4326001 / 4326002 (seeds 0 / 1 / 2, boost then global, 2 x H200 each): 1:44:39, 1:39:39,
+1:19:54 = 9.47 GPU-h; 5160 new conversations, 31408 new calls (boost 1560 / 1680 / 1080 conversations, 7 / 8 / 4
+train candidate evaluations). No judge calls (search fitness is DB-only).
+- boost, every seed: 2 rounds, both rejected (heldout p10 <= 0), patience 2 reached, final workflow = B0 (no hooks).
+  s0: r0 reflect@after_tool_result (heldout +0.017, p10 -0.017, 6/20/4); r1 confirm_guard(max_rev=1)@before_write_call
+  (heldout -0.167, p10 -0.233, 2/15/13). s1: r0 arg_check(2)@before_write_call ; request_tracker(1)@after_tool_result
+  (-0.050, p10 -0.117, 9/10/11); r1 policy_check(2)@before_write_call (+0.017, p10 -0.008, 4/24/2). s2: r0 reflect
+  (as s0, same trial seeds and cache); r1 no train-improving candidate (vote(3)@before_reply_to_user fit -0.022 <
+  B0 0.035).
+- global (no-stage ablation): s0 plan@after_first_user_message (2 evaluations), s1 B0 (1 evaluation: reflect did not
+  beat B0 on unweighted fitness), s2 policy_check(max_rev=2)@before_write_call (4 evaluations). It stops at the first
+  step with no candidate gaining > 0.005 (rule as written in T12), so it used fewer train evaluations than boost
+  for s0 (2 vs 7) and s1 (1 vs 8); the budget is equal as a cap, not as spending. Not rerun.
+- B0 train success over the trial-seed sets the search drew (same workflow): 0.342, 0.342 (prep noise set), 0.267,
+  0.375, 0.358; heldout 0.400, 0.392, 0.342, 0.342.
+Test job 4326671 (4 x H200, 13:23 = 0.89 GPU-h): ABL_s0 and ABL_s2 on the 40 test tasks x 4 base seeds; 0 new
+calls and 0 new judge calls: the hook versions of plan and policy_check send exactly the requests H2 and H1 sent, so
+ABL_s0 = H2_plan_first and ABL_s2 = H1_policy_check conversation for conversation. Boost s0-s2 and ABL_s1 are B0
+and use the B0 run as it is. Tables: runs/tau_retail/search_report/{all40,excl_simfault}.json (tau/search_report.py).
+Total for this task: 11.76 GPU-h (prep 1.40 + search 9.47 + test 0.89); judge calls 112 for the test run, all cached.

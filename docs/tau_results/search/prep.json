@@ -1,0 +1,33 @@
+{
+ "base_seeds": [
+  626729,
+  373753,
+  361454,
+  1567
+ ],
+ "noise_seeds": [
+  527513,
+  450094,
+  852580,
+  495508
+ ],
+ "lam": 0.0009807842902876303,
+ "lam_rule": "0.02*1000/(H4 - B0 agent tokens per conversation, first 8 train tasks x 4 base seeds) (boost/common.py calibrate_lam with H4 as the hand workflow)",
+ "h4_tokens_first8": 91943.78125,
+ "b0_tokens_first8": 71551.9375,
+ "b0_train": 0.3416666666666667,
+ "b0_heldout": 0.4,
+ "noise": {
+  "b0_train_seedsA": 0.3416666666666667,
+  "b0_train_seedsB": 0.3416666666666667,
+  "mean_diff": 0.0,
+  "sd_task_diff": 0.25,
+  "p10": -0.058333333333333334,
+  "abs_task_diff_mean": 0.16666666666666666,
+  "wtl": [
+   9,
+   15,
+   6
+  ]
+ }
+}

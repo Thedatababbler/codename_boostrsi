@@ -1,0 +1,20 @@
+{
+ "ABL_s0": [
+  {
+   "trigger": "after_first_user_message",
+   "step": "plan",
+   "params": {},
+   "scope": null
+  }
+ ],
+ "ABL_s2": [
+  {
+   "trigger": "before_write_call",
+   "step": "policy_check",
+   "params": {
+    "max_rev": 2
+   },
+   "scope": null
+  }
+ ]
+}
