@@ -1,0 +1,41 @@
+# Failure types, B0 train trial 0, user simulator deepseek-v4-flash
+
+Source: B0 agent (local Qwen3-14B), train split, trial 0 (seed 626729), user simulator deepseek-v4-flash (`runs/tau_retail/decisive_dsv4_60x8/sims/B0/<task>_0.json`). Failures = DB check < 1 (15 conversations: tasks 30, 38, 39, 57, 71, 72, 73, 74, 90, 92, 97, 105, 106, 111, 112). Classified with the type definitions and precedence of `failure_types_b0_train_heldout_trial0.md` (simulator decisive -> simulator_fault; otherwise the agent's first decisive error sets the type), by comparing the agent's actual write calls with the task's expected writes in `tasks.json`. All 15 transcripts were read in full by a Claude subagent; no model was run. The earlier train table used a local Qwen3-14B simulator, so these tasks were judged fresh.
+
+## Per-task classification
+
+| task | type | contributing | one-line evidence |
+|---|---|---|---|
+| 30 | gave_up_or_transferred | — | The agent opened only #W7449508 (espresso machine, sneakers), asked twice for the tablet's order id, and claimed a new order "may not yet appear in your order history", though 4 other orders were listed in the profile. It then offered a transfer, and the user accepted. No writes (expected: tablet return on #W2692684, charger cancel on #W9373487, sneaker return on #W7449508). The simulator followed its instructions. |
+| 38 | wrong_item_or_variant | acted_without_confirmation | Cancelled #W9348897 with reason "ordered by mistake" (expected "no longer needed"). The user said only "cancel the whole order so I can reorder"; the agent never asked for a reason and had itself suggested "ordered by mistake" earlier. Camera price ($481.50) was stated correctly. |
+| 39 | wrong_item_or_variant | acted_without_confirmation | Without opening the recent order or asking for confirmation, the agent called modify_user_address with the old Florida street (922 Pine Lane, Jacksonville, FL) plus the new zip 85033. Expected: 157 Oak Street, Suite 258, Phoenix, AZ 85033 from #W5285031. It opened #W5285031 only afterwards, then transferred over the t-shirt order. |
+| 57 | acted_without_confirmation | — | Expected no writes. The user said a cancel is wanted only if the refund can go to the gift card, "otherwise I don't want to cancel anything". The agent cancelled #W4284542 at once (refund to the credit card), then said a gift-card refund was not possible and transferred when the user asked to undo it. |
+| 71 | acted_without_confirmation | wrong_tool_or_target, sim. contrib. | The address change on #W5270061 was correct and confirmed (an earlier unconfirmed address write to #W7032009 set its existing address, so no change). The agent then modified both the desk lamp and the backpack with gift_card_1711656 without the confirmation step at which the user switches to PayPal and the backpack only (expected backpack 5917587651, PayPal). Later the simulator invented "my address shouldn't have a suite", and the agent blanked address2. It also tried a non-existent create_order. |
+| 72 | wrong_tool_or_target | acted_without_confirmation, wrong_item_or_variant | The agent opened only #W5782623 (already going to Charlotte, holds the same backpack item 2492465580). Without confirmation, it set that order's address (no change) and modified its backpack to 5917587651 with the gift card. It never opened #W5270061 (the DC order). The simulator then asked for PayPal and the backpack only, as instructed, and the agent transferred. |
+| 73 | missed_part_of_request | sim. contrib. | "Return everything except the coffee machine": #W5272531 holds 2 toothbrushes, a kettle, boots and an espresso machine. The agent listed and returned only 3 items (3320557165, 2698416822, 7228247242), leaving out the second toothbrush 8098621301. The user confirmed the incomplete list. |
+| 74 | policy_violation | missed_part_of_request | The laptop order #W5166363 is pending. The agent said "exchanges can only be made for delivered orders", offered only cancel or wait, and never offered modify_pending_order_items (expected 3334537816 -> 3265035808, credit card). It found 3265035808 and then promised to "initiate the exchange when delivered" with a made-up case number. The cancel of #W3189752 ("no longer needed") was correct. |
+| 90 | acted_without_confirmation | — | The agent modified the camera in #W9284598 to 10x-zoom 9228757377 ($3,066.23) without showing the price or asking for confirmation. Because the price is over $3,000, the expected action was to cancel with "ordered by mistake". The later cancel failed ("Non-pending order cannot be cancelled"), and the agent transferred. |
+| 92 | acted_without_confirmation | — | The agent returned both skateboards on #W7553978 right after looking up the order, with no confirmation step (where the user would add the smart watch). This set the order to "return requested", so the smart-watch return later failed. The e-reader return on #W3239882 was correct. |
+| 97 | wrong_item_or_variant | acted_without_confirmation, missed_part_of_request | Without confirmation, the agent modified the speaker on #W6750959 to 1052700637 (red) instead of 9440686670 (cheapest available green). This locked the order. It then treated the NYC order #W3407479 ("processed") as the LA order and never called modify_pending_order_address on #W6750959. It also tried an invented email first. |
+| 105 | wrong_item_or_variant | acted_without_confirmation, policy_violation | The agent exchanged both kettles on #W4316152 to 3761330360 (correct) and 4238115171 (stainless 2 L gas; expected 9647374798, glass 1.5 L gas). It made the exchange before asking "would you like to confirm". The user objected, but the order was already "exchange requested". The agent never authenticated the user (it opened the order from the order id alone). |
+| 106 | wrong_tool_or_target | acted_without_confirmation, sim. contrib. | The simulator gave its second email, and the agent found the XXL red cotton t-shirt and offered the correct 2060066974 (black XL cotton, +$4.20). The user agreed to the item but refused the upcharge (not in its instructions) and asked for "the return label". The agent then called return_delivered_order_items for the t-shirt without confirmation (expected exchange to 2060066974). |
+| 111 | wrong_tool_or_target | acted_without_confirmation, missed_part_of_request | The agent never opened #W3964602 (NYC address) or #W3730488 (the laptop). Without confirmation, it modified the tablet in #W9034102 (6501071631 -> 4913411651) and called it the laptop. It also set #W9810810's address to the Houston address it already had (no change). The watch modify (9949163720) was correct. |
+| 112 | policy_violation | acted_without_confirmation | The address change on #W3730488 (NYC) and the watch modify were correct. The new laptop 9844888101 ($2,459.74) is cheaper than the old one ($2,701.89), but the agent said the user owed $242.15 that the gift card could not cover, so it never called the laptop modify. The user would not give another payment method and asked for a human. |
+
+## Counts
+
+| type | train |
+|---|---:|
+| simulator_fault | 0 |
+| wrong_item_or_variant | 4 |
+| missed_part_of_request | 1 |
+| acted_without_confirmation | 4 |
+| policy_violation | 2 |
+| wrong_tool_or_target | 3 |
+| gave_up_or_transferred | 1 |
+| other | 0 |
+| **total** | **15** |
+
+Ambiguous cases: 74 (policy_violation vs missed_part_of_request: the laptop modify was left out because of the agent's claim that only a delivered order can be changed), 106 (wrong_tool_or_target vs simulator_fault: the simulator refused a $4.20 upcharge and asked for "the return label", which its instructions did not say, but it had also accepted the exchange item), 112 (policy_violation vs other: the false claim was a price-direction error rather than a stated policy). No case was simulator_fault: in the tasks where the earlier local simulator was decisive (39, 72, 106, 111), deepseek-v4-flash followed its instructions.
+
+Provenance: type set and precedence from `failure_types_b0_train_heldout_trial0.md`; the 15 transcripts were read in full by a delegated Claude subagent and compared against the expected actions in `third_party/tau2-bench/data/tau2/domains/retail/tasks.json` (order contents checked against the retail `db.json` for tasks 71, 72, 73, 97, 111). No model or API was run.

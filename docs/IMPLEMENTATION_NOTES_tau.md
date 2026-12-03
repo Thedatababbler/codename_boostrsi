@@ -407,3 +407,24 @@ writes the tool call as text ("<tool_call>{...}</tool_call>") in 20/120 confirm_
 B0 and every other step: the simulator answers as if it were the tool, so the write never happens. Not fixed here
 (user: no library change in this task).
 GPU-hours this task: 5.45 (5.23 + 0.22) [run]. Judge calls: 0.
+
+### T15 decisive check (user plan 2026-12-03): deepseek-v4-flash simulator, train + heldout x 8 trials
+
+Setup [run]: job 4350006 (4 x H200, 1:33:25 -> 6.23 GPU-hours). Agent local Qwen3-14B (unchanged); user simulator
+deepseek-v4-flash through the judge's proxy, the T14 code path and key handling (environment only; grep for the key in
+the run directory, slurm log, tau/ and docs/: 0 files). 60 tasks (train 30 + heldout 30) x trial_seeds(8) (prefix =
+base seeds), the same seeds for all methods. Methods B0, H3_arg_check (arg_check alone), H1_policy_check,
+H4_policy_arg_check; no step or prompt changed; confirm_guard / reflect / plan / request_tracker not run. DB-only, no
+judge. The 120 B0 heldout conversations of the T14 Part A pilot came from the cache unchanged (120/120 equal).
+Decision rule fixed by the user before the run: keep tau2 retail only if some method beats B0 by >= 0.03 with p10 > 0
+at 8 trials and B0's split-half (4 vs 4) 90% interval contains 0. Result [run]: both conditions hold -> tau2 retail
+stays. No trials or tasks were added. Analysis: tau/decisive.py -> docs/tau_results/decisive_dsv4_60x8.json.
+DB-only success @8: B0 0.527, arg_check 0.579, H1 0.608, H4 0.613. H - B0 @8: arg_check +0.052 [+0.025, +0.081] p10
++0.031 (18/38/4); H1 +0.081 [+0.037, +0.127] p10 +0.048 (27/20/13); H4 +0.085 [+0.042, +0.131] p10 +0.050
+(27/20/13). B0 split-half 4 vs 4: -0.037 [-0.104, +0.029]. Crashes: tasks 52 trial 2 and 51 trial 5, all four methods
+(empty agent message), counted as failures. Simulator retries 0.
+Simulator faults among B0's failed trial-0 conversations: 0/24 [run; train 15 in
+docs/tau_results/failure_types_decisive_dsv4_train_trial0.md (Claude subagent, 57 and 106 spot-checked), heldout 9 =
+T14 pilot table, identical conversations]; ambiguous: 52 and 45 (heldout), 106 (train).
+Simulator: 11,945 calls / 17,353,336 tokens over all 1,920 conversations; sent in this run (minus the 120 cached
+pilot conversations) 11,202 calls / 16,270,069 tokens [inferred by subtraction].
