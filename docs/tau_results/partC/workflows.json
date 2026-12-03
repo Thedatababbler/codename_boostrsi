@@ -1,0 +1,133 @@
+{
+ "reflect": [
+  {
+   "trigger": "after_tool_result",
+   "step": "reflect",
+   "params": {},
+   "scope": null
+  }
+ ],
+ "tracker_first+reflect": [
+  {
+   "trigger": "after_first_user_message",
+   "step": "request_tracker",
+   "params": {
+    "max_rev": 1
+   },
+   "scope": null
+  },
+  {
+   "trigger": "after_tool_result",
+   "step": "reflect",
+   "params": {},
+   "scope": null
+  }
+ ],
+ "confirm1": [
+  {
+   "trigger": "before_write_call",
+   "step": "confirm_guard",
+   "params": {
+    "max_rev": 1
+   },
+   "scope": null
+  }
+ ],
+ "confirm1+policy": [
+  {
+   "trigger": "before_write_call",
+   "step": "confirm_guard",
+   "params": {
+    "max_rev": 1
+   },
+   "scope": null
+  },
+  {
+   "trigger": "before_write_call",
+   "step": "policy_check",
+   "params": {
+    "max_rev": 2
+   },
+   "scope": null
+  }
+ ],
+ "confirm1_scoped": [
+  {
+   "trigger": "before_write_call",
+   "step": "confirm_guard",
+   "params": {
+    "max_rev": 1
+   },
+   "scope": [
+    "modify_pending_order_address",
+    "modify_pending_order_payment",
+    "modify_user_address",
+    "return_delivered_order_items"
+   ]
+  }
+ ],
+ "arg_check": [
+  {
+   "trigger": "before_write_call",
+   "step": "arg_check",
+   "params": {
+    "max_rev": 2
+   },
+   "scope": null
+  }
+ ],
+ "arg_check+tracker_tool": [
+  {
+   "trigger": "before_write_call",
+   "step": "arg_check",
+   "params": {
+    "max_rev": 2
+   },
+   "scope": null
+  },
+  {
+   "trigger": "after_tool_result",
+   "step": "request_tracker",
+   "params": {
+    "max_rev": 1
+   },
+   "scope": null
+  }
+ ],
+ "policy_check": [
+  {
+   "trigger": "before_write_call",
+   "step": "policy_check",
+   "params": {
+    "max_rev": 2
+   },
+   "scope": null
+  }
+ ],
+ "plan": [
+  {
+   "trigger": "after_first_user_message",
+   "step": "plan",
+   "params": {},
+   "scope": null
+  }
+ ],
+ "policy+tracker_reply": [
+  {
+   "trigger": "before_write_call",
+   "step": "policy_check",
+   "params": {
+    "max_rev": 2
+   },
+   "scope": null
+  },
+  {
+   "trigger": "before_reply_to_user",
+   "step": "request_tracker",
+   "params": {
+    "max_rev": 1
+   },
+   "scope": null
+  }
+ ]
+}

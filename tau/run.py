@@ -44,6 +44,9 @@ AGENT_ARGS = {"temperature": 0.7, "max_tokens": 16384,
 USER_ARGS = {"temperature": 0.6, "top_p": 0.95, "max_tokens": 16384,
              "extra_body": {"top_k": 20, "chat_template_kwargs": {"enable_thinking": True}},
              "metadata": {"tau_role": "user"}}
+# External simulator pilot (user plan 2026-12-03, Part A): the same sampling where the API takes it (temperature 0.6,
+# top_p 0.95, max_tokens 16384, trial seed); top_k and the Qwen thinking switch do not apply.
+EXT_USER_ARGS = {"temperature": 0.6, "top_p": 0.95, "max_tokens": 16384, "metadata": {"tau_role": "user"}}
 AGENT_ROLES = {"agent", "agent_vote", "h1_check", "h2_plan", "h3_check", "h_tracker", "h_confirm", "h_reflect"}
 LIMIT_REASONS = {"max_steps", "too_many_errors", "timeout", "context_window_exceeded"}
 
@@ -134,7 +137,17 @@ def main(argv=None):
     ap.add_argument("--keep-prompts", action="store_true", help="save every agent-side prompt (leak test)")
     ap.add_argument("--workflows", default=None, help="JSON file {name: hook list} (tau.hooks); these names can "
                     "be used in --methods")
+    ap.add_argument("--user-model", default=None, help="external user simulator (LiteLLM id, e.g. "
+                    "openai/deepseek-v4-flash); needs --allow-external-user and OPENAI_API_KEY / OPENAI_BASE_URL in "
+                    "the environment (never read or written here; LiteLLM reads the key). Agent stays local.")
+    ap.add_argument("--allow-external-user", action="store_true")
+    ap.add_argument("--seeds", default=None, help="comma list of trial seeds (overrides --trials; cache-only replays "
+                    "of search evaluations)")
     args = ap.parse_args(argv)
+    if args.user_model:
+        if not (args.allow_external_user and os.environ.get("OPENAI_API_KEY") and os.environ.get("OPENAI_BASE_URL")):
+            sys.exit("external user simulator needs --allow-external-user and OPENAI_API_KEY / OPENAI_BASE_URL in "
+                     "the environment; stopping (no key is looked for elsewhere).")
 
     from loguru import logger
 
@@ -152,7 +165,13 @@ def main(argv=None):
     (out / "sims").mkdir(parents=True, exist_ok=True)
     bases = [b for b in args.api_base.split(",") if b]
     lc = tl.install(tl.LocalCompletion(args.cache_dir, bases, args.tag, call_log=str(out / "calls.jsonl"),
-                                       cache_only=args.cache_only, retry_log=str(out / "sim_retries.jsonl")))
+                                       cache_only=args.cache_only, retry_log=str(out / "sim_retries.jsonl"),
+                                       external_models=frozenset({args.user_model} if args.user_model else ())))
+    user_model, user_args = MODEL, USER_ARGS
+    if args.user_model:
+        base = os.environ["OPENAI_BASE_URL"].rstrip("/")
+        lc.external_kwargs = {"api_base": base if base.endswith("/v1") else base + "/v1"}
+        user_model, user_args = args.user_model, EXT_USER_ARGS
     register("retail")
     tasks = {t.id: t for t in registry.get_tasks_loader("retail")(None)}
     ids = args.tasks.split(",") if args.tasks else load_split(args.split)[: args.limit]
@@ -167,7 +186,8 @@ def main(argv=None):
         else:
             assert m in METHODS, m
             agent_of[m] = agent_name(m)
-    seeds = trial_seeds(args.trials)
+    seeds = [int(x) for x in args.seeds.split(",")] if args.seeds else trial_seeds(args.trials)
+    args.trials = len(seeds)
     ck = out / "checkpoint.jsonl"
     done = set()
     if ck.exists():
@@ -179,14 +199,14 @@ def main(argv=None):
                 pass
     units = [(m, t, k) for m in methods for k in range(args.trials) for t in ids if (m, t, k) not in done]
     json.dump({"methods": methods, "tasks": ids, "trials": args.trials, "seeds": seeds, "agent_args": AGENT_ARGS,
-               "user_args": USER_ARGS, "model": MODEL, "api_base": bases, "tag": args.tag,
+               "user_args": user_args, "user_model": user_model, "model": MODEL, "api_base": bases, "tag": args.tag,
                "max_steps": args.max_steps, "max_errors": args.max_errors, "workflows": hook_wfs},
               open(out / "run_config.json", "w"), indent=1)
     print(f"{len(units)} units to run ({len(done)} done) on {len(bases)} servers", flush=True)
 
     def cfg_for(m: str, seed: int) -> TextRunConfig:
         return TextRunConfig(domain="retail", agent=agent_of[m], llm_agent=MODEL, llm_args_agent=AGENT_ARGS,
-                             user="user_simulator", llm_user=MODEL, llm_args_user=USER_ARGS,
+                             user="user_simulator", llm_user=user_model, llm_args_user=user_args,
                              max_steps=args.max_steps, max_errors=args.max_errors, seed=seed, num_trials=1)
 
     def one(u):

@@ -1,0 +1,4792 @@
+{
+ "confirm1": {
+  "n_conv": 120,
+  "identical_to_b0": 51,
+  "fired_conv": 88,
+  "fired_but_identical": 19,
+  "first_diff_agent_turn_median": 7,
+  "first_diff_agent_turn_hist": {
+   "2": 1,
+   "4": 5,
+   "5": 11,
+   "6": 14,
+   "7": 7,
+   "8": 13,
+   "9": 3,
+   "10": 6,
+   "11": 1,
+   "12": 2,
+   "13": 1,
+   "14": 2,
+   "15": 2,
+   "17": 1
+  },
+  "first_diff_kind": {
+   "agent_text": 69
+  },
+  "outcome_b0_vs_wf": {
+   "b0=F wf=F": 79,
+   "b0=F wf=S": 9,
+   "b0=S wf=F": 11,
+   "b0=S wf=S": 21
+  },
+  "success": [
+   0.26666666666666666,
+   0.25
+  ],
+  "per_conv": [
+   {
+    "task": "0",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "6",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     2,
+     2
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "13",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "25",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     14,
+     14
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "59",
+    "trial": 0,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     18,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "51",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "57",
+    "trial": 0,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "4",
+    "trial": 0,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     36,
+     36
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "33",
+    "trial": 0,
+    "first_diff_msg": 18,
+    "n_msgs": [
+     25,
+     38
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "64",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "30",
+    "trial": 0,
+    "first_diff_msg": 24,
+    "n_msgs": [
+     34,
+     36
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 4,
+    "hook_changed": 3
+   },
+   {
+    "task": "71",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     10,
+     10
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "38",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     36,
+     36
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "66",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "39",
+    "trial": 0,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     30,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 5,
+    "hook_changed": 5
+   },
+   {
+    "task": "90",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "74",
+    "trial": 0,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     20,
+     22
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "72",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     24,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "73",
+    "trial": 0,
+    "first_diff_msg": 8,
+    "n_msgs": [
+     14,
+     16
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "92",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     21,
+     21
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "80",
+    "trial": 0,
+    "first_diff_msg": 28,
+    "n_msgs": [
+     34,
+     32
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "112",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     2,
+     2
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "97",
+    "trial": 0,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     21,
+     24
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "106",
+    "trial": 0,
+    "first_diff_msg": 20,
+    "n_msgs": [
+     22,
+     26
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "111",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     28,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "0",
+    "trial": 1,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     12,
+     14
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "101",
+    "trial": 0,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     32,
+     34
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 5,
+    "hook_changed": 2
+   },
+   {
+    "task": "113",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     23,
+     23
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "13",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "102",
+    "trial": 0,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     28,
+     32
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 3
+   },
+   {
+    "task": "103",
+    "trial": 0,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     34,
+     48
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 4,
+    "hook_changed": 2
+   },
+   {
+    "task": "25",
+    "trial": 1,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     22,
+     26
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "6",
+    "trial": 1,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     22,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "105",
+    "trial": 0,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     30,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 4,
+    "hook_changed": 2
+   },
+   {
+    "task": "4",
+    "trial": 1,
+    "first_diff_msg": 30,
+    "n_msgs": [
+     37,
+     38
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "30",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "33",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "59",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     14,
+     14
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "51",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "39",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "57",
+    "trial": 1,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     22,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "64",
+    "trial": 1,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "90",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "66",
+    "trial": 1,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     18,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "72",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     10,
+     10
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "38",
+    "trial": 1,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     24,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "71",
+    "trial": 1,
+    "first_diff_msg": 20,
+    "n_msgs": [
+     26,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "73",
+    "trial": 1,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "92",
+    "trial": 1,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     22,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "74",
+    "trial": 1,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     24,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "97",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     29,
+     29
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "101",
+    "trial": 1,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     14,
+     26
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "80",
+    "trial": 1,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     26,
+     22
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 3,
+    "hook_changed": 2
+   },
+   {
+    "task": "103",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "106",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     14,
+     14
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "0",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     10,
+     10
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "112",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "105",
+    "trial": 1,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     20,
+     38
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 2
+   },
+   {
+    "task": "102",
+    "trial": 1,
+    "first_diff_msg": 20,
+    "n_msgs": [
+     28,
+     42
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 2
+   },
+   {
+    "task": "6",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "113",
+    "trial": 1,
+    "first_diff_msg": 20,
+    "n_msgs": [
+     30,
+     28
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "111",
+    "trial": 1,
+    "first_diff_msg": 26,
+    "n_msgs": [
+     36,
+     40
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "25",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     22,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "4",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     28,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "33",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "13",
+    "trial": 2,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 3
+   },
+   {
+    "task": "39",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     14,
+     14
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "38",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "64",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     10,
+     10
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "57",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     24,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "51",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     22,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "30",
+    "trial": 2,
+    "first_diff_msg": 22,
+    "n_msgs": [
+     40,
+     44
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 5,
+    "hook_changed": 2
+   },
+   {
+    "task": "66",
+    "trial": 2,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     20,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "59",
+    "trial": 2,
+    "first_diff_msg": 18,
+    "n_msgs": [
+     28,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "80",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     22,
+     22
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "73",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     14,
+     14
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "74",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     24,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "72",
+    "trial": 2,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     26,
+     38
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "90",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "101",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     8,
+     8
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "71",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     36,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 5,
+    "hook_changed": 4
+   },
+   {
+    "task": "103",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "97",
+    "trial": 2,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 2
+   },
+   {
+    "task": "92",
+    "trial": 2,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     24,
+     22
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 4,
+    "hook_changed": 4
+   },
+   {
+    "task": "105",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     22,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "111",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     2,
+     2
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "106",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     30,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "112",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "0",
+    "trial": 3,
+    "first_diff_msg": 8,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 2
+   },
+   {
+    "task": "102",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     42,
+     32
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 7,
+    "hook_changed": 6
+   },
+   {
+    "task": "113",
+    "trial": 2,
+    "first_diff_msg": 20,
+    "n_msgs": [
+     22,
+     24
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "6",
+    "trial": 3,
+    "first_diff_msg": 18,
+    "n_msgs": [
+     22,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 2
+   },
+   {
+    "task": "4",
+    "trial": 3,
+    "first_diff_msg": 24,
+    "n_msgs": [
+     26,
+     32
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "13",
+    "trial": 3,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     26,
+     22
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 4,
+    "hook_changed": 2
+   },
+   {
+    "task": "25",
+    "trial": 3,
+    "first_diff_msg": 8,
+    "n_msgs": [
+     14,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "38",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     26,
+     26
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "33",
+    "trial": 3,
+    "first_diff_msg": 20,
+    "n_msgs": [
+     28,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "51",
+    "trial": 3,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     20,
+     18
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "39",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "57",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "30",
+    "trial": 3,
+    "first_diff_msg": 28,
+    "n_msgs": [
+     34,
+     37
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 3
+   },
+   {
+    "task": "64",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     24,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "71",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "59",
+    "trial": 3,
+    "first_diff_msg": 9,
+    "n_msgs": [
+     19,
+     23
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "72",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     10,
+     10
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "73",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "66",
+    "trial": 3,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     30,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "90",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     22,
+     22
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "80",
+    "trial": 3,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     26,
+     30
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 3
+   },
+   {
+    "task": "74",
+    "trial": 3,
+    "first_diff_msg": 34,
+    "n_msgs": [
+     43,
+     40
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "97",
+    "trial": 3,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     32,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 4,
+    "hook_changed": 1
+   },
+   {
+    "task": "102",
+    "trial": 3,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     22,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 4,
+    "hook_changed": 4
+   },
+   {
+    "task": "92",
+    "trial": 3,
+    "first_diff_msg": 8,
+    "n_msgs": [
+     28,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 5,
+    "hook_changed": 4
+   },
+   {
+    "task": "105",
+    "trial": 3,
+    "first_diff_msg": 4,
+    "n_msgs": [
+     28,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 4,
+    "hook_changed": 2
+   },
+   {
+    "task": "101",
+    "trial": 3,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     28,
+     34
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 4,
+    "hook_changed": 3
+   },
+   {
+    "task": "111",
+    "trial": 3,
+    "first_diff_msg": 30,
+    "n_msgs": [
+     32,
+     38
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "106",
+    "trial": 3,
+    "first_diff_msg": 18,
+    "n_msgs": [
+     26,
+     22
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 3,
+    "hook_changed": 2
+   },
+   {
+    "task": "112",
+    "trial": 3,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     30,
+     34
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 5,
+    "hook_changed": 5
+   },
+   {
+    "task": "113",
+    "trial": 3,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     28,
+     22
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 4,
+    "hook_changed": 2
+   },
+   {
+    "task": "103",
+    "trial": 3,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     56,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 5,
+    "hook_changed": 1
+   }
+  ]
+ },
+ "confirm1+policy": {
+  "n_conv": 120,
+  "identical_to_b0": 48,
+  "fired_conv": 88,
+  "fired_but_identical": 16,
+  "first_diff_agent_turn_median": 7.0,
+  "first_diff_agent_turn_hist": {
+   "2": 1,
+   "4": 5,
+   "5": 11,
+   "6": 14,
+   "7": 7,
+   "8": 15,
+   "9": 3,
+   "10": 7,
+   "11": 1,
+   "12": 2,
+   "13": 1,
+   "14": 2,
+   "15": 2,
+   "17": 1
+  },
+  "first_diff_kind": {
+   "agent_text": 72
+  },
+  "outcome_b0_vs_wf": {
+   "b0=F wf=F": 78,
+   "b0=F wf=S": 10,
+   "b0=S wf=F": 12,
+   "b0=S wf=S": 20
+  },
+  "success": [
+   0.26666666666666666,
+   0.25
+  ],
+  "per_conv": [
+   {
+    "task": "0",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "6",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     2,
+     2
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "4",
+    "trial": 0,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     36,
+     36
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "25",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     14,
+     14
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "13",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 4,
+    "hook_changed": 0
+   },
+   {
+    "task": "51",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "33",
+    "trial": 0,
+    "first_diff_msg": 18,
+    "n_msgs": [
+     26,
+     38
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 7,
+    "hook_changed": 2
+   },
+   {
+    "task": "57",
+    "trial": 0,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "64",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "59",
+    "trial": 0,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     18,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "38",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     36,
+     36
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "71",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     10,
+     10
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "30",
+    "trial": 0,
+    "first_diff_msg": 24,
+    "n_msgs": [
+     35,
+     36
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 7,
+    "hook_changed": 4
+   },
+   {
+    "task": "66",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "73",
+    "trial": 0,
+    "first_diff_msg": 8,
+    "n_msgs": [
+     14,
+     16
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "39",
+    "trial": 0,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     30,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 5,
+    "hook_changed": 5
+   },
+   {
+    "task": "72",
+    "trial": 0,
+    "first_diff_msg": 20,
+    "n_msgs": [
+     32,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 6,
+    "hook_changed": 1
+   },
+   {
+    "task": "90",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "74",
+    "trial": 0,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     20,
+     22
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "112",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     2,
+     2
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "92",
+    "trial": 0,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     20,
+     21
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 2
+   },
+   {
+    "task": "80",
+    "trial": 0,
+    "first_diff_msg": 28,
+    "n_msgs": [
+     34,
+     32
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "97",
+    "trial": 0,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     21,
+     24
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "106",
+    "trial": 0,
+    "first_diff_msg": 20,
+    "n_msgs": [
+     22,
+     26
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "102",
+    "trial": 0,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     28,
+     32
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 3
+   },
+   {
+    "task": "101",
+    "trial": 0,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     32,
+     34
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 8,
+    "hook_changed": 2
+   },
+   {
+    "task": "103",
+    "trial": 0,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     34,
+     48
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 6,
+    "hook_changed": 2
+   },
+   {
+    "task": "105",
+    "trial": 0,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     30,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 6,
+    "hook_changed": 2
+   },
+   {
+    "task": "113",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     23,
+     23
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "111",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     28,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "0",
+    "trial": 1,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     12,
+     14
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "6",
+    "trial": 1,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     22,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "13",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "25",
+    "trial": 1,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     22,
+     26
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "30",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "4",
+    "trial": 1,
+    "first_diff_msg": 30,
+    "n_msgs": [
+     37,
+     38
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "33",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "51",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "39",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "38",
+    "trial": 1,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     24,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "66",
+    "trial": 1,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     18,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "59",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     14,
+     14
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "57",
+    "trial": 1,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     22,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "64",
+    "trial": 1,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "72",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     10,
+     10
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "71",
+    "trial": 1,
+    "first_diff_msg": 20,
+    "n_msgs": [
+     26,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "74",
+    "trial": 1,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     24,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "73",
+    "trial": 1,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "101",
+    "trial": 1,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     14,
+     26
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "90",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "92",
+    "trial": 1,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     22,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "80",
+    "trial": 1,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     26,
+     22
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 4,
+    "hook_changed": 2
+   },
+   {
+    "task": "103",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "97",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     29,
+     29
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "106",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     14,
+     14
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "102",
+    "trial": 1,
+    "first_diff_msg": 20,
+    "n_msgs": [
+     28,
+     42
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 4,
+    "hook_changed": 2
+   },
+   {
+    "task": "0",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     10,
+     10
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "112",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "105",
+    "trial": 1,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     20,
+     38
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 2
+   },
+   {
+    "task": "113",
+    "trial": 1,
+    "first_diff_msg": 20,
+    "n_msgs": [
+     30,
+     28
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 5,
+    "hook_changed": 2
+   },
+   {
+    "task": "6",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "4",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     28,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "111",
+    "trial": 1,
+    "first_diff_msg": 26,
+    "n_msgs": [
+     38,
+     40
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 6,
+    "hook_changed": 3
+   },
+   {
+    "task": "33",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "39",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     14,
+     14
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "25",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     22,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "13",
+    "trial": 2,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 3
+   },
+   {
+    "task": "38",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "51",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     22,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "64",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     10,
+     10
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "57",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     20,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "66",
+    "trial": 2,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     20,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "59",
+    "trial": 2,
+    "first_diff_msg": 18,
+    "n_msgs": [
+     28,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 5,
+    "hook_changed": 1
+   },
+   {
+    "task": "30",
+    "trial": 2,
+    "first_diff_msg": 22,
+    "n_msgs": [
+     38,
+     44
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 8,
+    "hook_changed": 5
+   },
+   {
+    "task": "73",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     14,
+     14
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "74",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     24,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "71",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     36,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 6,
+    "hook_changed": 4
+   },
+   {
+    "task": "72",
+    "trial": 2,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     26,
+     38
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 5,
+    "hook_changed": 1
+   },
+   {
+    "task": "80",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     22,
+     22
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "90",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "97",
+    "trial": 2,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 2
+   },
+   {
+    "task": "101",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     8,
+     8
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "111",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     2,
+     2
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "92",
+    "trial": 2,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     24,
+     22
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 4,
+    "hook_changed": 4
+   },
+   {
+    "task": "103",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "112",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "105",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     22,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "106",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     30,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "0",
+    "trial": 3,
+    "first_diff_msg": 8,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 2
+   },
+   {
+    "task": "102",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     42,
+     32
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 8,
+    "hook_changed": 6
+   },
+   {
+    "task": "25",
+    "trial": 3,
+    "first_diff_msg": 8,
+    "n_msgs": [
+     14,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "4",
+    "trial": 3,
+    "first_diff_msg": 24,
+    "n_msgs": [
+     26,
+     32
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "113",
+    "trial": 2,
+    "first_diff_msg": 20,
+    "n_msgs": [
+     22,
+     24
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 6,
+    "hook_changed": 3
+   },
+   {
+    "task": "6",
+    "trial": 3,
+    "first_diff_msg": 18,
+    "n_msgs": [
+     22,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 2
+   },
+   {
+    "task": "13",
+    "trial": 3,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     26,
+     22
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 6,
+    "hook_changed": 2
+   },
+   {
+    "task": "39",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "30",
+    "trial": 3,
+    "first_diff_msg": 28,
+    "n_msgs": [
+     34,
+     37
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 3
+   },
+   {
+    "task": "51",
+    "trial": 3,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     20,
+     18
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 3,
+    "hook_changed": 1
+   },
+   {
+    "task": "33",
+    "trial": 3,
+    "first_diff_msg": 20,
+    "n_msgs": [
+     28,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "57",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "59",
+    "trial": 3,
+    "first_diff_msg": 9,
+    "n_msgs": [
+     19,
+     23
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 5,
+    "hook_changed": 1
+   },
+   {
+    "task": "38",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     26,
+     26
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "71",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "64",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     24,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "73",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "72",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     10,
+     10
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "90",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     22,
+     22
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "66",
+    "trial": 3,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     28,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 5,
+    "hook_changed": 2
+   },
+   {
+    "task": "80",
+    "trial": 3,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     26,
+     30
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 3
+   },
+   {
+    "task": "92",
+    "trial": 3,
+    "first_diff_msg": 8,
+    "n_msgs": [
+     28,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 6,
+    "hook_changed": 4
+   },
+   {
+    "task": "74",
+    "trial": 3,
+    "first_diff_msg": 34,
+    "n_msgs": [
+     44,
+     40
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 10,
+    "hook_changed": 3
+   },
+   {
+    "task": "106",
+    "trial": 3,
+    "first_diff_msg": 18,
+    "n_msgs": [
+     26,
+     22
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 4,
+    "hook_changed": 2
+   },
+   {
+    "task": "101",
+    "trial": 3,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     28,
+     34
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 5,
+    "hook_changed": 3
+   },
+   {
+    "task": "97",
+    "trial": 3,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     26,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 6,
+    "hook_changed": 3
+   },
+   {
+    "task": "102",
+    "trial": 3,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     22,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 4,
+    "hook_changed": 4
+   },
+   {
+    "task": "111",
+    "trial": 3,
+    "first_diff_msg": 30,
+    "n_msgs": [
+     32,
+     38
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "112",
+    "trial": 3,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     30,
+     34
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 5,
+    "hook_changed": 5
+   },
+   {
+    "task": "103",
+    "trial": 3,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     44,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 9,
+    "hook_changed": 4
+   },
+   {
+    "task": "113",
+    "trial": 3,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     23,
+     22
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 5,
+    "hook_changed": 2
+   },
+   {
+    "task": "105",
+    "trial": 3,
+    "first_diff_msg": 4,
+    "n_msgs": [
+     24,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 11,
+    "hook_changed": 5
+   }
+  ]
+ },
+ "confirm1_scoped": {
+  "n_conv": 120,
+  "identical_to_b0": 84,
+  "fired_conv": 42,
+  "fired_but_identical": 6,
+  "first_diff_agent_turn_median": 7.0,
+  "first_diff_agent_turn_hist": {
+   "4": 4,
+   "5": 4,
+   "6": 8,
+   "7": 4,
+   "8": 7,
+   "9": 2,
+   "11": 2,
+   "12": 2,
+   "14": 1,
+   "18": 2
+  },
+  "first_diff_kind": {
+   "agent_text": 36
+  },
+  "outcome_b0_vs_wf": {
+   "b0=F wf=F": 82,
+   "b0=F wf=S": 6,
+   "b0=S wf=F": 2,
+   "b0=S wf=S": 30
+  },
+  "success": [
+   0.26666666666666666,
+   0.3
+  ],
+  "per_conv": [
+   {
+    "task": "0",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "6",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     2,
+     2
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "13",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 0
+   },
+   {
+    "task": "4",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     36,
+     36
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "25",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     14,
+     14
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "51",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "57",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "33",
+    "trial": 0,
+    "first_diff_msg": 18,
+    "n_msgs": [
+     25,
+     38
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "38",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     36,
+     36
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "30",
+    "trial": 0,
+    "first_diff_msg": 24,
+    "n_msgs": [
+     36,
+     36
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 2
+   },
+   {
+    "task": "64",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "71",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     10,
+     10
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "39",
+    "trial": 0,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     30,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 5,
+    "hook_changed": 5
+   },
+   {
+    "task": "66",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "59",
+    "trial": 0,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     18,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "73",
+    "trial": 0,
+    "first_diff_msg": 8,
+    "n_msgs": [
+     14,
+     16
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "74",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     22,
+     22
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "72",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     24,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "90",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "80",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     32,
+     32
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "112",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     2,
+     2
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "92",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     21,
+     21
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "97",
+    "trial": 0,
+    "first_diff_msg": 18,
+    "n_msgs": [
+     20,
+     24
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "101",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     34,
+     34
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "106",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     26,
+     26
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "105",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     28,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "0",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     14,
+     14
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "111",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     28,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "113",
+    "trial": 0,
+    "first_diff_msg": null,
+    "n_msgs": [
+     23,
+     23
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "102",
+    "trial": 0,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     28,
+     32
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 3
+   },
+   {
+    "task": "103",
+    "trial": 0,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     34,
+     48
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 2
+   },
+   {
+    "task": "30",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "25",
+    "trial": 1,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     22,
+     26
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "6",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "13",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "4",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     38,
+     38
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "59",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     14,
+     14
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "39",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "51",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "33",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "38",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "57",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     30,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "72",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     10,
+     10
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "66",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "64",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "73",
+    "trial": 1,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "71",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     24,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "80",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     22,
+     22
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "90",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "101",
+    "trial": 1,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     16,
+     26
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "92",
+    "trial": 1,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     22,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "74",
+    "trial": 1,
+    "first_diff_msg": 24,
+    "n_msgs": [
+     30,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "103",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "97",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     29,
+     29
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "106",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     14,
+     14
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "105",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     38,
+     38
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "112",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "0",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     10,
+     10
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "102",
+    "trial": 1,
+    "first_diff_msg": 36,
+    "n_msgs": [
+     42,
+     42
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "4",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "113",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     28,
+     28
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "111",
+    "trial": 1,
+    "first_diff_msg": null,
+    "n_msgs": [
+     40,
+     40
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "6",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "39",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     14,
+     14
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "38",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "25",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     22,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "33",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "13",
+    "trial": 2,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 3
+   },
+   {
+    "task": "64",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     10,
+     10
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "30",
+    "trial": 2,
+    "first_diff_msg": 36,
+    "n_msgs": [
+     42,
+     44
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "59",
+    "trial": 2,
+    "first_diff_msg": 18,
+    "n_msgs": [
+     28,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "57",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     24,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "73",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     14,
+     14
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "51",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     22,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "72",
+    "trial": 2,
+    "first_diff_msg": 14,
+    "n_msgs": [
+     26,
+     38
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "66",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     28,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "74",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     24,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "80",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     22,
+     22
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "90",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "71",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     36,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 4,
+    "hook_changed": 3
+   },
+   {
+    "task": "101",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     8,
+     8
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "103",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "92",
+    "trial": 2,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     24,
+     22
+    ],
+    "b0": 1.0,
+    "wf": 0.0,
+    "hook_firings": 4,
+    "hook_changed": 4
+   },
+   {
+    "task": "97",
+    "trial": 2,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     20,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "111",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     2,
+     2
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "102",
+    "trial": 2,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     38,
+     32
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "0",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "112",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "105",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     30,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "106",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     30,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "113",
+    "trial": 2,
+    "first_diff_msg": null,
+    "n_msgs": [
+     24,
+     24
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "6",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     28,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "25",
+    "trial": 3,
+    "first_diff_msg": 8,
+    "n_msgs": [
+     14,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "4",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     32,
+     32
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "13",
+    "trial": 3,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     26,
+     22
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 4,
+    "hook_changed": 2
+   },
+   {
+    "task": "33",
+    "trial": 3,
+    "first_diff_msg": 22,
+    "n_msgs": [
+     24,
+     28
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 1
+   },
+   {
+    "task": "38",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     26,
+     26
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "30",
+    "trial": 3,
+    "first_diff_msg": 28,
+    "n_msgs": [
+     40,
+     37
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 4,
+    "hook_changed": 2
+   },
+   {
+    "task": "39",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "72",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     10,
+     10
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "71",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     12,
+     12
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "51",
+    "trial": 3,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     20,
+     18
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "64",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     24,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "59",
+    "trial": 3,
+    "first_diff_msg": 9,
+    "n_msgs": [
+     19,
+     23
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "66",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "57",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     20,
+     20
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "73",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     16,
+     16
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 1,
+    "hook_changed": 0
+   },
+   {
+    "task": "80",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     30,
+     30
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "74",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     40,
+     40
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "90",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     22,
+     22
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "92",
+    "trial": 3,
+    "first_diff_msg": 8,
+    "n_msgs": [
+     28,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 5,
+    "hook_changed": 4
+   },
+   {
+    "task": "97",
+    "trial": 3,
+    "first_diff_msg": 16,
+    "n_msgs": [
+     26,
+     20
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 2
+   },
+   {
+    "task": "101",
+    "trial": 3,
+    "first_diff_msg": 12,
+    "n_msgs": [
+     28,
+     34
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 2,
+    "hook_changed": 1
+   },
+   {
+    "task": "105",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     18,
+     18
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "106",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     22,
+     22
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "113",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     22,
+     22
+    ],
+    "b0": 1.0,
+    "wf": 1.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "111",
+    "trial": 3,
+    "first_diff_msg": null,
+    "n_msgs": [
+     38,
+     38
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 0,
+    "hook_changed": 0
+   },
+   {
+    "task": "102",
+    "trial": 3,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     44,
+     24
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 3,
+    "hook_changed": 3
+   },
+   {
+    "task": "103",
+    "trial": 3,
+    "first_diff_msg": 10,
+    "n_msgs": [
+     56,
+     30
+    ],
+    "b0": 0.0,
+    "wf": 1.0,
+    "hook_firings": 4,
+    "hook_changed": 1
+   },
+   {
+    "task": "112",
+    "trial": 3,
+    "first_diff_msg": 22,
+    "n_msgs": [
+     44,
+     34
+    ],
+    "b0": 0.0,
+    "wf": 0.0,
+    "hook_firings": 4,
+    "hook_changed": 4
+   }
+  ]
+ }
+}

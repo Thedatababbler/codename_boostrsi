@@ -210,17 +210,23 @@ class LocalCompletion:
 
     # the signature LiteLLM's completion is called with by tau2.utils.llm_utils._generate_once
     def __call__(self, model: str, messages: list[dict], tools=None, tool_choice=None, **kwargs):
-        if model in self.external:
-            return self._external(model, messages, tools, tool_choice, **kwargs)
-        if model not in LOCAL_MODELS:
-            raise ExternalModelRefused(f"model {model!r} is not the local model; external APIs are not used")
         role = (kwargs.get("metadata") or {}).get("tau_role", "unknown")
-        msgs = clean_messages(messages)
-        settings = {k: kwargs[k] for k in KEY_FIELDS if kwargs.get(k) is not None}
         meter = CURRENT_METER.get()
-        if meter is not None and meter.keep_prompts:
-            meter.prompts.append((role, msgs))
-        resp = self._local(msgs, tools, tool_choice, settings, role, meter)
+        if model in self.external:
+            if role != "user":                           # the judge (no conversation meter, no retry guard)
+                return self._external(model, messages, tools, tool_choice, **kwargs)
+            # external user simulator (Part A pilot): same retry guard as the local simulator; tokens metered
+            settings = dict(kwargs)
+            fetch = lambda st_: self._external(model, messages, tools, tool_choice, meter=meter, raw=True, **st_)
+        else:
+            if model not in LOCAL_MODELS:
+                raise ExternalModelRefused(f"model {model!r} is not the local model; external APIs are not used")
+            msgs = clean_messages(messages)
+            settings = {k: kwargs[k] for k in KEY_FIELDS if kwargs.get(k) is not None}
+            if meter is not None and meter.keep_prompts:
+                meter.prompts.append((role, msgs))
+            fetch = lambda st_: self._local(msgs, tools, tool_choice, st_, role, meter)
+        resp = fetch(settings)
         # Simulator guard (user decision 2026-11-29; our wrapper, not tau2): an empty reply, or one cut off inside
         # its thinking, is retried with the next seed (seed+1, seed+2), at most SIM_RETRIES times; every retry is
         # logged. If it still fails, the empty reply goes back to tau2, which ends the conversation (simulator crash).
@@ -235,7 +241,7 @@ class LocalCompletion:
                 with self._lock, open(self.retry_log, "a") as f:
                     f.write(json.dumps({"task": CURRENT_TASK.get(), "retry": r, "reason": why,
                                         "new_seed": settings["seed"], "t": time.time()}) + "\n")
-            resp = self._local(msgs, tools, tool_choice, settings, role, meter)
+            resp = fetch(settings)
         from litellm import ModelResponse as _MR
         return _MR(**resp)
 
@@ -259,7 +265,7 @@ class LocalCompletion:
                                 "max_tokens_used": rec.get("max_tokens_used")})
         return resp
 
-    def _external(self, model, messages, tools, tool_choice, **kwargs):
+    def _external(self, model, messages, tools, tool_choice, meter=None, raw=False, **kwargs):
         from litellm import ModelResponse
 
         kw = {k: v for k, v in kwargs.items() if k != "metadata"}
@@ -269,12 +275,20 @@ class LocalCompletion:
         # (judge model, assertions, trajectory hash) plus the judge's own (official, unchanged) settings.
         key = request_key(model, messages, tools, tool_choice, settings, "external")
         rec = self.cache.get(key)
+        hit = rec is not None
         if rec is None:
             if self.cache_only:
                 raise LookupError(f"cache miss in cache-only mode (external {model})")
             # endpoint (not part of the key; the key is never touched here - LiteLLM reads it from the environment)
-            r = self.real_completion(model=model, messages=messages, tools=tools, tool_choice=tool_choice,
-                                     **kw, **self.external_kwargs)
+            for attempt in range(6):                  # transient proxy errors are retried, not scored as failures
+                try:
+                    r = self.real_completion(model=model, messages=messages, tools=tools, tool_choice=tool_choice,
+                                             **kw, **self.external_kwargs)
+                    break
+                except Exception as e:  # noqa: BLE001
+                    if attempt == 5:
+                        raise RuntimeError(f"server external {model} failed: {type(e).__name__}") from None
+                    time.sleep(10 * (attempt + 1))
             rec = self.cache.put_first(key, {"response": r.to_dict(), "external": model})
             with self._lock:
                 self.external_new += 1
@@ -283,7 +297,13 @@ class LocalCompletion:
             self.external_calls += 1
             self.external_tokens[0] += u.get("prompt_tokens") or 0
             self.external_tokens[1] += u.get("completion_tokens") or 0
-        return ModelResponse(**rec["response"])
+        if meter is not None:
+            ch = rec["response"]["choices"][0]
+            meter.calls.append({"role": "user", "prompt_tokens": u.get("prompt_tokens") or 0,
+                                "completion_tokens": u.get("completion_tokens") or 0, "hit": hit,
+                                "finish_reason": ch.get("finish_reason"), "malformed": False,
+                                "max_tokens_used": None, "external": model})
+        return rec["response"] if raw else ModelResponse(**rec["response"])
 
     def _call(self, msgs, tools, tool_choice, settings, role) -> dict:
         body = {"model": MODEL_ALIAS, "messages": msgs, **{k: v for k, v in settings.items() if k != "extra_body"},

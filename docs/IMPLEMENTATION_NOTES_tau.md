@@ -379,3 +379,31 @@ calls and 0 new judge calls: the hook versions of plan and policy_check send exa
 ABL_s0 = H2_plan_first and ABL_s2 = H1_policy_check conversation for conversation. Boost s0-s2 and ABL_s1 are B0
 and use the B0 run as it is. Tables: runs/tau_retail/search_report/{all40,excl_simfault}.json (tau/search_report.py).
 Total for this task: 11.76 GPU-h (prep 1.40 + search 9.47 + test 0.89); judge calls 112 for the test run, all cached.
+
+### T14 measurement check (user plan 2026-12-03): simulator pilot, positive control, what the steps do
+
+Code (no change to the gate, the hook library, any prompt, tau2's evaluation, simulator prompt or step limit):
+- tau/run.py --user-model / --allow-external-user: the user simulator through the judge's proxy (OPENAI_BASE_URL from
+  the environment, key read by LiteLLM only, never printed / logged / written; run_config records only the model and
+  sampling). Sampling where the API takes it: temperature 0.6, top_p 0.95, max_tokens 16384, trial seed; top_k and
+  the Qwen thinking switch do not apply (deviation from the local simulator, unavoidable). Same empty-reply retry guard;
+  external simulator calls metered as role "user" and cached; transient proxy errors retried (6 tries) instead of
+  scored. Agent local. --seeds: explicit trial seeds (cache-only replays of search evaluations).
+- tau/power.py (Part B tables + gate power), tau/hook_divergence.py (Part C).
+Part A [run]: job 4347885 (1 x H200, 13:17), B0 on heldout x 4 base seeds with deepseek-v4-flash as simulator:
+DB-only 0.517 (local simulator, same seeds: 0.400), all-4 0.267 (0.133); simulator 9027 tokens and 6.19 calls per
+conversation (local 9291, 4.90); 743 simulator calls, 1,083,267 tokens in total, 0 retries; 1 crash (task 52 trial 2,
+empty agent message). Trial-0 failures 9/30 (local 19/30); simulator_fault 0/9 (1/9 if task 52 counts; local 7/19),
+docs/tau_results/failure_types_pilot_sim_dsv4flash_heldout_trial0.md [run, read by a Claude subagent, 45 and 52
+spot-checked]. The simulator was not switched for anything else.
+Part B [run]: job 4347884 (4 x H200, 1:18:24), B0 / H1 / H4 on heldout x 16 seeds (trial_seeds(16), prefix = base
+seeds; the 120 existing B0 conversations came from the cache unchanged: 120/120 equal to the search prep). DB-only
+B0 0.371, H1 0.383, H4 0.381. H4 and H1 differ in reward in 1/480 conversations. Task 83 trial 1 crashes in all three
+methods (empty agent message). Tables and power: runs/tau_retail/posctl_heldout16/power.json, copied to
+docs/tau_results/posctl_heldout16_power.json.
+Part C [run, cache only, 0 new calls]: replays in runs/tau_retail/partC_replay/{base,confirm} (train, the seeds the
+search used); divergence.json there. confirm_guard's confirmation turn is generated with tools disabled; Qwen then
+writes the tool call as text ("<tool_call>{...}</tool_call>") in 20/120 confirm_guard conversations (18 failed), 0 in
+B0 and every other step: the simulator answers as if it were the tool, so the write never happens. Not fixed here
+(user: no library change in this task).
+GPU-hours this task: 5.45 (5.23 + 0.22) [run]. Judge calls: 0.
