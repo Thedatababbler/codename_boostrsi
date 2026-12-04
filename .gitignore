@@ -9,3 +9,4 @@ third_party/SelfImprove-Bench/
 *.jsonl
 .env
 third_party/tau2-bench/
+third_party/Frontier-Engineering/

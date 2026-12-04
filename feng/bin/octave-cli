@@ -1,0 +1,6 @@
+#!/bin/bash
+# Octave for Astrodynamics/MannedLunarLanding through Singularity (public image docker://gnuoctave/octave:9.4.0, pulled
+# without login to containers/octave-9.4.0.sif). Passed to the benchmark's evaluator via its own override variable
+# FRONTIER_EVAL_UNIFIED_OCTAVE_EXECUTABLE; the evaluator is unchanged.
+exec /usr/local/software/singularity/3.10.4/bin/singularity exec --bind /mnt/rds,/scratch,/tmp \
+  /mnt/rds/VipinRDS/VipinRDS/users/yxs1432/containers/octave-9.4.0.sif octave-cli "$@"
