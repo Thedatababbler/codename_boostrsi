@@ -96,7 +96,8 @@ def summarize(task, seed, out: Path, rc: int, wall: float, budget: int = 100) ->
     progs = [json.loads(line) for line in open(idx)] if idx.exists() else []
     progs.sort(key=lambda p: p["iteration"])
     start = next((p for p in progs if p["parent_id"] is None), None)
-    children = [p for p in progs if p["parent_id"] is not None]
+    # iteration 0 holds the initial program and its per-island copies (not evaluations of new candidates)
+    children = [p for p in progs if p["iteration"] >= 1]
     best, curve, infeas, reasons = None, [], 0, {}
     for p in children:
         m = p["metrics"]

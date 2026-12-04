@@ -44,7 +44,10 @@ def main(argv=None):
     ap.add_argument("--runs", required=True)
     ap.add_argument("--tasks", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--seeds", default="0,1")
     args = ap.parse_args(argv)
+    global SEEDS
+    SEEDS = [int(x) for x in args.seeds.split(",")]
     train = json.load(open(args.tasks))["splits"]["train"]
     R = {}
     for t in train:
@@ -84,8 +87,19 @@ def main(argv=None):
             "completion_tokens_per_run": st.fmean(r["tokens"]["completion"] for r in rs),
             "wall_s_per_run": st.fmean(r["wall_s"] for r in rs),
             "n_eval_per_run": st.fmean(r["n_eval"] for r in rs)}
-        d = [N[(t, m, 1)] - N[(t, m, 0)] for t in complete]
-        res["noise"][m] = {"mean": st.fmean(d), "sd_tasks": st.pstdev(d), "mean_abs": st.fmean(abs(x) for x in d)}
+        if len(SEEDS) == 2:
+            d = [N[(t, m, 1)] - N[(t, m, 0)] for t in complete]
+            res["noise"][m] = {"mean": st.fmean(d), "sd_tasks": st.pstdev(d), "mean_abs": st.fmean(abs(x) for x in d)}
+        else:
+            res["noise"][m] = {"mean": float("nan"), "sd_tasks": float("nan"), "mean_abs": float("nan")}
+        reasons = {}
+        for r in rs:
+            for k, v in (r.get("reasons") or {}).items():
+                reasons[k] = reasons.get(k, 0) + v
+            if r.get("no_candidate_iterations"):
+                reasons["no_candidate"] = reasons.get("no_candidate", 0) + r["no_candidate_iterations"]
+        tot = sum(reasons.values())
+        res["methods"][m]["infeasible_by_reason"] = {k: v / tot for k, v in sorted(reasons.items())} if tot else {}
         res["curves"][m] = {k: st.fmean(res["per_run"][f"{t}|{m}|s{s}"]["curve_at"][k] for t in complete
                                         for s in SEEDS) for k in CHECK}
     for a, b in (("H_share", "B_chain"), ("H_share", "B_indep"), ("B_chain", "B_indep")):
