@@ -27,12 +27,14 @@ class LLM:
             with self._lock:
                 server = self._rr % len(self.bases)
                 self._rr += 1
-        body = {"model": MODEL, "messages": messages, **SAMPLING}
-        if seed is not None:
-            body["seed"] = int(seed)
-        data = json.dumps(body).encode()
         last = None
         for attempt in range(5):
+            # A degenerate sample can fail the server's harmony parsing (HTTP 500); a retry with the same seed would
+            # repeat it, so the seed moves on with the attempt.
+            body = {"model": MODEL, "messages": messages, **SAMPLING}
+            if seed is not None:
+                body["seed"] = int(seed) + 1000003 * attempt
+            data = json.dumps(body).encode()
             try:
                 req = urllib.request.Request(self.bases[server] + "/chat/completions", data=data,
                                              headers={"Content-Type": "application/json"})
@@ -49,5 +51,5 @@ class LLM:
                                   "completion_tokens": u.get("completion_tokens", 0)}, "server": server}
             except Exception as e:  # noqa: BLE001 - server busy / transient; retried, then raised
                 last = e
-                time.sleep(10 * (attempt + 1))
+                time.sleep(5 * (attempt + 1))
         raise RuntimeError(f"llm call failed after retries: {type(last).__name__}: {last}")

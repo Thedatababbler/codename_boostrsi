@@ -67,6 +67,7 @@ class _Proxy(BaseHTTPRequestHandler):
 
 
 def run_oe(task: dict, seed: int, out: Path, upstreams: list[str], budget: int = 100) -> dict:
+    out = Path(out).resolve()            # frontier_eval runs with cwd = the benchmark repo
     out.mkdir(parents=True, exist_ok=True)
     handler = type("P", (_Proxy,), {"upstreams": upstreams, "log_path": out / "llm_calls.jsonl",
                                     "lock": threading.Lock(), "rr": [0]})
@@ -76,7 +77,7 @@ def run_oe(task: dict, seed: int, out: Path, upstreams: list[str], budget: int =
     name = "engdesign" if task["conf"] == "engdesign" else "unified"
     cmd = [str(bench.FE / ".venvs" / "frontier-eval-driver" / "bin" / "python"), "-m", "frontier_eval",
            f"task={name}", *task["overrides"], "algorithm=openevolve", f"algorithm.iterations={budget}",
-           f"algorithm.oe.evaluator.timeout={task['timeout']}", f"algorithm.oe.random_seed={seed}",
+           f"algorithm.oe.evaluator.timeout={task['timeout']}", f"+algorithm.oe.random_seed={seed}",
            f"llm.api_base=http://127.0.0.1:{port}/v1", f"llm.model={MODEL}", "llm.api_key=EMPTY",
            "llm.temperature=1.0", "llm.timeout=1800", f"run.output_dir={out / 'fe'}"]
     t0 = time.time()
