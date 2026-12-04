@@ -7,6 +7,9 @@ S=/scratch/pioneer/users/yxs1432/projects/boostrsi
 cd "$S"
 EP=$1 W=$2; shift 2
 PY=third_party/Frontier-Engineering/.venvs/frontier-eval-driver/bin/python
+# Packed evaluators oversubscribed the cores (multi-threaded numeric libraries): evaluations ran 1.5-5x slower than
+# alone and reizman_suzuki_pareto's start timed out at 600 s. Each evaluator process is capped at 2 threads.
+export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 NUMEXPR_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2
 for seed in 0 1; do
   echo "=== seed $seed start $(date)"
   for t in "$@"; do
