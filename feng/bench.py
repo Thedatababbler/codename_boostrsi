@@ -135,3 +135,24 @@ def feasible(metrics: dict) -> bool:
 
 def score(metrics: dict) -> float:
     return float(metrics.get("combined_score"))
+
+
+def infeasible_reason(metrics: dict | None, note: str = "") -> str | None:
+    """Why a candidate is infeasible, from what the benchmark's evaluator reports (None if feasible).
+
+    timeout: the evaluator's timeout flag; crash: the benchmark command failed (non-zero return code) or reported no
+    metrics; readonly_violation: the candidate modified read-only benchmark files; constraint_violated: the evaluator ran
+    to the end and marked the candidate invalid; no_code / llm_error: no candidate (no evaluator call).
+    """
+    if metrics is None:
+        return "llm_error" if note.startswith("llm_error") else "no_code"
+    if feasible(metrics):
+        return None
+    if float(metrics.get("timeout", 0.0)) > 0:
+        return "timeout"
+    if float(metrics.get("readonly_violation", 0.0)) > 0:
+        return "readonly_violation"
+    rc = metrics.get("benchmark_returncode")
+    if rc is None or float(rc) != 0:
+        return "crash"
+    return "constraint_violated"

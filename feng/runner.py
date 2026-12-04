@@ -67,6 +67,7 @@ class Run:
         self.best = None              # (score, code) over the run
         self.tokens = [0, 0]
         self.infeasible = 0
+        self.reasons = {}
         self.log = open(self.out / "steps.jsonl", "a")
 
     # -- evaluation -------------------------------------------------------------------------------------------------
@@ -103,8 +104,16 @@ class Run:
             if feas and (self.best is None or sc > self.best[0]):
                 self.best = (sc, code)
             self.curve.append(self.best[0] if self.best else None)
+            m = r["metrics"] if r else None
+            reason = bench.infeasible_reason(m, note)
+            self.reasons[reason or "feasible"] = self.reasons.get(reason or "feasible", 0) + 1
+            err = str((r or {}).get("artifacts", {}).get("error_message") or "")[:300]
             self.log.write(json.dumps({"chain": chain, "step": step, "n_eval": self.n_eval, "feasible": feas,
-                                       "score": sc, "usage": usage, "llm_s": round(llm_s, 1),
+                                       "score": sc, "reason": reason, "error": err,
+                                       "valid": m.get("valid") if m else None,
+                                       "timeout": m.get("timeout") if m else None,
+                                       "returncode": m.get("benchmark_returncode") if m else None,
+                                       "usage": usage, "llm_s": round(llm_s, 1),
                                        "eval_s": round(r["seconds"], 1) if r else None,
                                        "hash": hashlib.sha1((code or "").encode()).hexdigest()[:12],
                                        "note": note}) + "\n")
@@ -186,7 +195,7 @@ class Run:
         res = {"task": self.t["id"], "method": self.method, "seed": self.seed, "start": self.start_score,
                "best": self.best[0] if self.best else None, "n_eval": self.n_eval, "infeasible": self.infeasible,
                "tokens": {"prompt": self.tokens[0], "completion": self.tokens[1]},
-               "wall_s": time.time() - t0, "curve": self.curve, "sampling": SAMPLING,
+               "wall_s": time.time() - t0, "curve": self.curve, "sampling": SAMPLING, "reasons": self.reasons,
                "start_eval_s": self.start_seconds}
         (self.out / "result.json").write_text(json.dumps(res, indent=1))
         if self.best:

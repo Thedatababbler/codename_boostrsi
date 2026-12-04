@@ -1,6 +1,6 @@
 {
  "split_seed": 20261203,
- "rule": "CPU or Singularity, median start evaluation < 120 s, feasible start, deterministic",
+ "rule": "CPU or Singularity, median start evaluation < 300 s, feasible start, deterministic or < 1% spread over 3 runs",
  "tasks": [
   {
    "task": "Astrodynamics/MannedLunarLanding",
@@ -25,7 +25,10 @@
     4577.437042
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 4577.437042,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -52,7 +55,10 @@
     0.0
    ],
    "deterministic": true,
+   "rel_spread": null,
+   "start_mean": null,
    "error": "could not prepare candidate inputs: Failed to download https://openproblems-data.s3.amazonaws.com/resources/task_predict_modality/datasets/openproblems_neurips2021/bmmc_cite/normal/log_cp10k/train_mod1.h5ad -> /scratch/pioneer/users/yxs1432/projects/boostrsi/third_party/Frontier-Engineering/benchmarks/SingleCellAnalysis/predict_modality/resources_cache/openproblems_neurips2021__bmmc_cite__normal__log_cp10k/train_mod1.h5ad: HTTP Error 403: Forbidden",
+   "noisy": false,
    "selected": false,
    "excluded_because": [
     "starting solution not feasible in every run (could not prepare candidate inputs: Failed to download https://openproblems-data)"
@@ -81,7 +87,10 @@
     0.20898716119828828
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.20898716119828828,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -108,11 +117,13 @@
     -1e+18
    ],
    "deterministic": true,
+   "rel_spread": null,
+   "start_mean": null,
    "error": "benchmark timeout: Command '['bash', '-c', 'bash frontier_eval/run_eval.sh /scratch/pioneer/users/yxs1432/projects/boostrsi/third_party/Frontier-Engineering/.venvs/frontier-v1-main/bin/python /tmp/job.4356417.pioneer/fe_unified_QuantumComputing_task_02_clifford_t_synthesis_ruqojigz/benchmark /tmp/job.4356417.pioneer/fe_unified_QuantumComputing_task_02_clifford_t_synthesis_ruqojigz/benchmark/baseline/solve.py']' timed out after 294.7311317920685 seconds",
+   "noisy": false,
    "selected": false,
    "excluded_because": [
-    "starting solution not feasible in every run (benchmark timeout: Command '['bash', '-c', 'bash frontier_eval/run_eval.sh /scra)",
-    "evaluation 295 s >= 120 s"
+    "starting solution not feasible in every run (benchmark timeout: Command '['bash', '-c', 'bash frontier_eval/run_eval.sh /scra)"
    ]
   },
   {
@@ -138,7 +149,10 @@
     1.4743029710551203
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 1.4743029710551203,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -165,11 +179,12 @@
     23.034850602295272
    ],
    "deterministic": false,
+   "rel_spread": 0.0016066798108814698,
+   "start_mean": 23.02927423869065,
    "error": null,
-   "selected": false,
-   "excluded_because": [
-    "not deterministic (score varies across the 3 runs; no seed controls it)"
-   ]
+   "noisy": true,
+   "selected": true,
+   "excluded_because": []
   },
   {
    "task": "Cryptographic/SHA-256",
@@ -194,10 +209,13 @@
     38.334206829048355
    ],
    "deterministic": false,
+   "rel_spread": 0.013138659783082087,
+   "start_mean": 38.5882452853717,
    "error": null,
+   "noisy": false,
    "selected": false,
    "excluded_because": [
-    "not deterministic (score varies across the 3 runs; no seed controls it)"
+    "varies across the 3 runs by 1.3% (>= 1%; no seed controls it)"
    ]
   },
   {
@@ -223,10 +241,13 @@
     75.46705096918028
    ],
    "deterministic": false,
+   "rel_spread": 0.10411072020341357,
+   "start_mean": 72.89000856728687,
    "error": null,
+   "noisy": false,
    "selected": false,
    "excluded_because": [
-    "not deterministic (score varies across the 3 runs; no seed controls it)"
+    "varies across the 3 runs by 10.4% (>= 1%; no seed controls it)"
    ]
   },
   {
@@ -252,7 +273,10 @@
     71.28056205398363
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 71.28056205398363,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -279,7 +303,10 @@
     66.16356426696784
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 66.16356426696784,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -306,11 +333,12 @@
     8.3334
    ],
    "deterministic": false,
+   "rel_spread": 0.0022216618030286074,
+   "start_mean": 8.3271,
    "error": null,
-   "selected": false,
-   "excluded_because": [
-    "not deterministic (score varies across the 3 runs; no seed controls it)"
-   ]
+   "noisy": true,
+   "selected": true,
+   "excluded_because": []
   },
   {
    "task": "ReactionOptimisation/snar_multiobjective",
@@ -335,11 +363,12 @@
     57.523363292468865
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 57.523363292468865,
    "error": null,
-   "selected": false,
-   "excluded_because": [
-    "evaluation 188 s >= 120 s"
-   ]
+   "noisy": false,
+   "selected": true,
+   "excluded_because": []
   },
   {
    "task": "ReactionOptimisation/mit_case1_mixed",
@@ -364,11 +393,12 @@
     87.30816873120953
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 87.30816873120953,
    "error": null,
-   "selected": false,
-   "excluded_because": [
-    "evaluation 143 s >= 120 s"
-   ]
+   "noisy": false,
+   "selected": true,
+   "excluded_because": []
   },
   {
    "task": "ReactionOptimisation/reizman_suzuki_pareto",
@@ -393,11 +423,12 @@
     63.52019864794622
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 63.52019864794622,
    "error": null,
-   "selected": false,
-   "excluded_because": [
-    "evaluation 138 s >= 120 s"
-   ]
+   "noisy": false,
+   "selected": true,
+   "excluded_because": []
   },
   {
    "task": "Optics/adaptive_temporal_smooth_control",
@@ -422,7 +453,10 @@
     0.31517132841504814
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.31517132841504814,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -449,7 +483,10 @@
     0.3958695233765083
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.3958695233765083,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -476,7 +513,10 @@
     32.64571443630872
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 32.64571443630872,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -503,7 +543,10 @@
     26.896904752419037
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 26.896904752419037,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -530,7 +573,10 @@
     0.3255243713068484
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.3255243713068484,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -557,7 +603,10 @@
     0.3297323928738737
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.3297323928738737,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -584,7 +633,10 @@
     0.3860644257703081
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.3860644257703081,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -611,7 +663,10 @@
     0.39273246684623503
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.39273246684623503,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -638,7 +693,10 @@
     0.33017054376354393
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.33017054376354393,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -665,10 +723,13 @@
     27.13928611268002
    ],
    "deterministic": false,
+   "rel_spread": 0.012631986398534184,
+   "start_mean": 27.096530286215636,
    "error": null,
+   "noisy": false,
    "selected": false,
    "excluded_because": [
-    "not deterministic (score varies across the 3 runs; no seed controls it)"
+    "varies across the 3 runs by 1.3% (>= 1%; no seed controls it)"
    ]
   },
   {
@@ -694,7 +755,10 @@
     0.38125997730251027
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.38125997730251027,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -721,7 +785,10 @@
     0.18253152886847146
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.18253152886847146,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -748,7 +815,10 @@
     0.3034231848949367
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.3034231848949367,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -775,7 +845,10 @@
     0.3673219124866723
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.3673219124866723,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -802,7 +875,10 @@
     0.36423022249600623
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.3642302224960063,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -829,7 +905,10 @@
     32.98274515717357
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 32.98274515717357,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -856,7 +935,10 @@
     80.50421052827963
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 80.50421052827963,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -883,11 +965,12 @@
     81.6324740519551
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 81.6324740519551,
    "error": null,
-   "selected": false,
-   "excluded_because": [
-    "evaluation 227 s >= 120 s"
-   ]
+   "noisy": false,
+   "selected": true,
+   "excluded_because": []
   },
   {
    "task": "JobShop/ta",
@@ -912,10 +995,13 @@
     78.79996227624356
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 78.79996227624356,
    "error": null,
+   "noisy": false,
    "selected": false,
    "excluded_because": [
-    "evaluation 369 s >= 120 s"
+    "evaluation 369 s >= 300 s"
    ]
   },
   {
@@ -941,7 +1027,10 @@
     -5401.589001522704
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": -5401.589001522704,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -968,7 +1057,10 @@
     -77813242.90462679
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": -77813242.90462679,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -995,7 +1087,10 @@
     -195.91526210650127
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": -195.91526210650127,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -1022,7 +1117,10 @@
     0.07220216606498171
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.07220216606498171,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -1049,7 +1147,10 @@
     0.036626766599899996
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.036626766599899996,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -1076,7 +1177,10 @@
     28.851886471062485
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 28.851886471062485,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -1103,11 +1207,14 @@
     91.74802136711592
    ],
    "deterministic": false,
+   "rel_spread": null,
+   "start_mean": 125.6947466365688,
    "error": "evaluation run modified the SOURCE benchmark tree at /scratch/pioneer/users/yxs1432/projects/boostrsi/third_party/Frontier-Engineering/benchmarks/WirelessChannelSimulation/HighReliableSimulation -- this persists across runs; restore the tree (e.g. git checkout) before trusting any later score for this task",
+   "noisy": false,
    "selected": false,
    "excluded_because": [
     "starting solution not feasible in every run (evaluation run modified the SOURCE benchmark tree at /scratch/pioneer/users/yxs1)",
-    "not deterministic (score varies across the 3 runs; no seed controls it)"
+    "varies across the 3 runs by n/a (>= 1%; no seed controls it)"
    ]
   },
   {
@@ -1133,7 +1240,10 @@
     0.022148739408481957
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.022148739408481957,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -1160,7 +1270,10 @@
     0.2921925682511491
    ],
    "deterministic": true,
+   "rel_spread": 0.0,
+   "start_mean": 0.2921925682511491,
    "error": null,
+   "noisy": false,
    "selected": true,
    "excluded_because": []
   },
@@ -1187,7 +1300,10 @@
     -1e+18
    ],
    "deterministic": true,
+   "rel_spread": null,
+   "start_mean": null,
    "error": "submission.json not generated: expected output 'submission.json' not produced (returncode=1): bwrap: pivot_root: Invalid argument\n",
+   "noisy": false,
    "selected": false,
    "excluded_because": [
     "needs a GPU",
@@ -1217,7 +1333,10 @@
     0.0
    ],
    "deterministic": true,
+   "rel_spread": null,
+   "start_mean": null,
    "error": "candidate worker closed its response pipe (returncode=1); stderr: bwrap: pivot_root: Invalid argument\n",
+   "noisy": false,
    "selected": false,
    "excluded_because": [
     "needs a GPU",
@@ -1247,7 +1366,10 @@
     0.0
    ],
    "deterministic": true,
+   "rel_spread": null,
+   "start_mean": null,
    "error": "candidate worker closed its response pipe (returncode=1); stderr: bwrap: pivot_root: Invalid argument\n",
+   "noisy": false,
    "selected": false,
    "excluded_because": [
     "needs a GPU",
@@ -1277,7 +1399,10 @@
     0.0
    ],
    "deterministic": true,
+   "rel_spread": null,
+   "start_mean": null,
    "error": "candidate worker closed its response pipe (returncode=1); stderr: bwrap: pivot_root: Invalid argument\n",
+   "noisy": false,
    "selected": false,
    "excluded_because": [
     "needs a GPU",
@@ -1290,6 +1415,7 @@
    "needs": "container: Docker image built from the benchmark's Dockerfile (webots base); README asks for a Docker Hub login",
    "timeout_s": 600,
    "n_runs": 0,
+   "noisy": false,
    "selected": false,
    "excluded_because": [
     "needs a Docker image (no Docker here; Singularity cannot build from the Dockerfile; Docker Hub login asked)",
@@ -1301,8 +1427,13 @@
   "Astrodynamics/MannedLunarLanding",
   "QuantumComputing/task_01_routing_qftentangled",
   "QuantumComputing/task_03_cross_target_qaoa",
+  "Cryptographic/AES-128",
   "EnergyStorage/BatteryFastChargingProfile",
   "EnergyStorage/BatteryFastChargingSPMe",
+  "SustainableDataCenterControl/hand_written_control",
+  "ReactionOptimisation/snar_multiobjective",
+  "ReactionOptimisation/mit_case1_mixed",
+  "ReactionOptimisation/reizman_suzuki_pareto",
   "Optics/adaptive_temporal_smooth_control",
   "Optics/adaptive_fault_tolerant_fusion",
   "Optics/phase_fourier_pattern_holography",
@@ -1319,6 +1450,7 @@
   "InventoryOptimization/disruption_eoqd",
   "PyPortfolioOpt/robust_mvo_rebalance",
   "JobShop/abz",
+  "JobShop/swv",
   "StructuralOptimization/ISCSO2015",
   "StructuralOptimization/ISCSO2023",
   "StructuralOptimization/TopologyOptimization",
@@ -1327,6 +1459,10 @@
   "Robotics/UAVInspectionCoverageWithWind",
   "Robotics/QuadrupedGaitOptimization",
   "Robotics/RobotArmCycleTimeOptimization"
+ ],
+ "noisy": [
+  "Cryptographic/AES-128",
+  "SustainableDataCenterControl/hand_written_control"
  ],
  "splits": {
   "train": [
@@ -1339,7 +1475,9 @@
    "Optics/holographic_multifocus_power_ratio",
    "Optics/holographic_multiplane_focusing",
    "Optics/adaptive_temporal_smooth_control",
-   "StructuralOptimization/TopologyOptimization"
+   "StructuralOptimization/TopologyOptimization",
+   "JobShop/swv",
+   "ReactionOptimisation/reizman_suzuki_pareto"
   ],
   "heldout": [
    "QuantumComputing/task_01_routing_qftentangled",
@@ -1351,7 +1489,9 @@
    "Optics/adaptive_fault_tolerant_fusion",
    "Optics/fiber_guardband_spectrum_packing",
    "StructuralOptimization/ISCSO2015",
-   "Astrodynamics/MannedLunarLanding"
+   "Astrodynamics/MannedLunarLanding",
+   "SustainableDataCenterControl/hand_written_control",
+   "ReactionOptimisation/snar_multiobjective"
   ],
   "test": [
    "InventoryOptimization/general_meio",
@@ -1362,7 +1502,24 @@
    "Optics/fiber_mcs_power_scheduling",
    "Optics/phase_fourier_pattern_holography",
    "Optics/phase_dammann_uniform_orders",
-   "StructuralOptimization/ISCSO2023"
+   "StructuralOptimization/ISCSO2023",
+   "Cryptographic/AES-128",
+   "ReactionOptimisation/mit_case1_mixed"
   ]
- }
+ },
+ "added_in_revision": {
+  "train": [
+   "JobShop/swv",
+   "ReactionOptimisation/reizman_suzuki_pareto"
+  ],
+  "heldout": [
+   "SustainableDataCenterControl/hand_written_control",
+   "ReactionOptimisation/snar_multiobjective"
+  ],
+  "test": [
+   "Cryptographic/AES-128",
+   "ReactionOptimisation/mit_case1_mixed"
+  ]
+ },
+ "previous": "configs/feng_tasks_v1.json"
 }

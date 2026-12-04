@@ -4,13 +4,18 @@ Task table: category (the paper's five), what the evaluator needs, seconds per e
 (median of the 3 runs in runs/feng/start; the first run of a job includes cold-start costs), deterministic (the 3 runs
 give the same validity and the same combined_score).
 
-Selection (user's rule): evaluator runs on CPU or in a Singularity container on this cluster, median evaluation
-< 120 s, starting solution feasible, deterministic (or seed-controllable: none of the non-deterministic evaluators
-here takes a seed - their scores depend on measured run time or are already seeded and still vary).
+Selection, revised rule (user, 2026-12-03, second message): evaluator runs on CPU or in a Singularity container on
+this cluster, median evaluation of the starting solution < 300 s (was 120 s), starting solution feasible in all 3
+runs, and either deterministic or varying by less than 1% across the 3 runs ((max - min) / |mean| < 0.01; was:
+deterministic only). Noisy-but-kept tasks are marked "noisy": their final candidates (and the start) are scored as the
+mean of 3 evaluations when comparing final candidates (feng/final_eval.py); single evaluations guide the search.
 
-Splits: stratified by category, equal thirds overall. Seed SPLIT_SEED. Within each category the tasks are shuffled
-with random.Random(f"{SPLIT_SEED}-{category}") and dealt to train / heldout / test in rotation; the rotation continues
-across categories (categories in a fixed order), so the three splits differ in size by at most one.
+Splits: stratified by category, seed SPLIT_SEED. The first selection's assignment (configs/feng_tasks_v1.json) is
+kept unchanged. That assignment was made by shuffling each category's tasks with
+random.Random(f"{SPLIT_SEED}-{category}") and dealing them to train / heldout / test in rotation, the rotation running
+on across categories in a fixed order. Newly selected tasks are added by the same rule: shuffled per category with
+random.Random(f"{SPLIT_SEED}-{category}-added") and dealt on, continuing the same rotation from where the first
+assignment ended.
 
     python -m feng.select_tasks --start runs/feng/start --out configs/feng_tasks.json
 """
@@ -45,7 +50,9 @@ NEEDS = {
     "Cryptographic/SHA-256": "CPU (C++ build, OpenSSL check)",
     "Cryptographic/SHA3-256": "CPU (C++ build, OpenSSL check)",
 }
-LIMIT_S = 120.0
+LIMIT_S = 300.0
+NOISE_REL = 0.01
+PREVIOUS = "configs/feng_tasks_v1.json"
 
 
 def main(argv=None):
@@ -71,6 +78,10 @@ def main(argv=None):
             row["score"] = [r.get("combined_score") for r in runs]
             row["deterministic"] = len({r.get("valid") for r in runs}) == 1 and len({r.get("combined_score")
                                                                                    for r in runs}) == 1
+            sc = [r.get("combined_score") for r in runs if r.get("valid") == 1.0]
+            row["rel_spread"] = ((max(sc) - min(sc)) / abs(st.fmean(sc))) if len(sc) == len(runs) and st.fmean(sc) \
+                else None
+            row["start_mean"] = st.fmean(sc) if sc else None
             row["error"] = next((r.get("error") for r in runs if r.get("error")), None)
         reasons = []
         if need.startswith("GPU"):
@@ -87,32 +98,43 @@ def main(argv=None):
             if row["seconds_median"] is not None and row["seconds_median"] >= LIMIT_S:
                 reasons.append(f"evaluation {row['seconds_median']:.0f} s >= {LIMIT_S:.0f} s")
             if not row["deterministic"]:
-                reasons.append("not deterministic (score varies across the 3 runs; no seed controls it)")
+                if row["rel_spread"] is None or row["rel_spread"] >= NOISE_REL:
+                    sp = "n/a" if row["rel_spread"] is None else f"{100 * row['rel_spread']:.1f}%"
+                    reasons.append(f"varies across the 3 runs by {sp} (>= 1%; no seed controls it)")
+        row["noisy"] = bool(runs) and not row.get("deterministic", True) and not reasons
         row["selected"] = not reasons
         row["excluded_because"] = reasons
         rows.append(row)
     sel = [r for r in rows if r["selected"]]
-    splits = {"train": [], "heldout": [], "test": []}
     names = ["train", "heldout", "test"]
-    k = 0
+    prev = json.load(open(PREVIOUS))
+    splits = {k: list(v) for k, v in prev["splits"].items()}
+    assigned = {t for v in splits.values() for t in v}
+    k = len(assigned)
+    added = {n: [] for n in names}
     for c in CAT_ORDER:
-        ts = sorted(r["task"] for r in sel if r["category"] == c)
-        random.Random(f"{SPLIT_SEED}-{c}").shuffle(ts)
+        ts = sorted(r["task"] for r in sel if r["category"] == c and r["task"] not in assigned)
+        random.Random(f"{SPLIT_SEED}-{c}-added").shuffle(ts)
         for t in ts:
             splits[names[k % 3]].append(t)
+            added[names[k % 3]].append(t)
             k += 1
+    dropped = sorted(assigned - {r["task"] for r in sel})
+    assert not dropped, dropped
     out = {"split_seed": SPLIT_SEED, "rule": f"CPU or Singularity, median start evaluation < {LIMIT_S:.0f} s, "
-                                              "feasible start, deterministic", "tasks": rows,
-           "selected": [r["task"] for r in sel], "splits": splits}
+                                              "feasible start, deterministic or < 1% spread over 3 runs",
+           "tasks": rows, "selected": [r["task"] for r in sel], "noisy": [r["task"] for r in sel if r["noisy"]],
+           "splits": splits, "added_in_revision": added, "previous": PREVIOUS}
     Path(args.out).write_text(json.dumps(out, indent=1))
     for r in rows:
         print(f"{r['task'][:46]:46s} {r['category'][:12]:12s} {str(r.get('seconds_median')):>7s} "
-              f"det={str(r.get('deterministic'))[:1]} sel={str(r['selected'])[:1]} {'; '.join(r['excluded_because'])[:90]}")
+              f"det={str(r.get('deterministic'))[:1]} spread={r.get('rel_spread') or 0:.4f} sel={str(r['selected'])[:1]} {'; '.join(r['excluded_because'])[:90]}")
     print({k: len(v) for k, v in splits.items()})
     for c in CAT_ORDER:
         print(c, {k: sum(1 for t in v if next(r for r in rows if r['task'] == t)['category'] == c)
                   for k, v in splits.items()})
-    print(json.dumps(splits, indent=1))
+    print('added', json.dumps(added, indent=1))
+    print('noisy', out['noisy'])
 
 
 if __name__ == "__main__":

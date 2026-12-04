@@ -88,18 +88,20 @@ def run_oe(task: dict, seed: int, out: Path, upstreams: list[str], budget: int =
         rc = subprocess.call(cmd, cwd=str(bench.FE), stdout=lf, stderr=subprocess.STDOUT, env=env)
     wall = time.time() - t0
     srv.shutdown()
-    return summarize(task, seed, out, rc, wall)
+    return summarize(task, seed, out, rc, wall, budget)
 
 
-def summarize(task, seed, out: Path, rc: int, wall: float) -> dict:
+def summarize(task, seed, out: Path, rc: int, wall: float, budget: int = 100) -> dict:
     idx = out / "fe" / "openevolve" / "history" / "index.jsonl"
     progs = [json.loads(line) for line in open(idx)] if idx.exists() else []
     progs.sort(key=lambda p: p["iteration"])
     start = next((p for p in progs if p["parent_id"] is None), None)
     children = [p for p in progs if p["parent_id"] is not None]
-    best, curve, infeas = None, [], 0
+    best, curve, infeas, reasons = None, [], 0, {}
     for p in children:
         m = p["metrics"]
+        why = bench.infeasible_reason(m)
+        reasons[why or "feasible"] = reasons.get(why or "feasible", 0) + 1
         if bench.feasible(m):
             sc = bench.score(m)
             best = sc if best is None or sc > best else best
@@ -109,7 +111,8 @@ def summarize(task, seed, out: Path, rc: int, wall: float) -> dict:
     calls = [json.loads(line) for line in open(out / "llm_calls.jsonl")] if (out / "llm_calls.jsonl").exists() else []
     res = {"task": task["id"], "method": "B_oe", "seed": seed, "rc": rc,
            "start": bench.score(start["metrics"]) if start and bench.feasible(start["metrics"]) else None,
-           "best": best, "n_eval": len(children), "infeasible": infeas,
+           "best": best, "n_eval": len(children), "infeasible": infeas, "reasons": reasons,
+           "no_candidate_iterations": budget - len(children),
            "tokens": {"prompt": sum(c["prompt_tokens"] for c in calls),
                       "completion": sum(c["completion_tokens"] for c in calls)},
            "llm_calls": len(calls), "llm_errors": sum(c["status"] != 200 for c in calls),
