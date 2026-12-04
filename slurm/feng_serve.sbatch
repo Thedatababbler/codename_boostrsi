@@ -24,7 +24,7 @@
 # Env: uv venv, official vLLM 0.19.0 wheel + torch cu128 (aiscii: H200, driver 570 / CUDA 12.8, RHEL 9).
 # Weights: local HF cache, offline. No credentials are read: models/env.sh is not sourced.
 set -uo pipefail
-REPO=/mnt/rds/VipinRDS/VipinRDS/users/yxs1432/projects/boostrsi
+REPO=/scratch/pioneer/users/yxs1432/projects/boostrsi
 E=${VLLM_ENV:-/mnt/rds/VipinRDS/VipinRDS/users/yxs1432/envs/boostrsi-vllm-0.19.0}
 export HF_HUB_CACHE=/mnt/rds/VipinRDS/VipinRDS/users/yxs1432/models/hub
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1
