@@ -91,3 +91,31 @@ integration). Two seeds (0, 1) per method and task.
 Pilot [run] (PIDTuning, seed 99, small budgets; runs/feng/pilot): B_chain 8 evals 0.0366 -> 0.1356, B_indep 8 ->
 0.1405, B_oe 8 -> 0.1180, H_share 40 -> 0.1601. Fixes from the pilot: OpenEvolve seed override needs Hydra's "+",
 OpenEvolve output path made absolute, LLM retries move the seed.
+
+## F4 revision (user, 2026-12-03, before the full run)
+
+The first full submission (10 CPU jobs, one per task) had already started when the revision arrived; all 10 were
+cancelled at once (no run had finished; partial outputs kept in runs/feng/train_cancelled_20261203, not used).
+- Selection revised [run, same measurements]: evaluation limit 300 s (was 120 s); a task whose 3 start evaluations
+  differ by less than 1% ((max - min) / |mean|) is kept and marked noisy. Added: JobShop/swv (227 s),
+  ReactionOptimisation/snar_multiobjective (188 s), mit_case1_mixed (143 s), reizman_suzuki_pareto (138 s),
+  Cryptographic/AES-128 (noisy, 0.16%), SustainableDataCenterControl/hand_written_control (noisy, 0.22%). Still out:
+  SHA-256 (1.3%), SHA3-256 (10.4%), MallocLab (1.3%), HighReliableSimulation (speed-dependent, 92 vs 160, and one
+  run flagged a source-tree change), JobShop/ta (369 s), clifford_t_synthesis (times out at 300 s), predict_modality
+  (data 403), GPU tasks, EngDesign. Selected 35: computing_quantum 3, operations_research 8,
+  robotics_control_energy 8, optics_communication 9, physical_engineering 7.
+- Splits: the first assignment is kept (configs/feng_tasks_v1.json); new tasks are dealt by the same rule, continuing
+  the rotation (per-category shuffle random.Random(f"20261203-{category}-added")). Now train 12, heldout 12, test 11.
+  Train added: JobShop/swv, ReactionOptimisation/reizman_suzuki_pareto. Per category (train/heldout/test):
+  computing 1/1/1, operations 3/2/3, robotics 3/3/2, optics 3/3/3, physical 2/3/2.
+- Noisy tasks: final candidates (and the start) are scored as the mean of 3 evaluations when comparing final
+  candidates; single evaluations guide the search. Both noisy tasks are in heldout / test, so this does not apply to
+  any run in this task (train only).
+- Jobs: at most 6 jobs in total for the account (model server and CPU jobs included; the account's other jobs count).
+  With the server (4 GPUs), "paseo" and "pw_daily" there is room for 3 CPU jobs; each packs 4 train tasks (one process
+  per task, 8 concurrent evaluator calls per task, 40 cores): feng/pack.sh. squeue checked before every submission.
+- Order: seed 0 of all four methods on all train tasks first (in parallel within each job), then seed 1.
+- Infeasible candidates are classified (feng/bench.py infeasible_reason) from what the evaluator reports: timeout
+  (timeout flag), crash (non-zero return code or no metrics), readonly_violation, constraint_violated (the evaluator
+  ran and marked the candidate invalid), plus no_code / llm_error (no candidate; no evaluator call). B_oe: OpenEvolve
+  iterations that produce no candidate are counted as no_candidate_iterations.
