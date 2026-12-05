@@ -490,3 +490,16 @@ Earlier test runs (local simulator) are not reused.
 Jobs: one 4-GPU job runs both seeds at once (tau/parallel.py: two driver processes sharing the 4 servers, 96
 concurrent conversations each); then the test job. At most 6 jobs / 6 GPUs for the account, counting jobs already
 there.
+
+### T16 run status (2026-12-05) [run]
+- Job 4367915 FAILED after 7:03 h (exit 1, both seeds): in the no-stage ablation phase (global_s0 at step >= 1,
+  global_s1 at step 2) a user-simulator call failed 6 times in a row (`server external openai/deepseek-v4-flash
+  failed: RuntimeError`, 08:46 and 09:02); the inner error text was not logged (by design, it could contain the
+  endpoint configuration). The API was not probed afterwards.
+- Simulator version changed under the same model name. LiteLLM's cost lookup logs the model the provider says it
+  served: T14 pilot and T15 (job 4350006): deepseek-v4-flash-0731 only (11,945 + 743). This run: from 02:47 (seed 1)
+  / 03:07 (seed 0) onward a mix of deepseek-v4-flash-0731 (59,589) and deepseek-v4.1-flash-1017 (39,381). B0,
+  arg_check and policy_check in this search come from the T15 cache (0731 only), every new candidate conversation from
+  the mix, so candidate-vs-current comparisons are confounded by the simulator version. Boosting finished both seeds
+  (s0: rounds 0, 1 accepted, 2, 3 rejected; s1: round 0 accepted, 1, 2 rejected); its gains are not interpretable
+  until this is resolved. Test not run.
