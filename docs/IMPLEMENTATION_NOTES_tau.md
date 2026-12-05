@@ -428,3 +428,65 @@ docs/tau_results/failure_types_decisive_dsv4_train_trial0.md (Claude subagent, 5
 T14 pilot table, identical conversations]; ambiguous: 52 and 45 (heldout), 106 (train).
 Simulator: 11,945 calls / 17,353,336 tokens over all 1,920 conversations; sent in this run (minus the 120 cached
 pilot conversations) 11,202 calls / 16,270,069 tokens [inferred by subtraction].
+
+## T16. Second boosting search (user plan 2026-12-05) — design, fixed before any search result
+
+Fixed for everything: agent local Qwen3-14B with the earlier settings (tau/run.py AGENT_ARGS, same servers); user
+simulator deepseek-v4-flash through the T14 code path (EXT_USER_ARGS; OPENAI_API_KEY / OPENAI_BASE_URL exported from
+the repo's `.env`, which the user set up, into the job's shell only with `set -a; . ./.env; set +a`; never printed,
+logged or written by our code); DB-only reward (EvaluationType.ENV) as fitness and primary metric; no judge. No change
+to tau2's evaluation, simulator prompt or step limit (200); final-test tasks never run.
+
+Library (tau/hooks.py LIBRARY; the old steps stay in the code for the earlier results, but the search draws only
+from this):
+- kept: policy_check (H1 prompt), arg_check (H3 prompt), vote with n = 3 at before_write_call only;
+- confirm_guard fixed: (1) the confirmation turn keeps the tools enabled (before: none, and Qwen wrote the call as
+  text in 20/120 confirm_guard conversations, T14 Part C); (2) it passes without the model check when the customer's
+  latest message is a plain confirmation (AFFIRM: yes / sure / correct / confirm / proceed / go ahead / process it /
+  ok ...) and the agent's text message right before it names every identifier-like argument of the proposed call
+  (order / item / payment ids, address lines with digits; "#" ignored). Otherwise the model check (prompt unchanged)
+  runs as before. Tests: tests/tau/test_hooks_v2.py reproduces the old failure (no tools -> the call comes back as
+  text) and checks the fixed turn returns a real tool call; the already-confirmed pass, positive and negative.
+- prefetch (new, a tool step, no model call; my reading of the plan): at after_tool_result, once the customer is
+  identified (a successful find_user_id_by_email / _by_name_zip result), the program calls get_user_details and
+  get_order_details for each of the user's orders (at most 12); at before_write_call, get_order_details for the order
+  the call names and get_product_details for the products of the items it names (item_ids / new_item_ids, through the
+  order's items and get_item_details). Results go into a <prefetched_records> block appended to the agent's system
+  prompt (not as tool messages, so tau2's trajectory and evaluation are untouched); at before_write_call the agent
+  proposes again once per turn if anything new was fetched (changed = the new proposal differs). Scope only at
+  before_write_call.
+- calc_first (new): before a write involving a refund or a price difference (cancel_pending_order,
+  return_delivered_order_items, exchange_delivered_order_items, modify_pending_order_items; scope can narrow this),
+  if no calculate call was made since the last write call (or the start), the write is replaced by a new proposal
+  with tau/prompts/calc_first_note.md (use calculate, tell the customer the result first); max_rev in {1,2,3},
+  default 1. Code-only condition, no model check.
+- dropped from the search: reflect, plan, request_tracker.
+Edits (add / remove / params / scope / swap), scope by write tool and the 5-hook limit as before.
+
+Search (tau/search2.py), seeds 0 and 1:
+- trial seeds trial_seeds(8) for every workflow on train and heldout (= the T15 seeds: B0, arg_check and
+  policy_check conversations come from the cache, checked: 6/6 identical rewards in a cache-only replay through the
+  new driver); extension seeds trial_seeds(16)[8:]. The same seeds are used in every round (no fresh draws; the plan
+  asks for the same seeds for candidate and current).
+- boost: up to 4 rounds, patience 2. Round: the current workflow on train -> residual weights as T12 (1/(0.1 + g)
+  capped at 5x the mean, normalised); up to 4 structurally distinct candidates (one random legal edit each, edit
+  kind drawn uniformly; no structure evaluated twice in a search) scored on train with fitness = weighted DB success
+  (no token term: the plan says DB-only reward as fitness; the earlier lam term is dropped); the best (ties: first
+  drawn) goes to heldout against the current workflow, paired per task on the same 8 seeds. Gate: p10 = one-sided
+  10th percentile of the mean paired gain (percentile bootstrap over tasks, 2000 resamples, seed 0). p10 > +0.02:
+  accept; p10 < -0.02: reject; otherwise both get the 8 extension seeds once and the round is decided at 16 trials
+  (accept iff p10 > 0). My reading of the overlap in the plan: every p10 in [-0.02, +0.02], small positive ones
+  included, is decided at 16. The best candidate goes to heldout even if it does not beat the current workflow on
+  train (the plan: "the best one goes to heldout").
+- global (no-stage ablation): the same library, candidate generator and rng seed string as boost (its first candidate
+  set is boost's first set, checked in the smoke test), unweighted train success, greedy over the whole hook list from
+  B0 (moves when the best new candidate beats the current train success); it stops after exactly as many train
+  candidate evaluations as boost with the same seed (unlike T13, it does not stop early). Its final workflow then has
+  to pass the same heldout gate against B0; if it fails, the ablation's result is B0.
+- logs: <out>/{boost,global}_s<seed>/{candidates,rounds}.jsonl, result.json, evals.jsonl.
+Test (after the search): 40 test tasks x trial_seeds(8), deepseek simulator, same seeds for all: B0, arg_check alone
+(H3_arg_check), H1, H4, boost s0 / s1 results, global s0 / s1 results (tau/run.py; hook workflows via --workflows).
+Earlier test runs (local simulator) are not reused.
+Jobs: one 4-GPU job runs both seeds at once (tau/parallel.py: two driver processes sharing the 4 servers, 96
+concurrent conversations each); then the test job. At most 6 jobs / 6 GPUs for the account, counting jobs already
+there.

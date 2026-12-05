@@ -103,7 +103,12 @@ class Store:
 
 
 class Evaluator:
-    def __init__(self, out: Path, bases, workers: int, cache_dir: str, tag: str = "kvfp8-h200"):
+    def __init__(self, out: Path, bases, workers: int, cache_dir: str, tag: str = "kvfp8-h200",
+                 user_model: str | None = None, extra_tasks=()):
+        """user_model: external user simulator (LiteLLM id; the T14 code path: key read by LiteLLM from the
+        environment only). None = the local simulator (the 2026-11-29 search)."""
+        import os
+
         from tau2.registry import registry
 
         from tau.agents import register
@@ -111,11 +116,17 @@ class Evaluator:
         self.out = out
         out.mkdir(parents=True, exist_ok=True)
         self.lc = tl.install(tl.LocalCompletion(cache_dir, bases, tag, call_log=str(out / "calls.jsonl"),
-                                                retry_log=str(out / "sim_retries.jsonl")))
+                                                retry_log=str(out / "sim_retries.jsonl"),
+                                                external_models=frozenset({user_model} if user_model else ())))
+        self.user_model, self.user_args = tr.MODEL, tr.USER_ARGS
+        if user_model:
+            base = os.environ["OPENAI_BASE_URL"].rstrip("/")
+            self.lc.external_kwargs = {"api_base": base if base.endswith("/v1") else base + "/v1"}
+            self.user_model, self.user_args = user_model, tr.EXT_USER_ARGS
         register("retail")
         self.tasks = {t.id: t for t in registry.get_tasks_loader("retail")(None)}
         splits = load_splits()
-        self.lc.assign(splits["train"] + splits["heldout"])
+        self.lc.assign(splits["train"] + splits["heldout"] + list(extra_tasks))
         self.store = Store(out / "evals.jsonl")
         self.pool = ThreadPoolExecutor(max_workers=workers)
         self.n_new = 0
@@ -128,7 +139,7 @@ class Evaluator:
 
         task = self.tasks[tid]
         cfg = TextRunConfig(domain="retail", agent=agent, llm_agent=tr.MODEL, llm_args_agent=tr.AGENT_ARGS,
-                            user="user_simulator", llm_user=tr.MODEL, llm_args_user=tr.USER_ARGS, max_steps=200,
+                            user="user_simulator", llm_user=self.user_model, llm_args_user=self.user_args, max_steps=200,
                             max_errors=10, seed=seed, num_trials=1)
         with tl.conversation(tid) as meter:
             sim, exc = None, None

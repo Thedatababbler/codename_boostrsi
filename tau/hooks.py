@@ -19,6 +19,22 @@ Steps (each prompt written once, in tau/prompts; policy_check and arg_check reus
   vote(n)             the action is sampled n times (sample 0 = the current proposal), majority, ties -> first.
   reflect             after a tool result that is an error, one step states what went wrong; shown in the system
                       prompt for the next proposal only.
+  prefetch            (tool step, no model call) after_tool_result: once the customer is identified (a successful
+                      find_user_id_* result), the program calls get_user_details and get_order_details for each of
+                      the user's orders; before_write_call: get_order_details for the order the call refers to and
+                      get_product_details for the products of the items it names. Results go into a
+                      <prefetched_records> block of the system prompt; at before_write_call the agent then proposes
+                      again (once per turn) if anything new was fetched.
+  calc_first          before a write involving a refund or a price difference (CALC_WRITES), if no calculate call was
+                      made since the last write call (or the start), the write is replaced by a new proposal with a
+                      note asking for a calculate call whose result is shown to the customer first (max_rev).
+
+Library for the search of 2026-12-05 (LIBRARY, LIB_PARAM_VALUES): policy_check, arg_check, confirm_guard,
+calc_first (before_write_call), vote with n = 3 at before_write_call only, prefetch (after_tool_result,
+before_write_call); plan, reflect and request_tracker are kept in the code for the earlier results but are not in it.
+confirm_guard (fixed 2026-12-05): the confirmation turn keeps the tools enabled (the old turn had none, and Qwen then
+wrote the call as text, notes T14), and the hook passes without the model check when the customer's latest message
+is a plain confirmation and the agent's message right before it named every identifier of the proposed call.
 
 Scope (optional, before_write_call steps and reflect): a subset of the 7 write tools; the hook fires only when the
 proposed call (or, for reflect, the failed call) uses one of them. "Ending" = a transfer_to_human_agents call, or a
@@ -37,6 +53,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from tau2.data_model.message import AssistantMessage, MultiToolMessage, ToolMessage, UserMessage
+from tau2.environment.environment import Environment
 from tau2.utils.llm_utils import generate
 
 from tau.agents import (SAState, StructuredAgent, _event, action_signature, last_verdict, prompt, render_call,
@@ -52,12 +69,23 @@ STEP_TRIGGERS = {
     "confirm_guard": ("before_write_call",),
     "vote": ("before_write_call", "before_reply_to_user"),
     "reflect": ("after_tool_result",),
+    "prefetch": ("after_tool_result", "before_write_call"),
+    "calc_first": ("before_write_call",),
 }
+LIBRARY = {"policy_check": ("before_write_call",), "arg_check": ("before_write_call",),
+           "confirm_guard": ("before_write_call",), "calc_first": ("before_write_call",),
+           "vote": ("before_write_call",), "prefetch": ("after_tool_result", "before_write_call")}
+LIB_PARAM_VALUES = {"max_rev": (1, 2, 3), "n": (3,)}
+CALC_WRITES = frozenset({"cancel_pending_order", "return_delivered_order_items", "exchange_delivered_order_items",
+                         "modify_pending_order_items"})
+AFFIRM = re.compile(r"^\W*(yes|yeah|yep|yup|sure|correct|confirm(ed)?|i confirm|please (do|proceed|go ahead)|"
+                    r"go ahead|proceed|process it|do it|that'?s (right|correct)|ok(ay)?|sounds good|right)\b", re.I)
 STEPS = tuple(STEP_TRIGGERS)
 DEFAULT_PARAMS = {"policy_check": {"max_rev": 2}, "arg_check": {"max_rev": 2}, "confirm_guard": {"max_rev": 1},
-                  "request_tracker": {"max_rev": 1}, "vote": {"n": 3}, "plan": {}, "reflect": {}}
+                  "request_tracker": {"max_rev": 1}, "vote": {"n": 3}, "plan": {}, "reflect": {}, "prefetch": {},
+                  "calc_first": {"max_rev": 1}}
 PARAM_VALUES = {"max_rev": (1, 2, 3), "n": (3, 5)}
-SCOPED_STEPS = {"policy_check", "arg_check", "confirm_guard", "vote", "reflect"}
+SCOPED_STEPS = {"policy_check", "arg_check", "confirm_guard", "vote", "reflect", "prefetch", "calc_first"}
 MAX_HOOKS = 5
 EDIT_KINDS = ("add", "remove", "params", "scope", "swap")
 CLOSING = re.compile(r"(anything else|have a (great|good|wonderful|nice|lovely) (day|one)|glad (i|to|we) (could )?"
@@ -120,34 +148,42 @@ def canonical(wf: Workflow) -> Workflow:
     return tuple(sorted(wf, key=lambda h: TRIGGERS.index(h.trigger)))
 
 
-def legal(wf: Workflow, all_writes: frozenset) -> bool:
+def legal(wf: Workflow, all_writes: frozenset, library: dict | None = None) -> bool:
+    """library: None = every step at every legal trigger (the 2026-11-29 search); LIBRARY = the 2026-12-05 search."""
+    trig_of = STEP_TRIGGERS if library is None else library
+    pvals = PARAM_VALUES if library is None else LIB_PARAM_VALUES
     if len(wf) > MAX_HOOKS:
         return False
     pairs = [(h.step, h.trigger) for h in wf]
     if len(set(pairs)) != len(pairs):
         return False
     for h in wf:
-        if h.trigger not in STEP_TRIGGERS.get(h.step, ()):
+        if h.trigger not in trig_of.get(h.step, ()):
             return False
         if h.scope is not None and (h.step not in SCOPED_STEPS or not h.scope or not h.scope < all_writes):
             return False
+        if h.step == "prefetch" and h.scope is not None and h.trigger != "before_write_call":
+            return False
         for k, v in h.params:
-            if v not in PARAM_VALUES.get(k, (v,)):
+            if v not in pvals.get(k, (v,)):
                 return False
     return True
 
 
 # ---- edits --------------------------------------------------------------------------------------------------------
 def propose_edit(wf: Workflow, kind: str, rng: random.Random, all_writes: frozenset, tried: set,
-                 tries: int = 200):
+                 tries: int = 200, library: dict | None = None):
     """One random legal edit of `kind` whose result is a structure not in `tried` -> (edit description, new wf), or
     None if there is none."""
     writes = sorted(all_writes)
+    trig_of = STEP_TRIGGERS if library is None else library
+    pvals = PARAM_VALUES if library is None else LIB_PARAM_VALUES
+    steps = tuple(trig_of)
     for _ in range(tries):
         new, desc = None, None
         if kind == "add" and len(wf) < MAX_HOOKS:
-            step = rng.choice(STEPS)
-            trig = rng.choice(STEP_TRIGGERS[step])
+            step = rng.choice(steps)
+            trig = rng.choice(trig_of[step])
             h = make_hook(step, trig)
             new, desc = canonical(wf + (h,)), f"add {h.key()}"
         elif kind == "remove" and wf:
@@ -159,12 +195,15 @@ def propose_edit(wf: Workflow, kind: str, rng: random.Random, all_writes: frozen
                 i = rng.choice(idx)
                 h = wf[i]
                 name = rng.choice([k for k, _ in h.params])
-                vals = [v for v in PARAM_VALUES[name] if v != h.p(name)]
+                vals = [v for v in pvals[name] if v != h.p(name)]
+                if not vals:
+                    continue
                 v = rng.choice(vals)
                 h2 = Hook(h.trigger, h.step, tuple(sorted({**dict(h.params), name: v}.items())), h.scope)
                 new, desc = wf[:i] + (h2,) + wf[i + 1:], f"params {h.key()} {name}->{v}"
         elif kind == "scope":
-            idx = [i for i, h in enumerate(wf) if h.step in SCOPED_STEPS]
+            idx = [i for i, h in enumerate(wf) if h.step in SCOPED_STEPS
+                   and not (h.step == "prefetch" and h.trigger != "before_write_call")]
             if idx:
                 i = rng.choice(idx)
                 h = wf[i]
@@ -191,7 +230,7 @@ def propose_edit(wf: Workflow, kind: str, rng: random.Random, all_writes: frozen
                 new, desc = tuple(lst), f"swap {wf[i].key()} <-> {wf[j].key()}"
         if new is None:
             return None
-        if legal(new, all_writes) and wf_key(new) not in tried:
+        if legal(new, all_writes, library) and wf_key(new) not in tried:
             return desc, new
     return None
 
@@ -201,6 +240,7 @@ class HookState(SAState):
     tracker: list = []
     reflection: Optional[str] = None
     seen_user_text: bool = False
+    prefetched: dict = {}
 
 
 class HookAgent(StructuredAgent):
@@ -221,6 +261,9 @@ class HookAgent(StructuredAgent):
                 "\n</request_tracker>"
         if state.reflection:
             extra += f"\n<reflection>\n{state.reflection}\n</reflection>"
+        if state.prefetched:
+            extra += "\n<prefetched_records>\nRecords read with the read-only tools by the system (current as of " \
+                     "when they were read):\n" + "\n".join(state.prefetched.values()) + "\n</prefetched_records>"
         combined = "\n".join(x for x in (extra.strip(), note or "") if x)
         return super()._system(state, combined or None)
 
@@ -257,8 +300,105 @@ class HookAgent(StructuredAgent):
         return why if ok is False else None
 
     def _ask_confirmation(self, msg, state, why) -> AssistantMessage:
+        # tools stay enabled (fix 2026-12-05): without them Qwen wrote the call as text (notes T14)
         msgs = self._system(state, prompt("confirm_note").format(action=render_call(msg), reason=why)) + state.messages
-        return generate(model=self.llm, messages=msgs, call_name="agent_response", **self._args("agent"))
+        return generate(model=self.llm, tools=self.tools, messages=msgs, call_name="agent_response",
+                        **self._args("agent"))
+
+    @staticmethod
+    def _ids(msg: AssistantMessage) -> list:
+        """Identifier-like argument values of the call (order / item / payment ids, address lines with digits)."""
+        out = []
+        for tc in msg.tool_calls or []:
+            for v in (tc.arguments or {}).values():
+                for x in (v if isinstance(v, list) else [v]):
+                    if isinstance(x, str) and len(x) >= 3 and (re.search(r"\d", x) or "_" in x):
+                        out.append(x)
+        return out
+
+    def _already_confirmed(self, msg, state) -> bool:
+        """The customer's latest message is a plain confirmation and the agent's message right before it named every
+        identifier of the proposed call (code only, no model call)."""
+        users = [i for i, m in enumerate(state.messages) if isinstance(m, UserMessage) and m.has_text_content()]
+        if not users:
+            return False
+        u = users[-1]
+        if not AFFIRM.search(state.messages[u].content or ""):
+            return False
+        prev = next((m for m in reversed(state.messages[:u]) if isinstance(m, AssistantMessage)
+                     and m.has_text_content()), None)
+        if prev is None:
+            return False
+        text = (prev.content or "").replace("#", "")
+        ids = self._ids(msg)
+        return all(x.replace("#", "") in text for x in ids)
+
+    def _prefetch(self, state, reads) -> bool:
+        """reads: list of (tool, args); returns True if a new record was added to the context."""
+        added = False
+        for tool, a in reads:
+            k = f"{tool}({json.dumps(a, sort_keys=True, ensure_ascii=False)})"
+            if k in state.prefetched or tool not in self.by_name:
+                continue
+            try:
+                txt = Environment.to_json_str(self.by_name[tool](**a))
+            except Exception as e:  # noqa: BLE001 - a failed read is recorded as such
+                txt = f"Error: {e}"
+            state.prefetched = {**state.prefetched, k: f"{k} -> {txt}"}
+            added = True
+        return added
+
+    def _prefetch_user(self, state, user_id: str) -> bool:
+        added = self._prefetch(state, [("get_user_details", {"user_id": user_id})])
+        try:
+            orders = list(getattr(self.by_name["get_user_details"](user_id=user_id), "orders", []) or [])
+        except Exception:  # noqa: BLE001
+            orders = []
+        return self._prefetch(state, [("get_order_details", {"order_id": o}) for o in orders[:12]]) or added
+
+    def _prefetch_write(self, state, msg) -> bool:
+        reads, products = [], []
+        for tc in msg.tool_calls or []:
+            a = tc.arguments or {}
+            oid = a.get("order_id")
+            if not isinstance(oid, str):
+                continue
+            reads.append(("get_order_details", {"order_id": oid}))
+            wanted = {x for k in ("item_ids", "new_item_ids") for x in (a.get(k) or []) if isinstance(x, str)}
+            try:
+                items = getattr(self.by_name["get_order_details"](order_id=oid), "items", []) or []
+            except Exception:  # noqa: BLE001
+                items = []
+            for it in items:
+                if getattr(it, "item_id", None) in wanted or not wanted:
+                    pid = getattr(it, "product_id", None)
+                    if pid and pid not in products:
+                        products.append(pid)
+            for iid in sorted(wanted):
+                try:
+                    pid = getattr(self.by_name["get_item_details"](item_id=iid), "product_id", None)
+                except Exception:  # noqa: BLE001
+                    pid = None
+                if pid and pid not in products:
+                    products.append(pid)
+        reads += [("get_product_details", {"product_id": p}) for p in products]
+        return self._prefetch(state, reads)
+
+    def _needs_calc(self, msg, state, scope) -> bool:
+        names = {tc.name for tc in msg.tool_calls or []}
+        relevant = names & CALC_WRITES
+        if scope is not None:
+            relevant &= scope
+        if not relevant:
+            return False
+        for m in reversed(state.messages):
+            if isinstance(m, AssistantMessage) and m.is_tool_call():
+                ns = {tc.name for tc in m.tool_calls}
+                if "calculate" in ns:
+                    return False
+                if ns & self.writes:
+                    return True
+        return True
 
     def _vote(self, state, note, first: AssistantMessage, n: int) -> AssistantMessage:
         msgs = self._system(state, note) + state.messages
@@ -304,7 +444,17 @@ class HookAgent(StructuredAgent):
                     calls = {tc.id: tc.name for tc in m.tool_calls}
                     break
             failed = [calls.get(m.id, "") for m in tool_msgs if m.error or (m.content or "").startswith("Error")]
+            found = [(m.content or "").strip().strip('"') for m in tool_msgs
+                     if calls.get(m.id, "").startswith("find_user_id") and not m.error
+                     and not (m.content or "").startswith("Error")]
             for i, h in self._hooks("after_tool_result"):
+                if h.step == "prefetch":
+                    if found:
+                        added = False
+                        for uid in found:
+                            added = self._prefetch_user(state, uid) or added
+                        self._log(i, h, added)
+                    continue
                 if h.step == "reflect":
                     if not failed or (h.scope is not None and not (set(failed) & h.scope)):
                         continue
@@ -319,6 +469,7 @@ class HookAgent(StructuredAgent):
         msg = self._propose(state, note)
         revs: dict = {}
         voted: set = set()
+        fetched: set = set()
         for _pass in range(MAX_PASSES):
             kind = self._kind(msg, self.writes)
             if kind == "write":
@@ -338,6 +489,21 @@ class HookAgent(StructuredAgent):
                             continue
                         voted.add(i)
                         new_msg = self._vote(state, note, msg, h.p("n"))
+                        changed = action_signature(new_msg) != action_signature(msg)
+                        self._log(i, h, changed)
+                        msg = new_msg
+                        if changed:
+                            restarted = True
+                            break
+                        continue
+                    if h.step == "prefetch":
+                        if i in fetched:
+                            continue
+                        fetched.add(i)
+                        if not self._prefetch_write(state, msg):
+                            self._log(i, h, False)
+                            continue
+                        new_msg = self._propose(state, note)
                         changed = action_signature(new_msg) != action_signature(msg)
                         self._log(i, h, changed)
                         msg = new_msg
@@ -368,7 +534,13 @@ class HookAgent(StructuredAgent):
                     elif h.step == "arg_check":
                         why = self._arg_reason(msg, state)
                     elif h.step == "confirm_guard":
-                        why = self._confirm_reason(msg, state)
+                        if self._already_confirmed(msg, state):
+                            _event("confirm_precheck", passed=True)
+                            why = None
+                        else:
+                            why = self._confirm_reason(msg, state)
+                    elif h.step == "calc_first":
+                        why = "no calculate call yet" if self._needs_calc(msg, state, h.scope) else None
                     else:
                         continue
                     if why is None:
@@ -378,6 +550,9 @@ class HookAgent(StructuredAgent):
                     self._log(i, h, True)
                     if h.step == "confirm_guard":
                         msg = self._ask_confirmation(msg, state, why)
+                    elif h.step == "calc_first":
+                        note = prompt("calc_first_note").format(action=render_call(msg))
+                        msg = self._propose(state, note)
                     else:
                         note = prompt("revise_note").format(action=render_call(msg), reason=why)
                         msg = self._propose(state, note)

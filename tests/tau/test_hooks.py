@@ -22,6 +22,8 @@ WF_A = (make_hook("plan", "after_first_user_message"), make_hook("request_tracke
 WF_B = (make_hook("arg_check", "before_write_call"), make_hook("vote", "before_write_call", n=3),
         make_hook("reflect", "after_tool_result"), make_hook("request_tracker", "after_tool_result"),
         make_hook("vote", "before_reply_to_user", n=3))
+WF_C = (make_hook("prefetch", "after_tool_result"), make_hook("prefetch", "before_write_call"),
+        make_hook("calc_first", "before_write_call"), make_hook("confirm_guard", "before_write_call"))
 
 
 def test_edits_legal_and_deduped():
@@ -50,8 +52,8 @@ def test_hook_workflows_fire_no_leak_and_replay(tmp_path):
     tasks = {t.id: t for t in registry.get_tasks_loader("retail")(None)}
     ids = load_split("test")[:4]
     wfs = tmp_path / "wfs.json"
-    wfs.write_text(json.dumps({"WF_A": wf_to_json(WF_A), "WF_B": wf_to_json(WF_B)}))
-    common = ["--methods", "WF_A,WF_B", "--workflows", str(wfs), "--tasks", ",".join(ids), "--trials", "1",
+    wfs.write_text(json.dumps({"WF_A": wf_to_json(WF_A), "WF_B": wf_to_json(WF_B), "WF_C": wf_to_json(WF_C)}))
+    common = ["--methods", "WF_A,WF_B,WF_C", "--workflows", str(wfs), "--tasks", ",".join(ids), "--trials", "1",
               "--keep-prompts", "--cache-dir", str(tmp_path / "c")]
     srv, _ = fake_server.start()
     try:
@@ -63,12 +65,13 @@ def test_hook_workflows_fire_no_leak_and_replay(tmp_path):
     rows = [json.loads(x) for x in open(tmp_path / "r" / "checkpoint.jsonl")]
     fired = {e["key"] for r in rows for e in r["events"] if e.get("kind") == "hook"}
     roles = {k for r in rows for k in r["calls_by_role"]}
-    for m in ("WF_A", "WF_B"):
+    for m in ("WF_A", "WF_B", "WF_C"):
         for t in ids:
             p = json.loads((tmp_path / "r" / "sims" / m / f"{t}_0.prompts.json").read_text())
             assert p and leaks(p, tasks[t], public) == [], (m, t)
     # every step ran at least once on the scripted conversations
-    for step in ("plan", "request_tracker", "confirm_guard", "policy_check", "arg_check", "vote", "reflect"):
+    for step in ("plan", "request_tracker", "confirm_guard", "policy_check", "arg_check", "vote", "reflect",
+                 "prefetch", "calc_first"):
         assert any(k.startswith(step + "(") for k in fired), (step, fired)
     assert {"h_tracker", "h_confirm", "h_reflect", "h1_check", "h3_check", "h2_plan", "agent_vote"} <= roles, roles
     # cache-only replay without a server: identical results
