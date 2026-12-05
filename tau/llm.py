@@ -302,7 +302,8 @@ class LocalCompletion:
             meter.calls.append({"role": "user", "prompt_tokens": u.get("prompt_tokens") or 0,
                                 "completion_tokens": u.get("completion_tokens") or 0, "hit": hit,
                                 "finish_reason": ch.get("finish_reason"), "malformed": False,
-                                "max_tokens_used": None, "external": model})
+                                "max_tokens_used": None, "external": model,
+                                "served": rec["response"].get("model")})   # the version the provider reports
         return rec["response"] if raw else ModelResponse(**rec["response"])
 
     def _call(self, msgs, tools, tool_choice, settings, role) -> dict:

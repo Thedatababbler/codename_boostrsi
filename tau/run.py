@@ -47,6 +47,11 @@ USER_ARGS = {"temperature": 0.6, "top_p": 0.95, "max_tokens": 16384,
 # External simulator pilot (user plan 2026-12-03, Part A): the same sampling where the API takes it (temperature 0.6,
 # top_p 0.95, max_tokens 16384, trial seed); top_k and the Qwen thinking switch do not apply.
 EXT_USER_ARGS = {"temperature": 0.6, "top_p": 0.95, "max_tokens": 16384, "metadata": {"tau_role": "user"}}
+# Local gpt-oss-120b user simulator pilot (user plan 2026-12-05): OpenAI's recommended sampling for gpt-oss
+# (temperature 1.0, top_p 1.0), reasoning effort medium (its default), max_tokens 16384, seeded with the trial seed
+# (retries move the seed as for the other simulators); served by our own vLLM (no key; "EMPTY" placeholder).
+GPTOSS_USER_ARGS = {"temperature": 1.0, "top_p": 1.0, "max_tokens": 16384,
+                    "extra_body": {"reasoning_effort": "medium"}, "metadata": {"tau_role": "user"}}
 AGENT_ROLES = {"agent", "agent_vote", "h1_check", "h2_plan", "h3_check", "h_tracker", "h_confirm", "h_reflect"}
 LIMIT_REASONS = {"max_steps", "too_many_errors", "timeout", "context_window_exceeded"}
 
@@ -141,10 +146,12 @@ def main(argv=None):
                     "openai/deepseek-v4-flash); needs --allow-external-user and OPENAI_API_KEY / OPENAI_BASE_URL in "
                     "the environment (never read or written here; LiteLLM reads the key). Agent stays local.")
     ap.add_argument("--allow-external-user", action="store_true")
+    ap.add_argument("--user-local-base", default=None, help="local gpt-oss-120b user simulator: base URL of our own "
+                    "vLLM server (no key, no external service)")
     ap.add_argument("--seeds", default=None, help="comma list of trial seeds (overrides --trials; cache-only replays "
                     "of search evaluations)")
     args = ap.parse_args(argv)
-    if args.user_model:
+    if args.user_model and not args.user_local_base:
         if not (args.allow_external_user and os.environ.get("OPENAI_API_KEY") and os.environ.get("OPENAI_BASE_URL")):
             sys.exit("external user simulator needs --allow-external-user and OPENAI_API_KEY / OPENAI_BASE_URL in "
                      "the environment; stopping (no key is looked for elsewhere).")
@@ -164,11 +171,17 @@ def main(argv=None):
     out = Path(args.out)
     (out / "sims").mkdir(parents=True, exist_ok=True)
     bases = [b for b in args.api_base.split(",") if b]
+    if args.user_local_base:
+        args.user_model = "openai/gpt-oss-120b"
     lc = tl.install(tl.LocalCompletion(args.cache_dir, bases, args.tag, call_log=str(out / "calls.jsonl"),
                                        cache_only=args.cache_only, retry_log=str(out / "sim_retries.jsonl"),
                                        external_models=frozenset({args.user_model} if args.user_model else ())))
     user_model, user_args = MODEL, USER_ARGS
-    if args.user_model:
+    if args.user_local_base:
+        base = args.user_local_base.rstrip("/")
+        lc.external_kwargs = {"api_base": base if base.endswith("/v1") else base + "/v1", "api_key": "EMPTY"}
+        user_model, user_args = args.user_model, GPTOSS_USER_ARGS
+    elif args.user_model:
         base = os.environ["OPENAI_BASE_URL"].rstrip("/")
         lc.external_kwargs = {"api_base": base if base.endswith("/v1") else base + "/v1"}
         user_model, user_args = args.user_model, EXT_USER_ARGS
