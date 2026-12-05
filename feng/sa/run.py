@@ -28,6 +28,8 @@ from sagraph.rounds import grow
 
 STAGE1 = ["Optics/holographic_multifocus_power_ratio", "Robotics/QuadrupedGaitOptimization", "Robotics/PIDTuning",
           "JobShop/abz"]
+STAGE1_CONTINUATION_ORDER = ["Robotics/PIDTuning", "JobShop/abz", "Optics/holographic_multifocus_power_ratio",
+                             "Robotics/QuadrupedGaitOptimization"]
 
 
 def stage2_tasks() -> list[str]:
@@ -46,40 +48,59 @@ def stage2_tasks() -> list[str]:
     return out[:4]
 
 
-def run_task(tid: str, out: Path, llm, playbook: Playbook, rounds: int, seed_tag: str) -> dict:
+def run_task(tid: str, out: Path, llm, playbook: Playbook, rounds: int, seed_tag: str,
+             patience: int | None = None) -> dict:
+    """Single-task growth: `rounds` rounds, never stopping early (patience None; user 2026-12-05). Continues a task
+    from its saved state if it has completed base steps (and possibly rounds): same main line, same graph, symptom
+    weights (unresolved counts) restored, the shared playbook as it stands. A partially run round is moved aside
+    and run again. A task without completed base steps starts from scratch."""
     if (out / "summary.json").exists():
-        return json.load(open(out / "summary.json"))
-    snap = out.with_name(out.name + "_playbook_before.json")
-    if out.exists():
-        # restart of an unfinished task: the playbook goes back to its state before this task (no double evidence)
-        out.rename(out.with_name(out.name + f"_incomplete_{int(time.time())}"))
-        if snap.exists():
-            playbook.restore_from(snap)
-    else:
-        playbook.copy_to(snap)
-    out.mkdir(parents=True)
+        s = json.load(open(out / "summary.json"))
+        if s.get("rounds", 0) >= rounds or patience is not None:
+            return s
+        (out / "summary.json").rename(out / f"summary_after_r{s['rounds']}.json")
     t0 = time.time()
     t = next(x for x in bench.v1_tasks() if x["id"] == tid)
-    ad = FEAdapter(t, out, llm, seed_tag)
+    prior = [json.loads(l) for l in open(out / "rounds.jsonl")] if (out / "rounds.jsonl").exists() else []
+    n_main = sum(1 for _ in open(out / "main_steps.jsonl")) if (out / "main_steps.jsonl").exists() else 0
+    resume = (out / "start.json").exists() and n_main >= BASE_STEPS
+    if not resume and out.exists():
+        out.rename(out.with_name(out.name + f"_incomplete_{int(time.time())}"))
+    out.mkdir(parents=True, exist_ok=True)
+    ad = FEAdapter(t, out, llm, seed_tag, resume=resume)
     g = base_graph()
-    g.save(out / "graph_base.json")
-    ad.base_steps(g, BASE_STEPS)
-    base_best = ad.line.best["score"]
-    final, hist = grow(ad, g, playbook, out, max_rounds=rounds, patience=2, task_tag=tid)
+    if resume:
+        for d in sorted(out.glob("round*")):           # a partially run round is moved aside (run again)
+            if d.is_dir() and d.name[5:].isdigit() and int(d.name[5:]) >= len(prior):
+                d.rename(out / f"{d.name}_aborted_{int(time.time())}")
+        ad.restore(prior)
+        if prior:
+            g = Graph.from_json(prior[-1]["graph_after"])
+        with open(out / "continuations.jsonl", "a") as f:
+            f.write(json.dumps({"t": time.time(), "from_round": len(prior), "best": ad.line.best["score"],
+                                "main_steps": len(ad.main_steps),
+                                "steps_since_improve": ad.line.steps_since_improve}) + "\n")
+    else:
+        g.save(out / "graph_base.json")
+        ad.base_steps(g, BASE_STEPS)
+    base_best = ad.curve[BASE_STEPS - 1] if len(ad.curve) >= BASE_STEPS else ad.line.best["score"]
+    final, hist = grow(ad, g, playbook, out, max_rounds=max(0, rounds - len(prior)), patience=patience,
+                       task_tag=tid, start_round=len(prior), prior_rounds=prior)
     final.save(out / "graph_final.json")
-    # frozen check across all rounds: every graph_after must keep every node frozen in every earlier graph
-    graphs = [g] + [Graph.from_json(h["graph_after"]) for h in hist]
+    allr = [json.loads(l) for l in open(out / "rounds.jsonl")] if (out / "rounds.jsonl").exists() else []
+    graphs = [base_graph()] + [Graph.from_json(h["graph_after"]) for h in allr]
     frozen = [{"from": i, "to": j, "changed": frozen_unchanged(graphs[i], graphs[j])}
               for i in range(len(graphs)) for j in range(i + 1, len(graphs))]
     s = {"task": tid, "start_score": ad.start_score, "best_after_base": base_best, "final_best": ad.line.best["score"],
-         "rounds": len(hist), "accepted": [h["decision"]["best"] if h["decision"]["accepted"] else None for h in hist],
+         "rounds": len(allr), "accepted": [h["decision"]["best"] if h["decision"]["accepted"] else None for h in allr],
          "best_after_round": [r["best_after_round"] for r in ad.round_rows], "main_steps": len(ad.main_steps),
          "curve": ad.curve, "best_at": {str(k): (ad.curve[k - 1] if len(ad.curve) >= k else
                                                  (ad.curve[-1] if ad.curve else ad.start_score))
-                                         for k in (10, 20, 30, 40, 50, 60)},
-         "stopped_before_60": len(ad.curve) < 60, "frozen_check_ok": all(not x["changed"] for x in frozen), "frozen_check": frozen,
+                                         for k in (10, 20, 30, 40, 50, 60, 70)},
+         "stopped_before_60": len(ad.curve) < 60, "continued_from_round": len(prior) if resume else None,
+         "frozen_check_ok": all(not x["changed"] for x in frozen), "frozen_check": frozen,
          "planner_usage": ad.planner_usage, "base_usage": ad.base_usage, "round_usage": ad.round_rows,
-         "final_graph_text": final.text(), "seconds": round(time.time() - t0)}
+         "final_graph_text": final.text(), "seconds_this_run": round(time.time() - t0)}
     json.dump(s, open(out / "summary.json", "w"), indent=1, default=str)
     return s
 
@@ -105,13 +126,16 @@ def main(argv=None):
         d.mkdir(parents=True, exist_ok=True)
         llm = ToolLLM(bases, d / "calls.jsonl")
         pb = Playbook(d / "playbook.json")
-        tasks = args.tasks.split(",") if args.tasks else STAGE1
+        # user 2026-12-05: finish PIDTuning and abz with all 6 rounds, then continue holographic_multifocus and
+        # QuadrupedGait (stopped after 2 rounds) for rounds 3-6 from their saved state
+        tasks = args.tasks.split(",") if args.tasks else STAGE1_CONTINUATION_ORDER
         res = []
         for tid in tasks:
-            s = run_task(tid, d / tid.replace("/", "__"), llm, pb, args.rounds or 6, f"s1:{tid}")
-            if not (d / tid.replace("/", "__") / "grouped.flag").exists():
+            s = run_task(tid, d / tid.replace("/", "__"), llm, pb, args.rounds or 6, f"s1:{tid}", patience=None)
+            flag = d / tid.replace("/", "__") / f"grouped_r{s['rounds']}.flag"
+            if not flag.exists():
                 group_playbook(llm, pb, tid)
-                (d / tid.replace("/", "__") / "grouped.flag").write_text("ok")
+                flag.write_text("ok")
             res.append(s)
             print(json.dumps({k: s[k] for k in ("task", "start_score", "best_after_base", "final_best", "rounds",
                                                  "accepted")}), flush=True)
@@ -135,7 +159,7 @@ def main(argv=None):
                 jobs.append((tid, mode, pdir / "run", pb))
         def one(j):
             try:
-                return {**run_task(j[0], j[2], llm, j[3], args.rounds or 5, f"s2:{j[0]}:{j[1]}"), "mode": j[1]}
+                return {**run_task(j[0], j[2], llm, j[3], args.rounds or 5, f"s2:{j[0]}:{j[1]}", patience=None), "mode": j[1]}
             except Exception as e:  # noqa: BLE001 - one failed run must not lose the others
                 return {"task": j[0], "mode": j[1], "error": f"{type(e).__name__}: {str(e)[:1000]}"}
         # one task at a time, its two runs (empty / stage-1 playbook) in parallel: 10 arms share the CPU node

@@ -23,11 +23,21 @@ from sagraph.playbook import Playbook
 from sagraph.weights import SymptomTracker
 
 
-def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, patience: int = 2,
-         task_tag: str = "", start_round: int = 0) -> tuple[Graph, list]:
+def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, patience: int | None = 2,
+         task_tag: str = "", start_round: int = 0, prior_rounds: list | None = None) -> tuple[Graph, list]:
+    """patience=None: never stop early (single-task growth; user 2026-12-05: the 2-rounds-without-acceptance stop
+    applies only when growing over a set of tasks). prior_rounds: rounds.jsonl records of rounds already completed
+    on this task (continuation): the symptom tracker (windows, targeted categories -> unresolved counts m) and the
+    playbook entries already tried as the 4th candidate are restored from them."""
     out.mkdir(parents=True, exist_ok=True)
     tracker = SymptomTracker(adapter.categories)
     tried_pb: set = set()
+    for pr in prior_rounds or []:
+        for row in pr["symptoms"]:
+            tracker.add_category(row["category"])
+        tracker.observe({row["category"]: row["share"] for row in pr["symptoms"]})
+        tracker.mark_targeted({c["target_symptom"] for c in pr["candidates"]})
+        tried_pb |= {c["playbook_id"] for c in pr["candidates"] if c.get("playbook_id")}
     stall, hist = 0, []
     for rnd in range(start_round, start_round + max_rounds):
         t0 = time.time()
@@ -105,7 +115,7 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
             with open(out / "rounds.jsonl", "a") as f:
                 f.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
             hist.append(rec)
-            if stall >= patience:
+            if patience is not None and stall >= patience:
                 break
             continue
         tracker.mark_targeted({a["cand"]["target_symptom"] for a in arms})
@@ -152,6 +162,6 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
             f.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
         hist.append(rec)
         graph.save(out / f"graph_after_r{rnd}.json")
-        if stall >= patience:
+        if patience is not None and stall >= patience:
             break
     return graph, hist

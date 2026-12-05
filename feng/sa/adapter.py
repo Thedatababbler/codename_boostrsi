@@ -140,7 +140,7 @@ PURPOSE = ("The graph describes how one agent works on a Frontier-Eng task: an e
 
 
 class FEAdapter:
-    def __init__(self, task: dict, out: Path, llm, seed_tag: str, max_window: int = 10):
+    def __init__(self, task: dict, out: Path, llm, seed_tag: str, max_window: int = 10, resume: bool = False):
         self.t = task
         self.task_id = task["id"]
         self.out = Path(out)
@@ -162,6 +162,12 @@ class FEAdapter:
         self.usage_rounds: list[dict] = []
         self.planner_usage = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0}
         self.lock = threading.Lock()
+        if resume:
+            st0 = json.load(open(self.out / "start.json"))
+            self.start_score = st0["start_score"]
+            self.line = LineState(self.start_score, self.env.start_code)
+            self.line.eval_cache = {}
+            return
         r = self.env.evaluate(self.env.start_code, "start")
         assert r["feasible"], f"starting solution infeasible: {r['reason']}"
         self.start_score = r["score"]
@@ -364,6 +370,93 @@ class FEAdapter:
         self.round_rows.append({"continued_from": cont, "adopted_best_from": best_lab,
                                 "best_after_round": self.line.best["score"],
                                 "usage": {k: a.usage.to_json() for k, a in runs.items()}})
+        # persisted so that a later continuation restores the notes exactly (2026-12-05)
+        json.dump({"round": len(self.round_rows) - 1, "best": self.line.best, "notes": self.line.notes,
+                   "steps_since_improve": self.line.steps_since_improve},
+                  open(self.out / "line_state.json", "w"), default=str)
+
+    # ---- continuation from saved files (user, 2026-12-05: single tasks never stop early) ------------------------
+    def restore(self, rounds: list[dict]):
+        """Rebuild the main line after the completed `rounds` (rounds.jsonl records) from the saved step records,
+        evaluation files and candidate files: main steps, best program (adoptions from any arm included), history,
+        seen candidates, evaluation cache, steps since the last improvement, curve and per-round rows. Notes are
+        restored from line_state.json when it exists (it is written after every round from 2026-12-05 on); before
+        that no accepted graph could write notes (no accepted node allowed notes_write), so they were empty."""
+        from feng.sa.agent import diff_text, summarize_change
+        recs = [json.loads(l) for l in open(self.out / "main_steps.jsonl")]
+        n_main = BASE_STEPS + STEPS_PER_ARM * len(rounds)
+        recs = recs[:n_main]
+        code_of = lambda rec: open(rec["candidate_file"]).read() if rec.get("candidate_file") else None  # noqa: E731
+        line = self.line
+        k = 0
+
+        def add_step(rec):
+            code = code_of(rec)
+            prev_code = line.best["code"]
+            if rec["improved"]:
+                line.best = {"score": rec["score"], "code": code, "source": f"{rec['arm']} step {rec['arm_step']}"}
+                line.steps_since_improve = 0
+            else:
+                line.steps_since_improve += 1
+            if code:
+                line.seen_codes.append(code)
+                if rec.get("eval_file") and rec.get("code_hash") and rec["code_hash"] not in line.eval_cache:
+                    try:
+                        e = json.load(open(rec["eval_file"]))
+                        line.eval_cache[rec["code_hash"]] = {
+                            "feasible": rec["feasible"], "score": rec["score"], "reason": rec["reason"],
+                            "artifacts": e["artifacts"], "metrics": e["metrics"], "seconds": e["seconds"],
+                            "file": rec["eval_file"], "candidate_file": rec["candidate_file"]}
+                    except (OSError, ValueError, KeyError):
+                        pass
+            line.history.append({"kind": "step", "line_step": len([h for h in line.history if h.get("kind") ==
+                                                                   "step"]),
+                                 "feasible": rec["feasible"], "score": rec["score"], "reason": rec["reason"],
+                                 "subtype": rec.get("subtype"), "eval_excerpt": rec["eval_text"][:1500],
+                                 "diff": diff_text(prev_code, code or ""), "summary": summarize_change(code, prev_code)})
+            self.main_steps.append(rec)
+            self.curve.append(rec["best_after"])
+
+        for rec in recs[:BASE_STEPS]:
+            add_step(rec)
+        for i, r in enumerate(rounds):
+            for rec in recs[BASE_STEPS + STEPS_PER_ARM * i: BASE_STEPS + STEPS_PER_ARM * (i + 1)]:
+                add_step(rec)
+            # adoption: the best program of any arm of round i (same rule as commit())
+            rdir = self.out / f"round{i}"
+            best = None
+            for f in rdir.glob("*/steps.jsonl"):
+                for l in open(f):
+                    x = json.loads(l)
+                    if x["feasible"] and x["score"] is not None and (best is None or x["score"] > best["score"]):
+                        best = x
+            if best is not None and best["score"] > line.best["score"]:
+                code = code_of(best)
+                line.best = {"score": best["score"], "code": code, "source": f"{best['arm']} step {best['arm_step']}"}
+                line.steps_since_improve = 0
+                line.history.append({"kind": "adopted", "text": f"best program (score {best['score']!r}) adopted "
+                                     f"from the parallel trial arm {best['arm']} ({line.best['source']})"})
+                line.seen_codes.append(code)
+            if self.curve:
+                self.curve[-1] = max(self.curve[-1], line.best["score"])
+            d = r["decision"]
+            self.round_rows.append({"continued_from": d.get("best") if d.get("accepted") else "control",
+                                    "best_after_round": line.best["score"], "restored": True,
+                                    "usage": {k2: a.get("usage") for k2, a in (d.get("arms") or {}).items()}})
+            for u in r["planner"].get("usage") or []:
+                self.planner_usage["calls"] += 1
+                self.planner_usage["prompt_tokens"] += int((u or {}).get("prompt_tokens", 0) or 0)
+                self.planner_usage["completion_tokens"] += int((u or {}).get("completion_tokens", 0) or 0)
+        ls = self.out / "line_state.json"
+        if ls.exists():
+            line.notes = json.load(open(ls)).get("notes", "")
+        for r in rounds:                     # planner-proposed categories are added again (same rule / prompt)
+            for nc in r["planner"].get("new_categories") or []:
+                try:
+                    self.add_category(nc)
+                except Exception:  # noqa: BLE001
+                    pass
+        self.base_usage = {"restored": True}
 
 
 def hash_seed(s: str) -> int:

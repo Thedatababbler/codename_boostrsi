@@ -202,3 +202,16 @@ messages in runs/feng/replay/). Reading rule (fixed by the user): B_chain improv
 tasks); B_chain seed-to-seed |difference| in relative gain 0.25 (SD 0.40) is not smaller than the gaps between
 methods (|mean paired difference| 0.016-0.24), so the second condition is not met. GPU: model server 4356672,
 4 GPUs x 34.89 h = 139.6 GPU-hours (sacct), plus about 0.3 for smoke and measurement jobs.
+- User correction (2026-12-05, during stage 1): on a single task never stop early; the "2 rounds in a row without
+  acceptance" stop applies only when growing over a set of tasks. Stage 1 therefore runs 6 rounds per task (stage 2:
+  5 rounds per run, no early stop). Order after the correction: PIDTuning and abz to 6 rounds, then
+  holographic_multifocus and QuadrupedGait (both had stopped after 2 rounds) continue from their saved state for
+  rounds 3-6 with the shared playbook as it stands. Continuation (feng/sa/adapter.py restore, sagraph/rounds.py
+  prior_rounds): the main line is rebuilt from the saved step records, evaluation files and candidate files (best
+  program incl. adoptions from any arm, history, seen candidates, evaluation cache, steps since improvement, curve);
+  the symptom tracker is rebuilt from rounds.jsonl (window shares and targeted categories, so unresolved counts m and
+  raised weights carry over); playbook entries already tried as the 4th candidate stay excluded. Checked offline
+  against the saved summaries (best score identical for holographic 0.98604, Quadruped 0.022236, PIDTuning 0.15971).
+  Notes: no accepted node allowed notes_write, so the main-line notes were empty; from now on the line state incl.
+  notes is written after every round (line_state.json). A round interrupted by the switch is moved aside
+  (roundN_aborted_*) and run again from the state after the last completed round.
