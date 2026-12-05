@@ -191,3 +191,14 @@ Choices where the doc leaves room, and deviations (all before any stage-1 result
   examples of legal patches (a trial-run-then-repair chain and a loop back to improve after an infeasible result);
   they illustrate the patch format, the instructions still say candidates are decided for the current symptoms.
   Re-validated against the smoke replies: all 9 candidates of the corrected replies are legal under the new rules.
+
+## F5 final results of the no-tool baselines (Parts 2/3), 12 train tasks x 4 methods x 2 seeds [run]
+
+All 96 runs complete. Outputs: runs/feng/final_report.json (relative gain, ranks, pairs on both formulas, noise,
+per-task table with last-improvement index, stagnation, wasted budget from the item-4 replay),
+runs/feng/report_final_2seeds.json (per-method infeasible by reason, tokens, wall time, curves). Item 4: 462
+non-timeout infeasible B_chain candidates re-evaluated with the unchanged evaluators (job 4368458, no model calls,
+messages in runs/feng/replay/). Reading rule (fixed by the user): B_chain improved on the start in 24/24 runs (12/12
+tasks); B_chain seed-to-seed |difference| in relative gain 0.25 (SD 0.40) is not smaller than the gaps between
+methods (|mean paired difference| 0.016-0.24), so the second condition is not met. GPU: model server 4356672,
+4 GPUs x 34.89 h = 139.6 GPU-hours (sacct), plus about 0.3 for smoke and measurement jobs.
