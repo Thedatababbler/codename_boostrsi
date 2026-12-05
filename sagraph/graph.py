@@ -195,12 +195,15 @@ def validate(g: Graph, catalog: dict) -> list[str]:
         if n.type == "check":
             whens = sorted(e.when or "" for e in es)
             if whens != ["no", "yes"] or any(e.kind not in ("branch", "loop") for e in es):
-                errs.append(f"check {n.id}: needs exactly one 'yes' and one 'no' edge (branch or loop), has {whens}")
+                errs.append(f"check {n.id}: needs exactly one 'yes' and one 'no' edge (kind branch or loop), has "
+                            f"{[(e.kind, e.when, e.dst) for e in es]}")
             if all(e.kind == "loop" for e in es) and es:
                 errs.append(f"check {n.id}: at most one of its two edges may be a loop")
         else:
-            if len(es) != 1 or es[0].kind != "seq" or es[0].when:
-                errs.append(f"{n.type} {n.id}: needs exactly one outgoing 'seq' edge, has {len(es)}")
+            if len(es) != 1 or es[0].kind not in ("seq", "loop") or es[0].when:
+                errs.append(f"{n.type} {n.id}: needs exactly one outgoing edge, of kind 'seq' or 'loop' (with "
+                            f"max_iter) and no 'when' (only check nodes branch), has "
+                            f"{[(e.kind, e.when, e.dst) for e in es]}")
     if errs:
         return errs
     fwd = [e for e in g.edges if e.kind != "loop"]
@@ -256,6 +259,7 @@ def apply_patch(g: Graph, changes: list, prompts: dict | None = None, tag: str =
     touch a frozen node."""
     h = g.copy()
     new_ids = set()
+    auto = []          # edges created by insert; an explicit add_edge for the same (source, outcome) overrides them
     for p_name, text in (prompts or {}).items():
         if p_name in h.prompts and h.prompts[p_name] != text:
             raise GraphError(f"prompt {p_name!r} already exists with a different text (use a new name)")
@@ -287,10 +291,9 @@ def apply_patch(g: Graph, changes: list, prompts: dict | None = None, tag: str =
                 e.dst = path[0]
                 on = op.get("on", "yes")
                 for a, b in zip(path, path[1:] + [old_dst]):
-                    if h.nodes[a].type == "check":
-                        h.edges.append(Edge(a, b, "branch", on))
-                    else:
-                        h.edges.append(Edge(a, b, "seq"))
+                    ne = Edge(a, b, "branch", on) if h.nodes[a].type == "check" else Edge(a, b, "seq")
+                    h.edges.append(ne)
+                    auto.append(ne)
             elif kind == "add_edge":
                 if op["src"] not in new_ids:
                     raise GraphError(f"add_edge: source {op['src']!r} is not a node added by this candidate")
@@ -303,6 +306,10 @@ def apply_patch(g: Graph, changes: list, prompts: dict | None = None, tag: str =
                 raise GraphError(f"unknown operation {kind!r}")
         except KeyError as e:
             raise GraphError(f"change {i} ({kind}): missing field {e}") from None
+    # an insert-created edge is dropped when the candidate also gave an explicit edge from the same new node with the
+    # same outcome (the explicit one states the intent); identical duplicates collapse
+    explicit = {(e.src, e.when or None) for e in h.edges if not any(e is a for a in auto) and e.src in new_ids}
+    h.edges = [e for e in h.edges if not (any(e is a for a in auto) and (e.src, e.when or None) in explicit)]
     return h
 
 

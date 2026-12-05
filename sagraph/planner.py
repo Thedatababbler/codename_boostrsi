@@ -48,12 +48,40 @@ Patch operations ("changes", applied in order):
   {{"op": "insert", "edge": {{"src": "<node id>", "when": "yes|no|null"}}, "path": ["<new id>", ...], "on": "yes|no"}}
       replaces the edge leaving src (for that outcome; null for tool/skill nodes) by src -> path... -> old target;
       a check node in the path continues on outcome "on" (default "yes"); give its other outcome with add_edge.
+      (insert creates these path edges itself; if you also add_edge from a path node with the same outcome, your
+      add_edge replaces the one insert created.)
   {{"op": "add_edge", "src": "<new id>", "dst": "<node id or END>", "kind": "seq|branch|loop",
       "when": "yes|no (check nodes)", "max_iter": 1-5 (loop edges only)}}
   {{"op": "set_params", "node": "<new id>", "params": {{...}}}}
-Graph rules: a tool or skill node has exactly one outgoing "seq" edge; a check node has exactly one "yes" and one
+Graph rules: a tool or skill node has exactly one outgoing edge ("seq", or "loop" with max_iter); a check node has exactly one "yes" and one
 "no" edge (kind "branch", or "loop" for an edge that goes back upstream, with max_iter); no cycles except loop
 edges; every node reachable from the entry and able to reach END.
+The outer loop is implicit: a pass runs from the entry to END and the next pass starts again at the entry (for a new
+step). So to "start over" go to END, not back to the entry. Any edge that goes back to an earlier node inside a pass
+must be kind "loop" with max_iter (1-5); after max_iter the check's other outcome is taken.
+
+Two legal examples on the base graph improve -> evaluate -> replace_if_better (ids and prompt names are free):
+(1) trial-run the draft first; if it does not finish in time, a repair skill rewrites it, then it goes to evaluate:
+  "changes": [
+    {{"op": "add_node", "node": {{"id": "trial", "type": "tool", "impl": "try_run", "params": {{"time_limit": 60}}}}}},
+    {{"op": "add_node", "node": {{"id": "trial_ok", "type": "check", "impl": "try_run_finished", "params": {{}}}}}},
+    {{"op": "add_node", "node": {{"id": "repair", "type": "skill", "impl": "skill", "prompt": "repair_prompt",
+      "params": {{"allowed_tools": ["read_task_file", "try_run"], "max_tool_calls": 5, "output": "candidate"}}}}}},
+    {{"op": "insert", "edge": {{"src": "improve", "when": null}}, "path": ["trial", "trial_ok"], "on": "yes"}},
+    {{"op": "add_edge", "src": "trial_ok", "dst": "repair", "kind": "branch", "when": "no"}},
+    {{"op": "add_edge", "src": "repair", "dst": "evaluate", "kind": "seq"}}]
+  (trial_ok "yes" -> evaluate is created by the insert.)
+(2) after an infeasible evaluation, go back to improve at most twice within the same pass:
+  "changes": [
+    {{"op": "add_node", "node": {{"id": "feas", "type": "check", "impl": "last_feasible", "params": {{}}}}}},
+    {{"op": "insert", "edge": {{"src": "evaluate", "when": null}}, "path": ["feas"], "on": "yes"}},
+    {{"op": "add_edge", "src": "feas", "dst": "improve", "kind": "loop", "when": "no", "max_iter": 2}}]
+  (a loop edge points to an earlier node; from a check node, after max_iter the check's other outcome is taken.)
+A tool or skill node may also have a single loop edge instead of its seq edge, e.g. after a repair skill go back to
+improve: {{"op": "add_edge", "src": "repair", "dst": "improve", "kind": "loop", "max_iter": 2}}; after max_iter
+the pass ends there (the next pass, i.e. the next step, starts at the entry).
+Only check nodes branch; a tool or skill node has exactly one edge ("seq", or "loop" with max_iter). Frozen nodes cannot be modified
+(no set_params on them); add new nodes instead.
 
 Reply format (JSON only):
 {{"new_categories": [{{"name": "...", "description": "...", "detect": {{"rule": "<python regex over the step

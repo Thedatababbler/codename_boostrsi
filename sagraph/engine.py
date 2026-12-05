@@ -38,5 +38,10 @@ def run_pass(g: Graph, state, impl: Callable, trace: Optional[list] = None, stop
                     e = g.next_edge(nid, other(out))
         else:
             e = g.next_edge(nid, None)
+            if e.kind == "loop":           # a tool/skill loop edge: taken max_iter times, then the pass ends
+                c = loops.get((nid, None), 0) + 1
+                loops[(nid, None)] = c
+                if c > e.max_iter:
+                    return "end"
         nid = e.dst
     return "end"

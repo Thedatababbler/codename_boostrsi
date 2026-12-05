@@ -149,8 +149,9 @@ Choices where the doc leaves room, and deviations (all before any stage-1 result
 - read_task_file / list_task_files: the benchmark's agent_files plus constraints, files ending in _zh-CN removed.
 - Budgets. The only hard limit is 30 tool calls in one step (counted over the whole pass, all nodes). The base skill
   allows up to 30 tool calls (no lower budget). Safety stops that are not budgets: a pass runs at most 60 node
-  executions; a loop edge has max_iter <= 5; an arm stops after 5 passes in a row without a formal evaluation and its
-  missing steps then count as no_candidate (so a graph that never evaluates cannot win on the symptom rate).
+  executions; a loop edge has max_iter <= 5; an arm stops after 10 passes in a row without a formal evaluation (a graph may legitimately
+  reject a draft before evaluating it); its missing steps count as no_candidate, and an arm that did not complete
+  its 10 formal evaluations cannot be selected or accepted ("the same length"); its best program is still adopted.
 - Trial. Control and candidates start from deep copies of the same snapshot (best program, history, notes); arms run
   in parallel; each arm has its own sampling seeds (the control does not get the candidates' samples).
 - Selection as in the doc (gain in best score within 10 steps; if no arm improved, weighted symptom rate; accept only
@@ -181,3 +182,12 @@ Choices where the doc leaves room, and deviations (all before any stage-1 result
 - Usage: tokens, model calls by role, tool calls (agent / program, by tool), wall time per arm, per round, per task;
   planner calls per task. Classification-prompt and grouping calls are in calls.jsonl (role field) only.
 - Evaluator CPU threads are limited to 2 per evaluation and at most 16 evaluations run at once per driver process.
+- Smoke runs before stage 1 (2026-12-05, 2 steps per arm, PIDTuning and abz, results not used): the planner's
+  candidates were mostly illegal (2-3 of 3 dropped per round) because of my patch language, not the planner's
+  intent. Changes made then, before any stage-1 run: (a) an explicit add_edge from a node created by `insert` with
+  the same outcome overrides the edge insert created (the planner wrote both); (b) a tool or skill node may have a
+  single loop edge (with max_iter) instead of its seq edge - taken max_iter times in a pass, then the pass ends
+  (the next step starts at the entry); (c) clearer validation messages; (d) the planner prompt has two short syntax
+  examples of legal patches (a trial-run-then-repair chain and a loop back to improve after an infeasible result);
+  they illustrate the patch format, the instructions still say candidates are decided for the current symptoms.
+  Re-validated against the smoke replies: all 9 candidates of the corrected replies are legal under the new rules.

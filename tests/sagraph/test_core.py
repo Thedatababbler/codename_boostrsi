@@ -291,3 +291,34 @@ def test_graph_file_runs_on_second_task(tmp_path):
         assert arm.usage.tool_calls_program.get("try_run") == 5 and arm.usage.tool_calls_agent.get("read_task_file")
         assert line.best["score"] >= -(target ** 2)
     assert Graph.load(p).to_json() == grown.to_json()
+
+
+def test_insert_with_explicit_edges():
+    """The planner's typical form: explicit branch edges for a check node it also inserts (smoke run, 2026-12-05)."""
+    g = base()
+    ch = [{"op": "add_node", "node": {"id": "s", "type": "check", "impl": "stagnating", "params": {"k": 5}}},
+          {"op": "add_node", "node": {"id": "r", "type": "skill", "impl": "skill", "prompt": "rt",
+                                      "params": {"allowed_tools": [], "max_tool_calls": 0, "output": "candidate"}}},
+          {"op": "add_edge", "src": "s", "dst": "r", "kind": "branch", "when": "yes"},
+          {"op": "add_edge", "src": "s", "dst": "rib", "kind": "branch", "when": "no"},
+          {"op": "add_edge", "src": "r", "dst": "rib", "kind": "seq"},
+          {"op": "insert", "edge": {"src": "evaluate", "when": None}, "path": ["s"], "on": "yes"}]
+    h = apply_patch(g, ch, {"rt": "x {best_program}"})
+    assert validate_patch(g, h, CAT) == []
+    assert {(e.when, e.dst) for e in h.edges if e.src == "s"} == {("yes", "r"), ("no", "rib")}
+
+
+def test_skill_loop_edge_ends_pass_after_max_iter():
+    from sagraph.engine import run_pass
+    g = base()
+    ch = [{"op": "add_node", "node": {"id": "f", "type": "check", "impl": "stagnating", "params": {"k": 1}}},
+          {"op": "add_node", "node": {"id": "r", "type": "skill", "impl": "skill", "prompt": "rt",
+                                      "params": {"allowed_tools": [], "max_tool_calls": 0, "output": "candidate"}}},
+          {"op": "insert", "edge": {"src": "evaluate", "when": None}, "path": ["f"], "on": "no"},
+          {"op": "add_edge", "src": "f", "dst": "r", "kind": "branch", "when": "yes"},
+          {"op": "add_edge", "src": "r", "dst": "improve", "kind": "loop", "max_iter": 2}]
+    h = apply_patch(g, ch, {"rt": "x {best_program}"})
+    assert validate_patch(g, h, CAT) == []
+    tr = []
+    res = run_pass(h, None, lambda n, s: "yes" if n.type == "check" else None, tr)
+    assert res == "end" and [x for x, _ in tr].count("r") == 3 and [x for x, _ in tr].count("improve") == 3

@@ -314,6 +314,9 @@ class FEAdapter:
     def select(self, runs: dict, arms: list, weights: dict) -> dict:
         summ = {lab: self.arm_summary(a, weights) for lab, a in runs.items()}
         labels = [a["label"] for a in arms]
+        # "run for the same length": an arm that did not complete its STEPS_PER_ARM formal evaluations (it stopped
+        # after passes without one) cannot be selected or win; its best program is still adopted by commit()
+        ok = [k for k in labels if summ[k]["missing_steps"] == 0]
         any_imp = any(summ[k]["gain"] > 0 for k in summ)
         ctrl = summ["control"]
 
@@ -324,21 +327,22 @@ class FEAdapter:
         if any_imp:
             measure = "gain"
             key = lambda k: (summ[k]["gain"], -summ[k]["weighted_rate"])  # noqa: E731
-            best = max(labels, key=key) if labels else None
+            best = max(ok, key=key) if ok else None
             accepted = best is not None and summ[best]["gain"] > ctrl["gain"]
             eff = {k: rel(summ[k]["gain"], ctrl["gain"]) for k in labels}
-            win = {k: summ[k]["gain"] > ctrl["gain"] for k in labels}
+            win = {k: k in ok and summ[k]["gain"] > ctrl["gain"] for k in labels}
             res = {k: summ[k]["gain"] for k in labels}
             cres = ctrl["gain"]
         else:
             measure = "weighted_symptom_rate"
-            best = min(labels, key=lambda k: summ[k]["weighted_rate"]) if labels else None
+            best = min(ok, key=lambda k: summ[k]["weighted_rate"]) if ok else None
             accepted = best is not None and summ[best]["weighted_rate"] < ctrl["weighted_rate"]
             eff = {k: -rel(summ[k]["weighted_rate"], ctrl["weighted_rate"]) for k in labels}
-            win = {k: summ[k]["weighted_rate"] < ctrl["weighted_rate"] for k in labels}
+            win = {k: k in ok and summ[k]["weighted_rate"] < ctrl["weighted_rate"] for k in labels}
             res = {k: summ[k]["weighted_rate"] for k in labels}
             cres = ctrl["weighted_rate"]
         return {"measure": measure, "best": best, "accepted": bool(accepted), "control_result": cres,
+                "incomplete_arms": [k for k in labels if k not in ok],
                 "arms": summ, "per_arm": {k: {"result": res[k], "effect": eff[k], "win": win[k]} for k in labels}}
 
     def commit(self, runs: dict, dec: dict, graph: Graph):

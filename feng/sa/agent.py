@@ -40,6 +40,7 @@ CATEGORY_DESC = {
     "no_candidate": "the step produced no candidate program (no code block / model failure)",
 }
 STAGNATION_K = 10
+IDLE_PASSES = 10     # safety stop: passes in a row that end without a formal evaluation (not a budget)
 DUP_SIM = 0.98
 AGENT_TOOLS = ("list_task_files", "read_task_file", "try_run", "evaluate", "history", "notes_read", "notes_write")
 SKILL_SYSTEM = ("You are an expert engineer working on an engineering optimization benchmark task. You can call the "
@@ -460,9 +461,9 @@ class Arm:
             with open(self.out / "traces.jsonl", "a") as f:
                 f.write(json.dumps(self.traces[-1]) + "\n")
             idle = idle + 1 if len(self.steps) == before else 0
-            if idle >= 5:
+            if idle >= IDLE_PASSES:
                 with open(self.out / "traces.jsonl", "a") as f:
-                    f.write(json.dumps({"stopped": "5 passes in a row without a formal evaluation"}) + "\n")
+                    f.write(json.dumps({"stopped": f"{IDLE_PASSES} passes in a row without a formal evaluation"}) + "\n")
                 break
         self.usage.wall_s += time.time() - t0
         return self
