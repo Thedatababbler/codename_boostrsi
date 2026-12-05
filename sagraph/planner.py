@@ -1,0 +1,190 @@
+"""The planner agent (design doc 2.4; R2c): one model call that derives 3 candidates for the current situation.
+
+Input: what the graph is for, the current graph (text and JSON), the node / tool catalog, the symptoms sorted by
+weight with examples, matching playbook entries (winners and losers). Output: JSON with up to 3 candidates (and
+optionally new symptom categories with a detection rule or prompt). Each candidate: target_symptom, aspect (A / B /
+C), why, changes (patch operations, sagraph.graph), prompts (full text of every new prompt), and
+aspect_replacement_reason when it repeats an aspect.
+
+Checks: every candidate must apply and pass validate_patch (legal graph, frozen parts untouched); the set must take
+A, B and C once each (one aspect may be replaced if the planner explains why, never three of the same); at least 2
+of the 3 must target one of the two highest-weight symptoms. If anything fails, the planner is asked once to fix it
+(with the list of problems); after that, illegal candidates are dropped and logged, and remaining set-rule
+violations are logged.
+"""
+from __future__ import annotations
+
+import json
+import re
+from typing import Callable
+
+from sagraph.graph import Graph, GraphError, apply_patch, n_changes, validate_patch
+
+PLANNER_SYSTEM = (
+    "You are the planner of a search over agent workflows. A workflow is a graph of tool nodes, skill nodes and check "
+    "nodes. You look at where the current graph fails and propose changes that add branches around the parts that "
+    "are already accepted. Reply with one JSON object only.")
+
+RULES = """Rules for your candidates:
+- Propose exactly 3 candidates, decided by you for this situation.
+- Each has a main aspect: A = which tools or which tool chain (which tools are called, by the program or by a skill,
+  and in what order); B = tool-call budget and allocation (calls per step, trial time limits, when to stop or switch);
+  C = other details (skill prompts, added checks, order of steps, sampling). The three candidates take A, B and C, one
+  each. You may replace one aspect with another if you explain why in "aspect_replacement_reason", but never give all
+  three the same aspect.
+- A candidate need not be a single edit: it may change several things at once or add a whole different tool chain.
+  Its main aspect is the one it changes most.
+- At least 2 of the 3 candidates must target one of the two highest-weight symptoms: {top2}.
+- Only add around the accepted parts: insert new nodes on existing edges, add conditional branches, add loops, set
+  parameters of NEW nodes. Frozen nodes may not be deleted or changed (not their parameters, not their prompts); to
+  bypass a frozen node, insert a check node before it whose branch takes another path for a symptom.
+- Every new skill or model_check node needs a prompt; give its full text under "prompts" with a new name.
+- Matching playbook entries (including failed ones) are shown; avoid what has already failed unless you change it
+  in a way that addresses why it failed.
+
+Patch operations ("changes", applied in order):
+  {{"op": "add_node", "node": {{"id": "<new id>", "type": "tool|skill|check", "impl": "<implementation>",
+      "params": {{...}}, "prompt": "<prompt name or null>", "note": "<one line>"}}}}
+  {{"op": "insert", "edge": {{"src": "<node id>", "when": "yes|no|null"}}, "path": ["<new id>", ...], "on": "yes|no"}}
+      replaces the edge leaving src (for that outcome; null for tool/skill nodes) by src -> path... -> old target;
+      a check node in the path continues on outcome "on" (default "yes"); give its other outcome with add_edge.
+  {{"op": "add_edge", "src": "<new id>", "dst": "<node id or END>", "kind": "seq|branch|loop",
+      "when": "yes|no (check nodes)", "max_iter": 1-5 (loop edges only)}}
+  {{"op": "set_params", "node": "<new id>", "params": {{...}}}}
+Graph rules: a tool or skill node has exactly one outgoing "seq" edge; a check node has exactly one "yes" and one
+"no" edge (kind "branch", or "loop" for an edge that goes back upstream, with max_iter); no cycles except loop
+edges; every node reachable from the entry and able to reach END.
+
+Reply format (JSON only):
+{{"new_categories": [{{"name": "...", "description": "...", "detect": {{"rule": "<python regex over the step
+   record text>"}} or {{"prompt": "<classification prompt ending with: answer YES or NO>"}}}}],
+ "candidates": [{{"target_symptom": "<category>", "aspect": "A|B|C", "aspect_replacement_reason": "",
+   "why": "...", "changes": [...], "prompts": {{"<name>": "<full text>"}}}}, ...]}}
+"new_categories" may be empty."""
+
+
+def build_prompt(purpose: str, graph: Graph, catalog_text: str, symptoms_text: str, playbook_text: str,
+                 top2: list[str]) -> list[dict]:
+    user = "\n\n".join([
+        f"# What the graph is for\n{purpose}",
+        f"# Current graph (readable)\n{graph.text()}",
+        f"# Current graph (JSON)\n{json.dumps(graph.to_json(), ensure_ascii=False)}",
+        f"# Node implementations, parameters, tools and prompt placeholders\n{catalog_text}",
+        f"# Symptoms of the latest window, sorted by weight (weight = share * 2^unresolved_rounds)\n{symptoms_text}",
+        f"# Matching playbook entries\n{playbook_text or '(none)'}",
+        RULES.format(top2=", ".join(top2) or "(none)")])
+    return [{"role": "system", "content": PLANNER_SYSTEM}, {"role": "user", "content": user}]
+
+
+def parse_json(text: str):
+    t = (text or "").strip()
+    m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", t, re.S)
+    if m:
+        t = m.group(1)
+    else:
+        i, j = t.find("{"), t.rfind("}")
+        t = t[i:j + 1] if i >= 0 and j > i else t
+    return json.loads(t)
+
+
+def check_candidates(graph: Graph, cands: list, catalog: dict, categories: list, top2: list) -> tuple[list, list]:
+    """Returns (per-candidate problems, set-level problems)."""
+    per = []
+    for i, c in enumerate(cands):
+        errs = []
+        if not isinstance(c, dict):
+            per.append([f"candidate is not a JSON object: {str(c)[:100]}"])
+            continue
+        for k in ("target_symptom", "aspect", "why", "changes"):
+            if k not in c:
+                errs.append(f"missing field {k!r}")
+        if c.get("aspect") not in ("A", "B", "C"):
+            errs.append("aspect must be A, B or C")
+        if c.get("target_symptom") not in categories:
+            errs.append(f"target_symptom {c.get('target_symptom')!r} is not a known category ({categories})")
+        if not errs:
+            try:
+                h = apply_patch(graph, c["changes"], c.get("prompts") or {})
+                errs += validate_patch(graph, h, catalog)
+            except GraphError as e:
+                errs.append(str(e))
+            except (TypeError, AttributeError) as e:
+                errs.append(f"malformed changes: {e}")
+        per.append(errs)
+    set_errs = []
+    if len(cands) != 3:
+        set_errs.append(f"expected 3 candidates, got {len(cands)}")
+    cands = [c for c in cands if isinstance(c, dict)]
+    aspects = [c.get("aspect") for c in cands]
+    if len(cands) >= 3 and len(set(aspects)) == 1:
+        set_errs.append("all candidates have the same aspect")
+    elif sorted(aspects) != ["A", "B", "C"] and not any(c.get("aspect_replacement_reason") for c in cands):
+        set_errs.append(f"aspects are {aspects}; take A, B and C once each or explain the replacement in "
+                        "aspect_replacement_reason")
+    if top2 and sum(c.get("target_symptom") in top2 for c in cands) < min(2, len(cands)):
+        set_errs.append(f"at least 2 candidates must target one of {top2}")
+    return per, set_errs
+
+
+def derive(chat: Callable, purpose: str, graph: Graph, catalog: dict, catalog_text: str, symptoms_text: str,
+           playbook_text: str, categories: list, top2: list, log: Callable = lambda rec: None) -> dict:
+    """chat(messages) -> {"content", "usage"}. Returns {"candidates": [valid ones with their n_changes],
+    "dropped": [...], "set_violations": [...], "new_categories": [...], "raw": [replies], "usage": [...]}."""
+    msgs = build_prompt(purpose, graph, catalog_text, symptoms_text, playbook_text, top2)
+    raws, usages, attempts = [], [], []
+    for attempt in range(2):
+        r = chat(msgs)
+        raws.append(r["content"])
+        usages.append(r.get("usage", {}))
+        try:
+            out = parse_json(r["content"])
+            cands = list(out.get("candidates") or [])
+            new_cats = [c for c in (out.get("new_categories") or []) if isinstance(c, dict)]
+        except (json.JSONDecodeError, AttributeError, TypeError) as e:
+            attempts.append({"parsed": False, "cands": [], "new_cats": [], "per": [],
+                             "set_errs": [f"reply is not valid JSON: {e}"]})
+        else:
+            cats = categories + [c.get("name") for c in new_cats if c.get("name")]
+            per, set_errs = check_candidates(graph, cands, catalog, cats, top2)
+            attempts.append({"parsed": True, "cands": cands, "new_cats": new_cats, "per": per, "set_errs": set_errs})
+        a = attempts[-1]
+        problems = [f"candidate {i + 1}: {e}" for i, es in enumerate(a["per"]) for e in es] + a["set_errs"]
+        log({"attempt": attempt, "problems": problems})
+        if not problems or attempt == 1:
+            break
+        msgs = msgs + [{"role": "assistant", "content": r["content"]},
+                       {"role": "user", "content": "Your reply has these problems:\n- " + "\n- ".join(problems)
+                        + "\nReturn the corrected complete JSON object (all 3 candidates)."}]
+    # the fix reply replaces the first one only if it parsed; otherwise the first reply's legal candidates are kept
+    use = attempts[-1] if attempts[-1]["parsed"] or not attempts[0]["parsed"] else attempts[0]
+    valid, dropped = [], []
+    for c, errs in zip(use["cands"], use["per"]):
+        if errs:
+            dropped.append({"candidate": c, "problems": errs})
+        else:
+            valid.append({**c, "n_changes": n_changes(c["changes"])})
+    return {"candidates": valid, "dropped": dropped, "set_violations": use["set_errs"],
+            "new_categories": use["new_cats"], "raw": raws, "usage": usages, "fix_requested": len(raws) > 1,
+            "used_attempt": attempts.index(use)}
+
+
+GROUP_PROMPT = """Below are playbook entries: each is a branch that was tried against a symptom, with its evidence.
+Group the entries that are the same idea written differently (same symptom and the same kind of change, even if the
+prompt wording or node names differ). Entries that are different ideas stay in their own group.
+Reply with JSON only: {{"groups": [{{"members": ["pb000", ...], "reason": "..."}}, ...]}}
+
+{entries}"""
+
+
+def group_entries(chat: Callable, entries: list[dict]) -> tuple[list, str]:
+    if not entries:
+        return [], ""
+    txt = "\n\n".join(f"{e['id']}: symptom {e['symptom']['category']}; aspect {e['branch'].get('aspect')}; "
+                      f"changes {json.dumps(e['branch']['changes'], ensure_ascii=False)}; prompts "
+                      f"{json.dumps(e['branch'].get('prompts') or {}, ensure_ascii=False)[:3000]}; evidence "
+                      f"{json.dumps(e['evidence'])}" for e in entries)
+    r = chat([{"role": "user", "content": GROUP_PROMPT.format(entries=txt)}])
+    try:
+        return list(parse_json(r["content"]).get("groups") or []), r["content"]
+    except (json.JSONDecodeError, AttributeError):
+        return [], r["content"]

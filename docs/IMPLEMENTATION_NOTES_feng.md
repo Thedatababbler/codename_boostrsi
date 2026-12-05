@@ -119,3 +119,65 @@ cancelled at once (no run had finished; partial outputs kept in runs/feng/train_
   (timeout flag), crash (non-zero return code or no metrics), readonly_violation, constraint_violated (the evaluator
   ran and marked the candidate invalid), plus no_code / llm_error (no candidate; no evaluator call). B_oe: OpenEvolve
   iterations that produce no candidate are counted as no_candidate_iterations.
+
+## F6 single-agent line, design doc section 8 (2026-12-05) - implementation and deviations
+
+Code: shared core `sagraph/` (graph.py nodes/edges/patches/validation/frozen check, engine.py pass runner,
+weights.py f*2^m and cross-task weights, playbook.py, planner.py, rounds.py round loop); Frontier-Eng adapter
+`feng/sa/` (taskenv.py tools, evalproc.py one evaluation per process, llm.py native tool calls, agent.py node
+implementations / steps / symptoms, adapter.py, run.py stage drivers). Tests: `tests/sagraph/test_core.py` (fake
+model: frozen nodes never changed, rejected round leaves the graph unchanged, weights, playbook merge/rank/general,
+graph file runs unchanged on a second fake task). Model server: one H200, vLLM 0.19.0 with `--enable-auto-tool-choice
+--tool-call-parser openai` (FENG_EXTRA_ARGS in slurm/feng_serve.sbatch), sampling as before (temperature 1.0, top_p
+1.0, reasoning medium, max_tokens 32768). The design was checked against the doc by me and by an independent review
+pass; the review's blocking findings were fixed before any stage-1 run (listed at the end).
+
+Choices where the doc leaves room, and deviations (all before any stage-1 result):
+- Steps. One step = one formal evaluation. A pass that reaches the evaluate node without a candidate records a
+  `no_candidate` step (it uses the step). An identical program on the same line is not re-evaluated (cached result,
+  still a step); the stage-1 evaluators are deterministic (F2).
+- Best tracking. Every formal evaluation that beats the best replaces it (also evaluations the agent makes through its
+  evaluate tool inside a skill); the base check node replace_if_better reports whether the last evaluation did.
+- Symptoms. Doc's six categories plus `no_candidate` (added: no program produced). constraint_violation is one
+  category; its sub-types (evaluator message with numbers and paths masked) are shown to the planner as counts and
+  examples, not as separate weighted categories. duplicate = similarity >= 0.98 (difflib on normalised code) to an
+  earlier candidate of the line or its best. stagnation = this step and the 9 before it without improvement.
+- try_run = the benchmark's own evaluation pipeline run on the candidate with the short time limit, in its own
+  process; returns finished / crashed / exit code / wall time and redacted stdout/stderr tails. Redaction drops every
+  line naming a score-like word, JSON lines and any `name = number` / `name: number` line, so the score cannot leak.
+  Its wall time includes the evaluator's own work (e.g. baseline runs), not only the candidate's.
+- read_task_file / list_task_files: the benchmark's agent_files plus constraints, files ending in _zh-CN removed.
+- Budgets. The only hard limit is 30 tool calls in one step (counted over the whole pass, all nodes). The base skill
+  allows up to 30 tool calls (no lower budget). Safety stops that are not budgets: a pass runs at most 60 node
+  executions; a loop edge has max_iter <= 5; an arm stops after 5 passes in a row without a formal evaluation and its
+  missing steps then count as no_candidate (so a graph that never evaluates cannot win on the symptom rate).
+- Trial. Control and candidates start from deep copies of the same snapshot (best program, history, notes); arms run
+  in parallel; each arm has its own sampling seeds (the control does not get the candidates' samples).
+- Selection as in the doc (gain in best score within 10 steps; if no arm improved, weighted symptom rate; accept only
+  if strictly better than control). Playbook effect per trial is unit-free in [-1, 1]: (cand - control) / max(cand,
+  control) on the gain, or (control rate - cand rate) / max(...) on the rate, so rows from different tasks and the two
+  measures can be averaged in the ranking (wins+1)/(tries+2) x mean effect.
+- Continuation. The main line continues from the accepted arm (else the control), with the best program of any arm
+  adopted; the next diagnosis window is that arm's 10 steps (it is the latest 10 main-line steps).
+- Planner. Illegal candidates get one fix request; if the fix reply is not valid JSON, the first reply's legal
+  candidates are kept. The set rules (A/B/C one each unless a replacement is explained; >= 2 of 3 on the top-2
+  symptoms) are asked for in the prompt and in the fix request; a set that still breaks them is trialled anyway and
+  the violation is logged (dropping legal candidates for a set rule would leave nothing to trial). A candidate aimed
+  at a proposed new category that was not added (no usable rule/prompt) is dropped and logged. If the planner cannot
+  be reached the round has no candidates and counts as a round without acceptance.
+- Playbook use. Written from the first task's first round; the 4th candidate is the top-ranked matching entry (over
+  the current symptom categories, by rank score) that has evidence from another task (doc 3: used from the second task
+  on), applies to the current graph, and was not already tried as the 4th candidate on this task.
+- Grouping after each stage-1 task by the planner (saved with reasons in the playbook). Stage 2: no grouping, the
+  playbook copies are per run.
+- Restart: a finished task is skipped; an unfinished one is rerun from scratch and the playbook is restored to its
+  saved state from before that task.
+- Stage 2 tasks (rule fixed before stage 1): the first heldout task of each of the first 4 categories in CAT_ORDER:
+  QuantumComputing/task_01_routing_qftentangled, InventoryOptimization/finite_horizon_dp,
+  Robotics/UAVInspectionCoverageWithWind, Optics/fiber_wdm_channel_power_allocation. Each run (empty / stage-1
+  playbook) does its own 10 base steps, so the two runs of a task do not share a base trajectory. One task at a
+  time, its two runs in parallel. If patience stops a run before 60 main-line steps, best at 60 = best at the stop
+  (marked stopped_before_60).
+- Usage: tokens, model calls by role, tool calls (agent / program, by tool), wall time per arm, per round, per task;
+  planner calls per task. Classification-prompt and grouping calls are in calls.jsonl (role field) only.
+- Evaluator CPU threads are limited to 2 per evaluation and at most 16 evaluations run at once per driver process.

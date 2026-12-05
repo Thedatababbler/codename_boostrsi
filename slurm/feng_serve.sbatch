@@ -53,6 +53,10 @@ if [ "$(cut -d, -f2 "$OUT/gpus.txt" | sort -u | wc -l)" != 1 ]; then echo "mixed
 
 COMMON=(--served-model-name gpt-oss-120b --host 0.0.0.0 --max-model-len 131072
         --gpu-memory-utilization 0.85 --max-num-seqs 256 --enable-prefix-caching --seed 0)
+# FENG_EXTRA_ARGS (single-agent line, 2026-12-05): "--enable-auto-tool-choice --tool-call-parser openai" for the
+# agent's native tool calls; recorded in server_config.txt.
+# shellcheck disable=SC2206
+COMMON+=(${FENG_EXTRA_ARGS:-})
 CONFIGS=("" "--enforce-eager")   # the same choice is applied to every server; recorded in server_config.txt
 ok=0
 for cfg in "${CONFIGS[@]}"; do

@@ -1,0 +1,151 @@
+"""Single-agent line on Frontier-Eng (design doc section 8): stage 1 (single-task breakthrough, 4 train tasks one
+after another, playbook carried over) and stage 2 (transfer, 4 heldout tasks, each with an empty playbook and with
+the stage-1 playbook).
+
+    python -m feng.sa.run --stage 1 --endpoints runs/feng/endpoints/<job>.txt --out runs/feng_sa
+    python -m feng.sa.run --stage 2 --endpoints ... --out runs/feng_sa
+
+Per task: BASE_STEPS steps with the base graph, then up to `rounds` rounds of sagraph.rounds.grow (stop after 2
+rounds in a row without acceptance). After each task the planner groups the playbook entries (saved with reasons).
+A finished task (summary.json) is skipped on restart; an unfinished one is restarted from scratch in a fresh
+directory (the old one is kept, renamed).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from feng import bench
+from feng.sa.adapter import BASE_STEPS, FEAdapter, base_graph
+from feng.sa.llm import ToolLLM
+from sagraph import planner as P
+from sagraph.graph import Graph, frozen_unchanged
+from sagraph.playbook import Playbook
+from sagraph.rounds import grow
+
+STAGE1 = ["Optics/holographic_multifocus_power_ratio", "Robotics/QuadrupedGaitOptimization", "Robotics/PIDTuning",
+          "JobShop/abz"]
+
+
+def stage2_tasks() -> list[str]:
+    """4 heldout tasks from different categories (rule fixed before stage 1 ran): the first 4 categories in the fixed
+    order of feng/select_tasks.py CAT_ORDER; in each, the first heldout task in the split file's order. Gives
+    QuantumComputing/task_01_routing_qftentangled, InventoryOptimization/finite_horizon_dp,
+    Robotics/UAVInspectionCoverageWithWind, Optics/fiber_wdm_channel_power_allocation."""
+    from feng.select_tasks import CAT_ORDER
+    sp = json.load(open(Path(__file__).resolve().parents[2] / "configs" / "feng_tasks.json"))
+    cat = {r["task"]: r["category"] for r in sp["tasks"]}
+    out = []
+    for c in CAT_ORDER:
+        t = next((x for x in sp["splits"]["heldout"] if cat[x] == c), None)
+        if t:
+            out.append(t)
+    return out[:4]
+
+
+def run_task(tid: str, out: Path, llm, playbook: Playbook, rounds: int, seed_tag: str) -> dict:
+    if (out / "summary.json").exists():
+        return json.load(open(out / "summary.json"))
+    snap = out.with_name(out.name + "_playbook_before.json")
+    if out.exists():
+        # restart of an unfinished task: the playbook goes back to its state before this task (no double evidence)
+        out.rename(out.with_name(out.name + f"_incomplete_{int(time.time())}"))
+        if snap.exists():
+            playbook.restore_from(snap)
+    else:
+        playbook.copy_to(snap)
+    out.mkdir(parents=True)
+    t0 = time.time()
+    t = next(x for x in bench.v1_tasks() if x["id"] == tid)
+    ad = FEAdapter(t, out, llm, seed_tag)
+    g = base_graph()
+    g.save(out / "graph_base.json")
+    ad.base_steps(g, BASE_STEPS)
+    base_best = ad.line.best["score"]
+    final, hist = grow(ad, g, playbook, out, max_rounds=rounds, patience=2, task_tag=tid)
+    final.save(out / "graph_final.json")
+    # frozen check across all rounds: every graph_after must keep every node frozen in every earlier graph
+    graphs = [g] + [Graph.from_json(h["graph_after"]) for h in hist]
+    frozen = [{"from": i, "to": j, "changed": frozen_unchanged(graphs[i], graphs[j])}
+              for i in range(len(graphs)) for j in range(i + 1, len(graphs))]
+    s = {"task": tid, "start_score": ad.start_score, "best_after_base": base_best, "final_best": ad.line.best["score"],
+         "rounds": len(hist), "accepted": [h["decision"]["best"] if h["decision"]["accepted"] else None for h in hist],
+         "best_after_round": [r["best_after_round"] for r in ad.round_rows], "main_steps": len(ad.main_steps),
+         "curve": ad.curve, "best_at": {str(k): (ad.curve[k - 1] if len(ad.curve) >= k else
+                                                 (ad.curve[-1] if ad.curve else ad.start_score))
+                                         for k in (10, 20, 30, 40, 50, 60)},
+         "stopped_before_60": len(ad.curve) < 60, "frozen_check_ok": all(not x["changed"] for x in frozen), "frozen_check": frozen,
+         "planner_usage": ad.planner_usage, "base_usage": ad.base_usage, "round_usage": ad.round_rows,
+         "final_graph_text": final.text(), "seconds": round(time.time() - t0)}
+    json.dump(s, open(out / "summary.json", "w"), indent=1, default=str)
+    return s
+
+
+def group_playbook(llm, playbook: Playbook, after_task: str):
+    groups, raw = P.group_entries(lambda m: {"content": llm.chat(m, seed=7, role="planner_group")["content"]},
+                                  playbook.entries)
+    playbook.record_grouping(after_task, groups, raw)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stage", type=int, choices=[1, 2], required=True)
+    ap.add_argument("--endpoints", required=True)
+    ap.add_argument("--out", default="runs/feng_sa")
+    ap.add_argument("--tasks", default=None, help="override the task list (smoke tests)")
+    ap.add_argument("--rounds", type=int, default=None)
+    args = ap.parse_args(argv)
+    out = Path(args.out)
+    bases = [x.strip() for x in open(args.endpoints) if x.strip()]
+    if args.stage == 1:
+        d = out / "stage1"
+        d.mkdir(parents=True, exist_ok=True)
+        llm = ToolLLM(bases, d / "calls.jsonl")
+        pb = Playbook(d / "playbook.json")
+        tasks = args.tasks.split(",") if args.tasks else STAGE1
+        res = []
+        for tid in tasks:
+            s = run_task(tid, d / tid.replace("/", "__"), llm, pb, args.rounds or 6, f"s1:{tid}")
+            if not (d / tid.replace("/", "__") / "grouped.flag").exists():
+                group_playbook(llm, pb, tid)
+                (d / tid.replace("/", "__") / "grouped.flag").write_text("ok")
+            res.append(s)
+            print(json.dumps({k: s[k] for k in ("task", "start_score", "best_after_base", "final_best", "rounds",
+                                                 "accepted")}), flush=True)
+        json.dump(res, open(d / "stage1_summary.json", "w"), indent=1, default=str)
+    else:
+        d = out / "stage2"
+        d.mkdir(parents=True, exist_ok=True)
+        llm = ToolLLM(bases, d / "calls.jsonl")
+        s1 = Playbook(out / "stage1" / "playbook.json")
+        tasks = args.tasks.split(",") if args.tasks else stage2_tasks()
+        jobs = []
+        for tid in tasks:
+            for mode in ("empty", "stage1"):
+                pdir = d / tid.replace("/", "__") / mode
+                pdir.mkdir(parents=True, exist_ok=True)
+                pb_path = pdir / "playbook.json"
+                if mode == "empty":
+                    pb = Playbook(pb_path)
+                else:
+                    pb = Playbook(pb_path) if pb_path.exists() else s1.copy_to(pb_path)
+                jobs.append((tid, mode, pdir / "run", pb))
+        def one(j):
+            try:
+                return {**run_task(j[0], j[2], llm, j[3], args.rounds or 5, f"s2:{j[0]}:{j[1]}"), "mode": j[1]}
+            except Exception as e:  # noqa: BLE001 - one failed run must not lose the others
+                return {"task": j[0], "mode": j[1], "error": f"{type(e).__name__}: {str(e)[:1000]}"}
+        # one task at a time, its two runs (empty / stage-1 playbook) in parallel: 10 arms share the CPU node
+        res = []
+        for i in range(0, len(jobs), 2):
+            with ThreadPoolExecutor(2) as ex:
+                res += list(ex.map(one, jobs[i:i + 2]))
+            json.dump(res, open(d / "stage2_summary.json", "w"), indent=1, default=str)
+        json.dump(res, open(d / "stage2_summary.json", "w"), indent=1, default=str)
+
+
+if __name__ == "__main__":
+    main()
