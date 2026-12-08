@@ -215,3 +215,20 @@ methods (|mean paired difference| 0.016-0.24), so the second condition is not me
   Notes: no accepted node allowed notes_write, so the main-line notes were empty; from now on the line state incl.
   notes is written after every round (line_state.json). A round interrupted by the switch is moved aside
   (roundN_aborted_*) and run again from the state after the last completed round.
+
+## F7. Section 8 stage 1 results (run, 2026-12-06)
+
+All four train tasks ran base 10 steps + 6 rounds x 10 steps (70 main-line steps); frozen check passed on all four.
+
+| task | start | @10 | @30 | @50 | @70 | old no-tool 100-step best range |
+|---|---|---|---|---|---|---|
+| PIDTuning | 0.0366 | 0.1391 | 0.1597 | 0.1597 | 0.1597 | 0.148-0.161 |
+| abz | 80.50 | 90.74 | 92.19 | 92.26 | 92.26 | 84.6-93.3 |
+| holographic_multifocus | 0.3927 | 0.5885 | 0.986 | 0.988 | 0.988 | 0.42-0.988 |
+| QuadrupedGait | 0.0221 | 0.0221 | 0.0222 | 0.0222 | 0.0481 | 0.18-0.34 (B_oe ~0.02) |
+
+- 16 acceptances over 24 rounds; 5 by score gain (2 of them negligible), 11 by weighted symptom rate with all arms tied on best score. Graphs grew from 3 to 8-13 nodes.
+- Playbook: 56 entries, 1 "general" (pb012). Playbook arms 21 tried / 5 accepted; fresh planner candidates 67 / 11.
+- Tokens: 53.06M prompt, 16.78M completion. GPU: gpt-oss server 1 GPU x 48 h (job 4367931, ended at time limit).
+- QuadrupedGait analysis: runs/feng_sa/stage1/quadruped_analysis.md. Main findings: the line anchored on lateral_distance >= 0.18, a plateau where every feasible gait scores ~0.022 (spot-checked: 132 feasible candidates there, one above 0.03); the agent read "insufficient progress" errors as instability and widened the stance; the old chains' jumps were coordinated parameter moves at lateral_distance 0.13; the base improve skill has only list/read tools (no try_run, history or notes), and trial-run results are not fed into any prompt; model-check gates never passed a candidate (deep_check 0 yes / 266 no).
+- Implementation issue found: the round-5 reset prompt names `baseline/init.py`, which does not exist for this task (planner-written prompt; not changed).
