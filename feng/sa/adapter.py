@@ -6,12 +6,11 @@ program and score, the last 3 attempts with their failure reasons; may read task
 
 A round's trial: the no-change control and every candidate start from the same snapshot of the main line (best
 program, history, notes) and run STEPS_PER_ARM steps each, all arms in parallel.
-Selection (section 8 stage 1 step 5): by the gain in best score within the arm's steps; if no arm improved the best
-score, by the weighted symptom rate (sum over categories of weight * share), lower is better; the best candidate is
-accepted only if it beats the control on the deciding measure (strictly).
-Playbook effect of a trial, unit-free in [-1, 1] so rows from different tasks and measures can be averaged:
-gain measure -> (cand gain - control gain) / max(cand gain, control gain); rate measure -> (control rate - cand rate)
-/ max(cand rate, control rate). Win = beats the control on the deciding measure.
+Selection (user fix 4, 2026-12-08; replaces section 8 stage 1 step 5): by the best score only. The best eligible
+candidate (all its steps done, not voided) is accepted only if its best score in the trial beats the control's; if no
+arm improves the score nothing is accepted. Symptom rates are for diagnosis and weights only.
+Playbook effect of a trial, unit-free in [-1, 1]: (cand gain - control gain) / max(cand gain, control gain); a
+voided candidate (fix 3) is a loss with effect -1. Win = beats the control's best score.
 The main line continues from the accepted arm (or the control) with the best program found in ANY arm adopted.
 """
 from __future__ import annotations
@@ -23,7 +22,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from feng.sa.agent import AGENT_TOOLS, CATEGORIES, CATEGORY_DESC, Arm, LineState
+from feng.sa.agent import AGENT_TOOLS, CATEGORIES, CATEGORY_DESC, Arm, LineState, is_flat
 from feng.sa.taskenv import TaskEnv
 from sagraph.graph import END, Edge, Graph, Node
 from sagraph.weights import weighted_rate
@@ -44,13 +43,20 @@ IMPROVE_PROMPT = """You are improving a candidate solution for an engineering op
 # Last 3 attempts, with the evaluator's output and their failure reasons
 {last_attempts}
 
-Read any task file you need with read_task_file. Then write a complete new version of `{candidate_file}` that scores
-higher than the current best while staying feasible. Return the full file in one fenced code block."""
+# Tool results from earlier in this step
+{tool_outputs}
+
+You may use your tools: list_task_files / read_task_file (task files), try_run (run a draft with a short time limit:
+finished or not, wall time, output tails; no score), history (earlier attempts), notes_read / notes_write (a notebook
+kept across steps). Then write a complete new version of `{candidate_file}` that scores higher than the current best
+while staying feasible. Return the full file in one fenced code block."""
+
+BASE_TOOLS = ["list_task_files", "read_task_file", "try_run", "history", "notes_read", "notes_write"]
 
 
 def base_graph() -> Graph:
     g = Graph("feng_base", "improve",
-              [Node("improve", "skill", "skill", {"allowed_tools": ["list_task_files", "read_task_file"],
+              [Node("improve", "skill", "skill", {"allowed_tools": list(BASE_TOOLS),
                                                   "max_tool_calls": 30, "output": "candidate"}, "improve",
                     "improve the current best: returns a full candidate"),
                Node("evaluate", "tool", "evaluate", {}, None, "formal evaluation of the candidate (one step)"),
@@ -70,7 +76,26 @@ def _num(lo, hi, integer=False):
 
 SLOT = lambda v: isinstance(v, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,30}", v) is not None  # noqa: E731
 PLACEHOLDERS = {"task_header", "candidate_file", "best_program", "best_score", "last_attempts", "candidate",
-                "last_eval", "last_try_run", "notes", "history", "step", "steps_since_improve", "slot"}
+                "last_eval", "last_try_run", "notes", "history", "step", "steps_since_improve", "slot",
+                "tool_outputs"}
+PATH_RX = re.compile(r"(?<![\w{/.])((?:[\w.\-]+/)*[\w\-]+\.(?:py|md|txt|json|m|cpp|cc|c|h|hpp|yaml|yml|csv|sh|ipynb|"
+                     r"npy|npz|mat|toml|cfg))\b")
+
+
+def prompt_path_problems(env: TaskEnv):
+    """User fix 3 (2026-12-08): file paths named in planner-written prompts must exist in the task's file list."""
+    known = set(env.files) | {env.rel}
+
+    def check(prompts: dict) -> list:
+        out = []
+        for name, text in (prompts or {}).items():
+            for m in PATH_RX.finditer(str(text)):
+                pth = m.group(1)
+                if pth not in known and not any(k.endswith("/" + pth) for k in known):
+                    out.append(f"prompt {name!r} names the file {pth!r}, which is not a file of this task "
+                               f"(files: {sorted(known)})")
+        return out
+    return check
 
 
 def catalog_for(env: TaskEnv) -> dict:
@@ -93,7 +118,15 @@ def catalog_for(env: TaskEnv) -> dict:
                   "stagnating": {"k": _num(1, 50, True)}, "duplicate_candidate": {"threshold": _num(0.5, 1.0)},
                   "every_n_steps": {"n": _num(2, 50, True)},
                   "model_check": {"temperature": _num(0.0, 2.0), "reasoning_effort": {"low", "medium", "high"}}},
-        "agent_tools": set(AGENT_TOOLS), "placeholders": PLACEHOLDERS}
+        "agent_tools": set(AGENT_TOOLS), "placeholders": PLACEHOLDERS,
+        # user fix 1: tool outputs must reach the following skill's prompt
+        "tool_outputs": {"try_run": {"last_try_run"}, "history": {"history"}, "notes_read": {"notes"},
+                         "list_task_files": set(), "read_task_file": set()},
+        "tool_output_checks": {"try_run": {"try_run_finished", "try_run_fast"}},
+        "generic_output_placeholder": "tool_outputs",
+        "prompt_paths": prompt_path_problems(env),
+        "start_from": lambda v: None if v in ("best", "start") or (isinstance(v, str) and re.fullmatch(
+            r"step:\d+", v)) else 'use "best", "start" or "step:<main-line step number of a feasible step>"'}
 
 
 def catalog_text(env: TaskEnv) -> str:
@@ -125,10 +158,15 @@ Check node implementations (rule checks, no model call; outcome yes/no):
   steps in a row on this line without improvement), duplicate_candidate {{threshold}} (draft similar to an earlier
   candidate), every_n_steps {{n}};
   model_check (one model call with a prompt; the reply's last line YES or NO), params temperature, reasoning_effort.
-Prompt placeholders: {{task_header}} (task statement in English, constraints, file list), {{candidate_file}},
+A tool node's result must be shown in the prompt of the skill node that follows it: {{slot:NAME}}, the tool's own
+  placeholder ({{last_try_run}}, {{history}}, {{notes}}) or {{tool_outputs}} (every tool result of this step).
+Prompt placeholders: {{tool_outputs}}, {{task_header}} (task statement in English, constraints, file list), {{candidate_file}},
   {{best_program}}, {{best_score}}, {{last_attempts}} (last 3 steps: evaluator output, failure reason, diff),
   {{candidate}} (the current draft), {{last_eval}} (the last formal evaluation's report in this pass), {{last_try_run}},
   {{notes}}, {{history}} (last 10 entries), {{step}}, {{steps_since_improve}}, {{slot:NAME}}.
+A candidate may set "start_from": "best" (default: the current best program), "start" (the task's starting program)
+  or "step:N" (the program of main-line step N, which must have been feasible; numbers as in the examples); the arm's
+  "best program" is then that program, but it counts only if it beats the current best score.
 A pass runs from the entry to END; then the next pass starts (outer loop) until the trial's step budget is used.
 Every graph must keep producing formal evaluations: an arm stops after 5 passes in a row without one."""
 
@@ -156,6 +194,8 @@ class FEAdapter:
         self.catalog = catalog_for(self.env)
         self.catalog_text = catalog_text(self.env)
         self.purpose = PURPOSE
+        self.start_options = '"best" (default), "start", or "step:N" with N a feasible main-line step'
+        self.voided_log: list[dict] = []
         self.main_steps: list[dict] = []
         self.curve: list[float] = []         # main-line best after each main-line step
         self.round_rows: list[dict] = []
@@ -188,7 +228,8 @@ class FEAdapter:
     def _append_main(self, arm, source):
         for s in arm.steps:
             self.main_steps.append({**s, "main_step": len(self.main_steps), "source": source})
-            self.curve.append(s["best_after"])
+            # an arm that started from another state (start_from) has its own best; the curve stays the global best
+            self.curve.append(max([s["best_after"]] + self.curve[-1:]))
         with open(self.out / "main_steps.jsonl", "a") as f:
             for s in self.main_steps[-len(arm.steps):] if arm.steps else []:
                 f.write(json.dumps(s, default=str) + "\n")
@@ -196,12 +237,18 @@ class FEAdapter:
     def window(self):
         return self.main_steps[-self.max_window:]
 
-    def shares(self, recs) -> dict:
-        n = max(1, len(recs))
-        return {c: sum(c in r["categories"] for r in recs) / n for c in self.categories}
+    def shares(self, recs, pad_no_candidate: int = 0) -> dict:
+        n = max(1, len(recs) + pad_no_candidate)
+        out = {c: (sum(c in r["categories"] for r in recs) + (pad_no_candidate if c == "no_candidate" else 0)) / n
+               for c in self.categories}
+        # "flat" is a property of the window (user fix 5): 1.0 if its feasible scores lie within 1% of each other
+        out["flat"] = 1.0 if is_flat([r["score"] for r in recs if r["feasible"]]) else 0.0
+        return out
 
     # ---- planner inputs -----------------------------------------------------------------------------------------
     def symptoms_text(self, table, window) -> str:
+        """User fix 7 (2026-12-08): 3 concrete examples per top symptom: what the step changed (diff against the best
+        program of the time), the evaluator's message verbatim, and the numbers in it."""
         lines = ["category | share | unresolved rounds | weight | description"]
         for r in table:
             lines.append(f"{r['category']} | {r['share']:.2f} | {r['unresolved_rounds']} | {r['weight']:.3f} | "
@@ -212,18 +259,29 @@ class FEAdapter:
                 subs[s["subtype"]] = subs.get(s["subtype"], 0) + 1
         if subs:
             lines.append("constraint_violation sub-types in the window: " + json.dumps(subs))
+        feas = [s["score"] for s in window if s["feasible"]]
         lines.append(f"Window: the latest {len(window)} steps of the main line; best score now {self.line.best['score']!r}"
                      f" (start {self.start_score!r}); steps since the last improvement: "
-                     f"{self.line.steps_since_improve}.")
-        for r in [x for x in table if x["weight"] > 0][:4]:
-            ex = [s for s in window if r["category"] in s["categories"]][:3]
+                     f"{self.line.steps_since_improve}; feasible scores in the window: {feas}.")
+        lines.append("An error message says what was not met, not which direction to move.")
+        hist = {x["line_step"]: x for x in self.line.history if x.get("kind") == "step"}
+        for r in [x for x in table if x["weight"] > 0][:3]:
+            c = r["category"]
+            pool = window if c != "flat" else [s for s in window if s["feasible"]]
+            ex = [s for s in reversed(pool) if c in s["categories"] or c == "flat"][:3]
+            if len(ex) < 3 and c != "flat":       # fill from earlier main-line steps if the window has fewer
+                ex += [s for s in reversed(self.main_steps[:-len(window) or None]) if c in s["categories"]][:3 - len(ex)]
             for s in ex:
-                h = next((x for x in self.line.history if x.get("kind") == "step"
-                          and x["line_step"] == s["line_step"]), None)
-                lines.append(f"\n## Example of {r['category']}: main-line step {s['main_step']} ({s['source']}), "
-                             f"categories {s['categories']}\nEvaluator output:\n{s['eval_text'][:1500]}")
-                if h:
-                    lines.append(f"Change against the best program at that time:\n```diff\n{h['diff'][:2000]}\n```")
+                h = hist.get(s["line_step"])
+                msg = s["eval_text"][:1500]
+                nums = re.findall(r"[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?", msg)
+                lines.append(f"\n## Example of {c}: main-line step {s['main_step']} ({s['source']}); categories "
+                             f"{s['categories']}; result: " + (f"feasible, score {s['score']!r}" if s["feasible"]
+                                                               else f"infeasible ({s['reason']})"))
+                lines.append("What the step changed (diff against the best program at that time):\n```diff\n"
+                             + ((h or {}).get("diff") or "(not available)")[:2000] + "\n```")
+                lines.append(f"Evaluator's message (verbatim):\n{msg}")
+                lines.append(f"Numbers in the message: {', '.join(nums[:40]) or '(none)'}")
         return "\n".join(lines)
 
     def playbook_text(self, matches) -> str:
@@ -288,68 +346,88 @@ class FEAdapter:
         return self.cat_detect.get(c, "")
 
     # ---- trial, selection, continuation --------------------------------------------------------------------------
+    def start_state(self, start_from):
+        """A snapshot of the main line whose best program is the requested start (user fix 6)."""
+        snap = self.line.snapshot()
+        if start_from in (None, "", "best"):
+            return snap, None
+        if start_from == "start":
+            code, score, src = self.env.start_code, self.start_score, "start"
+        else:
+            k = int(str(start_from).split(":")[1])
+            rec = next((x for x in self.main_steps if x.get("main_step") == k), None)
+            if rec is None or not rec["feasible"] or not rec.get("candidate_file"):
+                return snap, f"start_from {start_from}: no feasible main-line step {k}; started from the best"
+            code, score, src = open(rec["candidate_file"]).read(), rec["score"], f"main-line step {k}"
+        snap.best = {"score": score, "code": code, "source": f"start_from {src}"}
+        snap.steps_since_improve = 0
+        snap.history.append({"kind": "adopted", "text": f"this run starts from {src} (score {score!r}), not from the "
+                             "current best"})
+        return snap, None
+
     def trial(self, graph: Graph, arms: list, rnd: int) -> dict:
         snap_best = self.line.best["score"]
-        jobs = [("control", graph)] + [(a["label"], a["graph"]) for a in arms]
+        jobs = [("control", graph, None)] + [(a["label"], a["graph"], a["cand"].get("start_from")) for a in arms]
         rdir = self.out / f"round{rnd}"
         rdir.mkdir(parents=True, exist_ok=True)
-        for lab, g in jobs:
+        runs, notes = {}, {}
+        for lab, g, sf in jobs:
             g.save(rdir / f"graph_{lab}.json")
-        runs = {lab: Arm(lab, g, self.line.snapshot(), self.env, self.llm, rdir / lab, STEPS_PER_ARM,
-                         f"{self.seed_tag}:r{rnd}", extra_cats=self.extra) for lab, g in jobs}
+            line, note = self.start_state(sf)
+            if note:
+                notes[lab] = note
+            runs[lab] = Arm(lab, g, line, self.env, self.llm, rdir / lab, STEPS_PER_ARM, f"{self.seed_tag}:r{rnd}",
+                            extra_cats=self.extra)
         with ThreadPoolExecutor(len(runs)) as ex:
             list(ex.map(lambda a: a.run(), runs.values()))
         self._snap_best = snap_best
+        self._start_notes = notes
         return runs
 
     def arm_summary(self, a, weights) -> dict:
-        # an arm that stopped early (5 passes in a row without a formal evaluation, see Arm.run) is scored over the
-        # full STEPS_PER_ARM: its missing steps count as no_candidate, so a graph that never evaluates cannot win
+        # an arm that stopped early (passes without a formal evaluation, or voided) is scored over the full
+        # STEPS_PER_ARM for its symptom shares: its missing steps count as no_candidate
         n = max(STEPS_PER_ARM, len(a.steps))
         missing = n - len(a.steps)
-        shares = {c: (sum(c in s["categories"] for s in a.steps) + (missing if c == "no_candidate" else 0)) / n
-                  for c in self.categories}
+        shares = self.shares(a.steps, pad_no_candidate=missing)
         best_after = max([self._snap_best] + [s["score"] for s in a.steps if s["feasible"] and s["score"] is not None])
         return {"best_before": self._snap_best, "best_after": best_after, "gain": max(0.0, best_after - self._snap_best),
                 "shares": shares, "weighted_rate": weighted_rate(shares, weights), "steps": len(a.steps),
-                "missing_steps": missing, "pass_errors": getattr(a, "errors", 0),
+                "missing_steps": missing, "pass_errors": getattr(a, "errors", 0), "voided": a.voided,
                 "improving_steps": sum(s["improved"] for s in a.steps),
                 "first_improvement_step": next((i for i, s in enumerate(a.steps) if s["improved"]), None),
                 "usage": a.usage.to_json()}
 
     def select(self, runs: dict, arms: list, weights: dict) -> dict:
+        """User fix 4 (2026-12-08): the score only. The best eligible candidate (complete, not voided) is accepted
+        only if its best score in the trial beats the control's; if no arm improves the score, nothing is accepted.
+        Symptom rates are reported (diagnosis, weights) but decide nothing. Playbook effect (unit-free, [-1, 1]):
+        (cand gain - control gain) / max(cand gain, control gain); win = accepted-eligible and gain above the
+        control's (a voided candidate is a loss)."""
         summ = {lab: self.arm_summary(a, weights) for lab, a in runs.items()}
         labels = [a["label"] for a in arms]
-        # "run for the same length": an arm that did not complete its STEPS_PER_ARM formal evaluations (it stopped
-        # after passes without one) cannot be selected or win; its best program is still adopted by commit()
-        ok = [k for k in labels if summ[k]["missing_steps"] == 0]
-        any_imp = any(summ[k]["gain"] > 0 for k in summ)
+        ok = [k for k in labels if summ[k]["missing_steps"] == 0 and not summ[k]["voided"]]
         ctrl = summ["control"]
+        for k in labels:
+            if summ[k]["voided"]:
+                self.voided_log.append({"round": len(self.round_rows), "label": k, **summ[k]["voided"]})
 
         def rel(cand, ctl):
-            # playbook effect, unit-free in [-1, 1] for both measures: (candidate - control) / max(candidate, control)
             m = max(cand, ctl)
             return 0.0 if m <= 0 else (cand - ctl) / m
-        if any_imp:
-            measure = "gain"
-            key = lambda k: (summ[k]["gain"], -summ[k]["weighted_rate"])  # noqa: E731
-            best = max(ok, key=key) if ok else None
-            accepted = best is not None and summ[best]["gain"] > ctrl["gain"]
-            eff = {k: rel(summ[k]["gain"], ctrl["gain"]) for k in labels}
-            win = {k: k in ok and summ[k]["gain"] > ctrl["gain"] for k in labels}
-            res = {k: summ[k]["gain"] for k in labels}
-            cres = ctrl["gain"]
-        else:
-            measure = "weighted_symptom_rate"
-            best = min(ok, key=lambda k: summ[k]["weighted_rate"]) if ok else None
-            accepted = best is not None and summ[best]["weighted_rate"] < ctrl["weighted_rate"]
-            eff = {k: -rel(summ[k]["weighted_rate"], ctrl["weighted_rate"]) for k in labels}
-            win = {k: k in ok and summ[k]["weighted_rate"] < ctrl["weighted_rate"] for k in labels}
-            res = {k: summ[k]["weighted_rate"] for k in labels}
-            cres = ctrl["weighted_rate"]
-        return {"measure": measure, "best": best, "accepted": bool(accepted), "control_result": cres,
-                "incomplete_arms": [k for k in labels if k not in ok],
-                "arms": summ, "per_arm": {k: {"result": res[k], "effect": eff[k], "win": win[k]} for k in labels}}
+        best = max(ok, key=lambda k: (summ[k]["best_after"], -summ[k]["weighted_rate"])) if ok else None
+        accepted = best is not None and summ[best]["best_after"] > ctrl["best_after"]
+        per = {}
+        for k in labels:
+            win = k in ok and summ[k]["best_after"] > ctrl["best_after"]
+            per[k] = {"result": summ[k]["best_after"], "effect": -1.0 if summ[k]["voided"] else
+                      rel(summ[k]["gain"], ctrl["gain"]), "win": bool(win),
+                      "voided": (summ[k]["voided"] or {}).get("reason")}
+        return {"measure": "best_score", "best": best, "accepted": bool(accepted), "control_result": ctrl["best_after"],
+                "incomplete_arms": [k for k in labels if summ[k]["missing_steps"] and not summ[k]["voided"]],
+                "voided_arms": {k: summ[k]["voided"] for k in labels if summ[k]["voided"]},
+                "start_notes": getattr(self, "_start_notes", {}),
+                "arms": summ, "per_arm": per}
 
     def commit(self, runs: dict, dec: dict, graph: Graph):
         cont = dec["best"] if dec["accepted"] else "control"

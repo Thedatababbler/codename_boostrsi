@@ -70,6 +70,22 @@ class Playbook:
             self.save()
             return e["id"]
 
+    def backfill_score_only(self, symptom_measures=("weighted_symptom_rate",)) -> int:
+        """User fix 4 (2026-12-08): only a score improvement is a win. Rows decided on symptom rates stay as tries:
+        win -> False, effect -> 0.0 (no arm improved the score in those rounds); the original values are kept under
+        win_symptom_rule / effect_symptom_rule. Returns the number of rows changed."""
+        n = 0
+        with self.lock:
+            for e in self.entries:
+                for r in e["evidence"]:
+                    if r.get("measure") in symptom_measures and "win_symptom_rule" not in r:
+                        r["win_symptom_rule"], r["effect_symptom_rule"] = r.get("win"), r.get("effect")
+                        r["win"], r["effect"] = False, 0.0
+                        r["backfilled"] = "2026-12-08 score-only rule"
+                        n += 1
+            self.save()
+        return n
+
     # ---- statistics ---------------------------------------------------------------------------------------------
     def group_of(self, eid) -> list[str]:
         for g in (self.groupings[-1]["groups"] if self.groupings else []):
@@ -80,7 +96,8 @@ class Playbook:
     def stats(self, eid) -> dict:
         ids = self.group_of(eid)
         ev = [r for x in self.entries if x["id"] in ids for r in x["evidence"]]
-        tries, wins = len(ev), sum(bool(r["win"]) for r in ev)
+        tries = len(ev)
+        wins = sum(bool(r["win"]) and r.get("measure") not in ("weighted_symptom_rate",) for r in ev)
         eff = st.fmean(r["effect"] for r in ev) if ev else 0.0
         tasks_won = {r["task"] for r in ev if r["win"]}
         general = len(tasks_won) >= 2 and tries and wins / tries >= 0.5

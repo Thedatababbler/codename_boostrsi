@@ -29,7 +29,7 @@ from sagraph.engine import run_pass
 from sagraph.graph import MAX_TOOL_CALLS_HARD, PLACEHOLDER, Graph
 
 CATEGORIES = ["timeout", "constraint_violation", "crash", "feasible_worse", "stagnation", "duplicate",
-              "no_candidate"]
+              "no_candidate", "flat"]
 CATEGORY_DESC = {
     "timeout": "the formal evaluation timed out",
     "constraint_violation": "the evaluator ran and marked the candidate invalid (sub-type: its message)",
@@ -38,7 +38,18 @@ CATEGORY_DESC = {
     "stagnation": "this step and the 9 before it on the line brought no improvement",
     "duplicate": "the candidate is nearly identical (similarity >= 0.98) to an earlier candidate of the line",
     "no_candidate": "the step produced no candidate program (no code block / model failure)",
+    "flat": "window-level: the feasible candidates of the window (at least 2) have scores within 1% of each other",
 }
+FLAT_REL = 0.01
+VOID_USES = 10       # user fix 3: a new check node with the same verdict in its first 10 uses voids its candidate
+
+
+def is_flat(scores) -> bool:
+    """User fix 5 (2026-12-08): feasible scores (at least 2) within 1% of each other (relative to the largest |score|)."""
+    xs = [x for x in scores if x is not None]
+    if len(xs) < 2:
+        return False
+    return max(xs) - min(xs) <= FLAT_REL * max(abs(max(xs)), abs(min(xs)), 1e-12)
 STAGNATION_K = 10
 IDLE_PASSES = 10     # safety stop: passes in a row that end without a formal evaluation (not a budget)
 DUP_SIM = 0.98
@@ -151,6 +162,8 @@ class Arm:
         self.extra_cats = extra_cats or {}
         self.traces = []
         self.start_best = line.best["score"]
+        self.check_verdicts: dict = {}       # new (non-frozen) check node -> its verdicts in order
+        self.voided = None
 
     # ---- helpers ------------------------------------------------------------------------------------------------
     def seed(self) -> int:
@@ -158,7 +171,7 @@ class Arm:
         return random.Random(f"{self.seed_tag}:{self.label}:{self.ncall}").randrange(2 ** 31)
 
     def done(self) -> bool:
-        return len(self.steps) >= self.n_steps
+        return len(self.steps) >= self.n_steps or self.voided is not None
 
     def placeholders(self) -> dict:
         st = self.pass_state
@@ -171,7 +184,16 @@ class Arm:
             "last_eval": st.get("last_eval_text") or "(no evaluation in this pass yet)",
             "last_try_run": json.dumps(st.get("last_try") or "(no trial run in this pass yet)", default=str),
             "notes": self.line.notes or "(empty)", "history": self.history_text(10),
-            "step": str(len(self.steps)), "steps_since_improve": str(self.line.steps_since_improve)}
+            "step": str(len(self.steps)), "steps_since_improve": str(self.line.steps_since_improve),
+            "tool_outputs": self.tool_outputs_text()}
+
+    def tool_outputs_text(self) -> str:
+        """Every tool result produced earlier in this pass (tool nodes' slots and the last trial run)."""
+        st = self.pass_state
+        parts = [f"## {k}\n{v}" for k, v in (st.get("slots") or {}).items()]
+        if st.get("last_try") is not None:
+            parts.append("## last trial run\n" + json.dumps(st["last_try"], default=str))
+        return "\n\n".join(parts) if parts else "(no tool results in this step yet)"
 
     def task_header(self) -> str:
         return (f"Task {self.env.t['id']}. The candidate is the single file `{self.env.rel}`; the task's evaluator "
@@ -332,7 +354,18 @@ class Arm:
         if node.type == "skill":
             return self.run_skill(node)
         if node.type == "check":
-            return self.run_check(node)
+            v = self.run_check(node)
+            if node.id not in self.g.frozen_nodes and self.voided is None:
+                vs = self.check_verdicts.setdefault(node.id, [])
+                if len(vs) < VOID_USES:
+                    vs.append(v)
+                    if len(vs) == VOID_USES and len(set(vs)) == 1:
+                        self.voided = {"node": node.id, "impl": node.impl, "verdict": v,
+                                       "reason": f"check node {node.id} ({node.impl}) answered {v!r} in all of its "
+                                                 f"first {VOID_USES} uses", "after_steps": len(self.steps)}
+                        with open(self.out / "voided.json", "w") as f:
+                            json.dump(self.voided, f)
+            return v
         return None
 
     def render(self, template: str) -> str:

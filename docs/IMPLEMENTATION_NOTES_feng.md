@@ -232,3 +232,17 @@ All four train tasks ran base 10 steps + 6 rounds x 10 steps (70 main-line steps
 - Tokens: 53.06M prompt, 16.78M completion. GPU: gpt-oss server 1 GPU x 48 h (job 4367931, ended at time limit).
 - QuadrupedGait analysis: runs/feng_sa/stage1/quadruped_analysis.md. Main findings: the line anchored on lateral_distance >= 0.18, a plateau where every feasible gait scores ~0.022 (spot-checked: 132 feasible candidates there, one above 0.03); the agent read "insufficient progress" errors as instability and widened the stance; the old chains' jumps were coordinated parameter moves at lateral_distance 0.13; the base improve skill has only list/read tools (no try_run, history or notes), and trial-run results are not fed into any prompt; model-check gates never passed a candidate (deep_check 0 yes / 266 no).
 - Implementation issue found: the round-5 reset prompt names `baseline/init.py`, which does not exist for this task (planner-written prompt; not changed).
+
+## F8. Run 2 after the user's fixes of 2026-12-08 (run)
+
+Fixes 1-7 (commit b2b578d): tool outputs must reach the following skill's prompt (validate, tested); base improve
+skill has list/read, try_run, history, notes; a new check node with the same verdict in its first 10 uses voids its
+arm (loss in the playbook); file paths in planner prompts must be task files (one fix request); selection by best
+score only (no arm better -> nothing accepted); playbook wins only on score (run-1 playbook backfilled: 56 rows to
+tries); symptom "flat" (window feasible scores within 1%); explore candidate required once stagnation/flat persists
+(start_from best|start|step:N); 3 examples per top symptom with diff, verbatim message and its numbers, plus the line
+"an error message says what was not met, not which direction to move". Run 1 archived in runs/feng_sa/run1_before_fixes.
+Stage 1 rerun (QuadrupedGait then abz, empty playbook, 6 rounds) and stage 2 (4 heldout tasks x {empty, stage-1
+playbook}, 5 rounds) ran in job 4383715 (24 h). Results: see the report of 2026-12-10 in the session; per-round data
+in runs/feng_sa/stage1|stage2/*/rounds.jsonl. Tokens (both stages): 150.7M prompt, 17.9M completion. GPU: server
+4383640, 1 GPU x 48 h (idle for the last ~22 h; cancelled 2026-12-10).

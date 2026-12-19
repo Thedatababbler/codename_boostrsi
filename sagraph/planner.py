@@ -41,6 +41,12 @@ RULES = """Rules for your candidates:
 - Every new skill or model_check node needs a prompt; give its full text under "prompts" with a new name.
 - Matching playbook entries (including failed ones) are shown; avoid what has already failed unless you change it
   in a way that addresses why it failed.
+- An error message says what was not met, not which direction to move.
+- The output of every tool node you add must appear in the prompt of the skill node that follows it (see the
+  placeholders); a candidate where it does not is illegal.
+- File paths you name in a prompt must be files of this task (see the file list); do not invent paths.
+- A check node that gives the same verdict in its first 10 uses voids its candidate for the round (it filtered
+  nothing); make checks that can actually go both ways.{explore_rule}
 
 Patch operations ("changes", applied in order):
   {{"op": "add_node", "node": {{"id": "<new id>", "type": "tool|skill|check", "impl": "<implementation>",
@@ -87,12 +93,20 @@ Reply format (JSON only):
 {{"new_categories": [{{"name": "...", "description": "...", "detect": {{"rule": "<python regex over the step
    record text>"}} or {{"prompt": "<classification prompt ending with: answer YES or NO>"}}}}],
  "candidates": [{{"target_symptom": "<category>", "aspect": "A|B|C", "aspect_replacement_reason": "",
-   "why": "...", "changes": [...], "prompts": {{"<name>": "<full text>"}}}}, ...]}}
-"new_categories" may be empty."""
+   "why": "...", "changes": [...], "prompts": {{"<name>": "<full text>"}},
+   "explore": false, "start_from": "best"}}, ...]}}
+"new_categories" may be empty; "explore" and "start_from" are optional (defaults false and "best")."""
+
+EXPLORE_RULE = """
+- REQUIRED THIS ROUND ({why}): at least one of the 3 candidates must deliberately move FAR from the current best -
+  a different region or a different kind of solution, not a refinement of it. Mark it "explore": true and say in
+  "why" how it moves far. You decide how (e.g. a skill that rewrites the solution from a different idea, a prompt
+  that forbids staying near the current best). It may also start from a state other than the current best via
+  "start_from" ({start_options})."""
 
 
 def build_prompt(purpose: str, graph: Graph, catalog_text: str, symptoms_text: str, playbook_text: str,
-                 top2: list[str]) -> list[dict]:
+                 top2: list[str], explore: str = "", start_options: str = "") -> list[dict]:
     user = "\n\n".join([
         f"# What the graph is for\n{purpose}",
         f"# Current graph (readable)\n{graph.text()}",
@@ -100,7 +114,8 @@ def build_prompt(purpose: str, graph: Graph, catalog_text: str, symptoms_text: s
         f"# Node implementations, parameters, tools and prompt placeholders\n{catalog_text}",
         f"# Symptoms of the latest window, sorted by weight (weight = share * 2^unresolved_rounds)\n{symptoms_text}",
         f"# Matching playbook entries\n{playbook_text or '(none)'}",
-        RULES.format(top2=", ".join(top2) or "(none)")])
+        RULES.format(top2=", ".join(top2) or "(none)",
+                     explore_rule=EXPLORE_RULE.format(why=explore, start_options=start_options) if explore else "")])
     return [{"role": "system", "content": PLANNER_SYSTEM}, {"role": "user", "content": user}]
 
 
@@ -115,8 +130,10 @@ def parse_json(text: str):
     return json.loads(t)
 
 
-def check_candidates(graph: Graph, cands: list, catalog: dict, categories: list, top2: list) -> tuple[list, list]:
-    """Returns (per-candidate problems, set-level problems)."""
+def check_candidates(graph: Graph, cands: list, catalog: dict, categories: list, top2: list,
+                     explore: str = "") -> tuple[list, list]:
+    """Returns (per-candidate problems, set-level problems). Dataset hooks in the catalog: "prompt_paths"(prompts) ->
+    problems (file paths named in new prompts must exist; user fix 3), "start_from"(value) -> problem or None."""
     per = []
     for i, c in enumerate(cands):
         errs = []
@@ -138,6 +155,15 @@ def check_candidates(graph: Graph, cands: list, catalog: dict, categories: list,
                 errs.append(str(e))
             except (TypeError, AttributeError) as e:
                 errs.append(f"malformed changes: {e}")
+        if not errs and catalog.get("prompt_paths"):
+            errs += catalog["prompt_paths"](c.get("prompts") or {})
+        if c.get("start_from") not in (None, "", "best"):
+            chk = catalog.get("start_from")
+            bad = chk(c["start_from"]) if chk else "start_from is not supported here"
+            if bad:
+                errs.append(f"start_from {c['start_from']!r}: {bad}")
+        if c.get("explore") not in (None, True, False):
+            errs.append("explore must be true or false")
         per.append(errs)
     set_errs = []
     if len(cands) != 3:
@@ -151,14 +177,18 @@ def check_candidates(graph: Graph, cands: list, catalog: dict, categories: list,
                         "aspect_replacement_reason")
     if top2 and sum(c.get("target_symptom") in top2 for c in cands) < min(2, len(cands)):
         set_errs.append(f"at least 2 candidates must target one of {top2}")
+    if explore and not any(c.get("explore") is True for c in cands):
+        set_errs.append(f"required this round ({explore}): at least one candidate must move far from the current "
+                        "best and be marked \"explore\": true")
     return per, set_errs
 
 
 def derive(chat: Callable, purpose: str, graph: Graph, catalog: dict, catalog_text: str, symptoms_text: str,
-           playbook_text: str, categories: list, top2: list, log: Callable = lambda rec: None) -> dict:
+           playbook_text: str, categories: list, top2: list, log: Callable = lambda rec: None,
+           explore: str = "", start_options: str = "") -> dict:
     """chat(messages) -> {"content", "usage"}. Returns {"candidates": [valid ones with their n_changes],
     "dropped": [...], "set_violations": [...], "new_categories": [...], "raw": [replies], "usage": [...]}."""
-    msgs = build_prompt(purpose, graph, catalog_text, symptoms_text, playbook_text, top2)
+    msgs = build_prompt(purpose, graph, catalog_text, symptoms_text, playbook_text, top2, explore, start_options)
     raws, usages, attempts = [], [], []
     for attempt in range(2):
         r = chat(msgs)
@@ -173,7 +203,7 @@ def derive(chat: Callable, purpose: str, graph: Graph, catalog: dict, catalog_te
                              "set_errs": [f"reply is not valid JSON: {e}"]})
         else:
             cats = categories + [c.get("name") for c in new_cats if c.get("name")]
-            per, set_errs = check_candidates(graph, cands, catalog, cats, top2)
+            per, set_errs = check_candidates(graph, cands, catalog, cats, top2, explore)
             attempts.append({"parsed": True, "cands": cands, "new_cats": new_cats, "per": per, "set_errs": set_errs})
         a = attempts[-1]
         problems = [f"candidate {i + 1}: {e}" for i, es in enumerate(a["per"]) for e in es] + a["set_errs"]

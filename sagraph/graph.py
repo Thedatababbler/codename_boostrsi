@@ -234,6 +234,50 @@ def validate(g: Graph, catalog: dict) -> list[str]:
             errs.append(f"node {n} is not reachable from the entry")
         elif not reaches(g, n, END, g.edges):
             errs.append(f"node {n} cannot reach END")
+    errs += tool_outputs_shown(g, catalog)
+    return errs
+
+
+def tool_outputs_shown(g: Graph, catalog: dict) -> list[str]:
+    """User fix 1 (2026-12-08): the output of every tool node must appear in the prompt of the skill node that follows
+    it. catalog["tool_outputs"] = {tool impl: placeholders that show its output} (tools not listed, e.g. evaluate or
+    notes_write, are exempt); a prompt also shows a tool node's output through {slot:<its slot>} or the generic
+    catalog["generic_output_placeholder"]. From the tool node, every path is followed through tool and check nodes up
+    to the first skill node; each such skill must show the output. If no skill node follows on any path, the output
+    must be read by a check node listed in catalog["tool_output_checks"][impl] (e.g. try_run -> try_run_finished);
+    otherwise the candidate is illegal."""
+    spec = catalog.get("tool_outputs")
+    if not spec:
+        return []
+    generic = catalog.get("generic_output_placeholder")
+    errs = []
+    for n in g.nodes.values():
+        if n.type != "tool" or n.impl not in spec:
+            continue
+        slot = n.params.get("into") or n.impl
+        shows = {f"slot:{slot}"} | set(spec[n.impl]) | ({generic} if generic else set())
+        skills, checks, seen, st = set(), set(), {n.id}, [e.dst for e in g.out_edges(n.id)]
+        while st:
+            x = st.pop()
+            if x == END or x in seen:
+                continue
+            seen.add(x)
+            m = g.nodes[x]
+            if m.type == "skill":
+                skills.add(x)
+                continue
+            if m.type == "check":
+                checks.add(m.impl)
+            st.extend(e.dst for e in g.out_edges(x))
+        if skills:
+            for s in sorted(skills):
+                ph = set(PLACEHOLDER.findall(g.prompts.get(g.nodes[s].prompt or "", "")))
+                if not ph & shows:
+                    errs.append(f"tool node {n.id}: its output is not shown in the prompt of the following skill "
+                                f"node {s} (use one of {sorted('{' + p + '}' for p in shows)})")
+        elif not checks & set(catalog.get("tool_output_checks", {}).get(n.impl, ())):
+            errs.append(f"tool node {n.id}: its output is not shown to any following skill node and not read by any "
+                        f"check node")
     return errs
 
 

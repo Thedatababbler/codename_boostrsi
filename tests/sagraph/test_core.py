@@ -322,3 +322,138 @@ def test_skill_loop_edge_ends_pass_after_max_iter():
     tr = []
     res = run_pass(h, None, lambda n, s: "yes" if n.type == "check" else None, tr)
     assert res == "end" and [x for x, _ in tr].count("r") == 3 and [x for x, _ in tr].count("improve") == 3
+
+
+# ---- fixes of 2026-12-08 ---------------------------------------------------------------------------------------------
+def test_tool_output_must_reach_following_skill():
+    """Fix 1: the old failure - a program-called trial run whose result no prompt shows (the agent never saw the
+    104 trial results with VALID speed=... on QuadrupedGait) - is now illegal."""
+    from feng.sa.adapter import base_graph, catalog_for
+    g = base_graph()
+    cat = catalog_for(FakeEnv("A/one", 3))
+    assert validate(g, cat) == []
+
+    def cand(prompt):
+        return apply_patch(g, [
+            {"op": "add_node", "node": {"id": "tr", "type": "tool", "impl": "try_run", "params": {"time_limit": 20}}},
+            {"op": "add_node", "node": {"id": "ok", "type": "check", "impl": "try_run_finished"}},
+            {"op": "add_node", "node": {"id": "fix", "type": "skill", "impl": "skill", "prompt": "fix",
+                                        "params": {"allowed_tools": [], "max_tool_calls": 0, "output": "candidate"}}},
+            {"op": "insert", "edge": {"src": "improve", "when": None}, "path": ["tr", "ok"], "on": "yes"},
+            {"op": "add_edge", "src": "ok", "dst": "fix", "kind": "branch", "when": "no"},
+            {"op": "add_edge", "src": "fix", "dst": "evaluate", "kind": "seq"}], {"fix": prompt})
+    old = cand("Rewrite {candidate} so that it finishes.")                 # trial result never shown
+    assert any("not shown in the prompt of the following skill node fix" in e for e in validate_patch(g, old, cat))
+    for ok_prompt in ("Fix {candidate}; trial: {last_try_run}", "Fix {candidate}; {slot:try_run}", "{tool_outputs}"):
+        assert validate_patch(g, cand(ok_prompt), cat) == [], ok_prompt
+    # a tool whose output nothing reads (no following skill, no check reading it) is illegal
+    lone = apply_patch(g, [{"op": "add_node", "node": {"id": "h", "type": "tool", "impl": "history",
+                                                       "params": {"n": 5}}},
+                           {"op": "insert", "edge": {"src": "evaluate", "when": None}, "path": ["h"]}])
+    assert any("tool node h" in e for e in validate_patch(g, lone, cat))
+    # a trial run read only by its check (no skill after it) is legal
+    chk = apply_patch(g, [
+        {"op": "add_node", "node": {"id": "tr", "type": "tool", "impl": "try_run", "params": {"time_limit": 20}}},
+        {"op": "add_node", "node": {"id": "ok", "type": "check", "impl": "try_run_finished"}},
+        {"op": "insert", "edge": {"src": "improve", "when": None}, "path": ["tr", "ok"], "on": "yes"},
+        {"op": "add_edge", "src": "ok", "dst": END, "kind": "branch", "when": "no"}])
+    assert validate_patch(g, chk, cat) == []
+    # the base improve skill now has every agent tool except evaluate (fix 2)
+    assert set(g.nodes["improve"].params["allowed_tools"]) == {"list_task_files", "read_task_file", "try_run",
+                                                              "history", "notes_read", "notes_write"}
+
+
+def test_check_node_with_constant_verdict_voids_its_candidate(tmp_path):
+    """Fix 3: a new check node that answers the same in its first 10 uses voids the arm (a loss)."""
+    from feng.sa.adapter import base_graph
+    from feng.sa.agent import Arm, LineState
+    g = base_graph()
+    h = apply_patch(g, [
+        {"op": "add_node", "node": {"id": "gate", "type": "check", "impl": "model_check", "prompt": "gp"}},
+        {"op": "insert", "edge": {"src": "improve", "when": None}, "path": ["gate"], "on": "yes"},
+        {"op": "add_edge", "src": "gate", "dst": END, "kind": "branch", "when": "no"}],
+        {"gp": "Will {candidate} beat {best_score}? YES or NO"})
+    env = FakeEnv("A/one", 3)
+    arm = Arm("cand1", h, LineState(-9.0, env.start_code), env, FakeLLM(), tmp_path / "a", 30, "t")
+    arm.run()
+    assert arm.voided and arm.voided["node"] == "gate" and arm.voided["verdict"] == "yes"
+    assert len(arm.steps) == 9 and (tmp_path / "a" / "voided.json").exists()      # voided at the 10th use
+    # the frozen base check replace_if_better never voids (the control)
+    ctl = Arm("control", g, LineState(-9.0, env.start_code), env, FakeLLM(), tmp_path / "c", 12, "t")
+    ctl.run()
+    assert ctl.voided is None and len(ctl.steps) == 12
+
+
+def _fake_adapter(snap_best):
+    from feng.sa.adapter import FEAdapter
+    from feng.sa.agent import CATEGORIES
+    ad = FEAdapter.__new__(FEAdapter)
+    ad.categories, ad._snap_best, ad.voided_log, ad.round_rows = list(CATEGORIES), snap_best, [], []
+    return ad
+
+
+class _Run:
+    def __init__(self, scores, voided=None):
+        from feng.sa.agent import Usage
+        self.steps = [{"feasible": s is not None, "score": s, "improved": False,
+                       "categories": ["feasible_worse"] if s is not None else ["constraint_violation"]}
+                      for s in scores]
+        self.voided, self.usage, self.errors = voided, Usage(), 0
+
+
+def test_selection_uses_the_score_only():
+    """Fix 4: no score improvement -> nothing accepted, whatever the symptom rates; a voided arm cannot win."""
+    ad = _fake_adapter(1.0)
+    arms = [{"label": "cand1"}, {"label": "cand2"}]
+    w = {"constraint_violation": 1.0, "feasible_worse": 0.5}
+    # cand1 has a much lower symptom rate but no better score: rejected (the old rule would have accepted it)
+    d = ad.select({"control": _Run([None] * 10), "cand1": _Run([0.9] * 10), "cand2": _Run([None] * 10)}, arms, w)
+    assert not d["accepted"] and d["measure"] == "best_score" and not any(v["win"] for v in d["per_arm"].values())
+    d = ad.select({"control": _Run([1.05] * 10), "cand1": _Run([1.2] + [0.5] * 9),
+                   "cand2": _Run([1.5] * 10, voided={"node": "g", "reason": "constant"})}, arms, w)
+    assert d["accepted"] and d["best"] == "cand1" and d["per_arm"]["cand2"]["win"] is False
+    assert d["per_arm"]["cand2"]["effect"] == -1.0 and d["voided_arms"] == {"cand2": {"node": "g",
+                                                                                       "reason": "constant"}}
+
+
+def test_flat_symptom_and_playbook_backfill(tmp_path):
+    from feng.sa.agent import is_flat
+    assert is_flat([0.0221, 0.0222, 0.02215]) and not is_flat([0.0221, 0.154]) and not is_flat([0.5])
+    ad = _fake_adapter(0.0)
+    sh = ad.shares([{"feasible": True, "score": 92.18, "categories": []},
+                    {"feasible": True, "score": 92.2, "categories": []},
+                    {"feasible": False, "score": None, "categories": ["timeout"]}])
+    assert sh["flat"] == 1.0 and abs(sh["timeout"] - 1 / 3) < 1e-9
+    pb = Playbook(tmp_path / "pb.json")
+    sym = {"category": "feasible_worse", "description": "", "detect": ""}
+    pb.record(sym, {"changes": INSERT_TRY, "prompts": {}, "aspect": "A"},
+              {"task": "t1", "round": "r0", "candidate": 0.1, "control": 0.2, "measure": "weighted_symptom_rate",
+               "effect": 0.5, "win": True}, "planner")
+    pb.record(sym, {"changes": INSERT_TRY, "prompts": {}, "aspect": "A"},
+              {"task": "t2", "round": "r0", "candidate": 2.0, "control": 1.0, "measure": "gain", "effect": 0.5,
+               "win": True}, "planner")
+    assert pb.backfill_score_only() == 1
+    st = pb.stats(pb.entries[0]["id"])
+    assert st["tries"] == 2 and st["wins"] == 1
+    assert pb.entries[0]["evidence"][0]["win_symptom_rule"] is True
+
+
+def test_planner_checks_paths_and_explore():
+    """Fix 3 (file paths in planner prompts must exist) and fix 6 (an explore candidate is required)."""
+    from feng.sa.adapter import base_graph, catalog_for
+    from sagraph.planner import check_candidates
+    g = base_graph()
+    cat = catalog_for(FakeEnv("A/one", 3))
+    reset = {"target_symptom": "stagnation", "aspect": "C", "why": "w", "changes": [
+        {"op": "add_node", "node": {"id": "rs", "type": "skill", "impl": "skill", "prompt": "rp",
+                                    "params": {"allowed_tools": [], "max_tool_calls": 0, "output": "candidate"}}},
+        {"op": "insert", "edge": {"src": "improve", "when": None}, "path": ["rs"]}]}
+    bad = {**reset, "prompts": {"rp": "Reload baseline/init.py and {tool_outputs} perturb it"}}
+    good = {**reset, "prompts": {"rp": "Read Task.md, {tool_outputs}, write sol.py from a new idea"}, "explore": True,
+            "start_from": "start"}
+    per, set_errs = check_candidates(g, [bad, good, good], cat, ["stagnation"], ["stagnation"], explore="stagnation")
+    assert any("baseline/init.py" in e for e in per[0]) and per[1] == [] and not any("explore" in e for e in set_errs)
+    _, set_errs = check_candidates(g, [bad, bad, bad], cat, ["stagnation"], ["stagnation"], explore="stagnation")
+    assert any("explore" in e for e in set_errs)
+    per, _ = check_candidates(g, [{**good, "start_from": "elsewhere"}], cat, ["stagnation"], [])
+    assert any("start_from" in e for e in per[0])

@@ -22,6 +22,8 @@ from sagraph.graph import Graph, apply_patch, frozen_unchanged, n_changes, renam
 from sagraph.playbook import Playbook
 from sagraph.weights import SymptomTracker
 
+EXPLORE_TRIGGERS = ("stagnation", "flat")
+
 
 def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, patience: int | None = 2,
          task_tag: str = "", start_round: int = 0, prior_rounds: list | None = None) -> tuple[Graph, list]:
@@ -51,12 +53,22 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
         ranked = [r["category"] for r in table if r["weight"] > 0]
         top2 = ranked[:2]
         matches = playbook.matching(ranked)
+        # user fix 6 (2026-12-08): once "stagnation" or "flat" has gone one round unresolved (m >= 1), at least one
+        # candidate must deliberately move far from the current best (it may start from another state)
+        # unresolved for a round = present in the previous round's window and not down by 30% in this one (whether
+        # or not a candidate aimed at it), or counted in m
+        prev = tracker.windows[-2] if len(tracker.windows) >= 2 else {}
+        unres = [r["category"] for r in table if r["category"] in EXPLORE_TRIGGERS and (
+            r["unresolved_rounds"] >= 1 or (prev.get(r["category"], 0) > 0
+                                            and r["share"] > 0.7 * prev.get(r["category"], 0)))]
+        explore = (", ".join(unres) + " unresolved for at least one round") if unres else ""
         # 3 derive
         plog = []
         try:
             res = P.derive(adapter.chat_planner, adapter.purpose, graph, adapter.catalog, adapter.catalog_text,
                            adapter.symptoms_text(table, window), adapter.playbook_text(matches),
-                           list(tracker.categories), top2, log=plog.append)
+                           list(tracker.categories), top2, log=plog.append, explore=explore,
+                           start_options=getattr(adapter, "start_options", ""))
         except Exception as e:  # noqa: BLE001 - planner unreachable: the round has no fresh candidates (logged)
             plog.append({"error": f"{type(e).__name__}: {str(e)[:500]}"})
             res = {"candidates": [], "dropped": [], "set_violations": ["planner call failed"], "new_categories": [],
@@ -106,7 +118,7 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
         if not arms:                     # nothing to try: a round without acceptance, graph unchanged
             stall += 1
             rec = {"round": tag, "graph_before": graph.to_json(), "graph_after": graph.to_json(), "symptoms": table,
-                   "weights": weights, "top2": top2, "window_steps": len(window),
+                   "weights": weights, "top2": top2, "window_steps": len(window), "explore_required": explore,
                    "planner": {"replies": res["raw"], "log": plog, "dropped": res["dropped"],
                                "set_violations": res["set_violations"], "usage": res["usage"]},
                    "candidates": [], "decision": {"accepted": False, "best": None, "measure": None,
@@ -144,11 +156,12 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
                 {"changes": c["changes"], "prompts": c.get("prompts") or {}, "aspect": c.get("aspect")},
                 {"task": adapter.task_id, "round": tag, "candidate": ev["result"], "control": dec["control_result"],
                  "measure": dec["measure"], "effect": ev["effect"], "win": ev["win"], "label": a["label"],
-                 "accepted": dec["accepted"] and a["label"] == dec["best"]},
+                 "accepted": dec["accepted"] and a["label"] == dec["best"], "voided": ev.get("voided")},
                 source=a["source"])
         adapter.commit(results, dec, graph)
         rec = {"round": tag, "graph_before": before.to_json(), "graph_after": graph.to_json(),
                "symptoms": table, "weights": weights, "top2": top2, "window_steps": len(window),
+               "explore_required": explore,
                "planner": {"input": {"top_symptoms": table[:5], "playbook_matches": [m["id"] for m in matches],
                                      "graph_nodes": list(before.nodes)},
                            "replies": res["raw"], "log": plog, "dropped": res["dropped"],
@@ -156,7 +169,7 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
                            "usage": res["usage"], "fix_requested": res["fix_requested"]},
                "candidates": [{"label": a["label"], "source": a["source"], **{k: a["cand"].get(k) for k in (
                    "target_symptom", "aspect", "aspect_replacement_reason", "why", "changes", "prompts",
-                   "n_changes", "playbook_id")}} for a in arms],
+                   "n_changes", "playbook_id", "explore", "start_from")}} for a in arms],
                "decision": dec, "frozen_check_problems": frozen_problems, "seconds": round(time.time() - t0)}
         with open(out / "rounds.jsonl", "a") as f:
             f.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
