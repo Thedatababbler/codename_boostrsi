@@ -503,3 +503,132 @@ there.
   the mix, so candidate-vs-current comparisons are confounded by the simulator version. Boosting finished both seeds
   (s0: rounds 0, 1 accepted, 2, 3 rejected; s1: round 0 accepted, 1, 2 rejected); its gains are not interpretable
   until this is resolved. Test not run.
+
+## T17. The single-agent method on tau2 retail (design doc 2026-12-05 section 7, user overrides 2026-12-08) — design, fixed before any run
+
+Code: tau/sa/ (graph_agent.py: graph agent, node implementations, catalog; evaluator.py: conversation runner and
+store, external calls; adapter.py: the adapter for sagraph.rounds.grow; run.py: stages 1-3). The shared core
+(sagraph/*) is used unchanged. Tests: tests/tau_sa/ (offline: scripted local model server, fake external model).
+
+Fixed environment (overrides of 2026-12-08). Agent: local Qwen3-14B, tau/run.py AGENT_ARGS (thinking on, temperature
+0.7, max_tokens 16384, trial seed). User simulator, planner, failure classifier: openai/gemini-2.5-flash through the
+relay (OPENAI_BASE_URL; LiteLLM reads OPENAI_API_KEY from the environment; our code never reads it). All three go
+through tau.llm.LocalCompletion._external: cached in the worktree's own cache (cache/tau; no conversation made with
+another simulator is reused), and version-checked against <out>/served_versions.json (the process aborts with exit
+17 if the served model name changes; one file for all stages of a run directory). Simulator: tau/run.py
+GEMINI_USER_ARGS (temperature 1.0, top_p 0.95, max_tokens 16384, trial seed). Planner: temperature 1.0, top_p 0.95,
+max_tokens 32768, seed = hash(task tag, round, attempt). Classifier: temperature 0, max_tokens 8192, seed = hash of
+the conversation text. Every planner / classifier call is logged in <out>/ext_calls.jsonl (role, tokens, served
+model, cache hit), every simulator call in <out>/sim_calls.jsonl (conversation, tokens, served model, hit), every
+local call in <out>/calls.jsonl; per conversation the store row has tokens and calls by role (agent, agent_vote,
+act:<node>, skill:<node>, check:<node>, user = simulator) and tool calls by who made them (agent = the action tau2
+executed, program = tool nodes, skill = read tools called by the model inside an extra skill). No deepseek call is
+possible (refused by name in tau/sa/evaluator.py and tau/run.py). Metric: DB check (EvaluationType.ENV), success =
+reward 1. tau2's evaluation, simulator prompt and step limit (200) unchanged.
+
+Graph and the tau2 loop. One graph PASS = one agent turn: tau2 calls the agent after a customer message or after the
+results of the agent's tool call; the pass runs entry -> END and returns the turn's action (the "proposal": a message
+or one tool call), which tau2 executes and evaluates as for its own agent. The outer loop of the graph is tau2's
+conversation loop. Base graph = [tool] observe -> [skill] act -> END:
+- act is the loop's one skill node: one Qwen call with tau2's system prompt (instructions + policy) and the
+  conversation, all 16 retail tools visible (the doc says 15; tau2 retail has 16 incl. get_item_details).
+- observe is a no-op marker (no model call, no tool call; the incoming message is appended to the conversation as in
+  tau2's LLMAgent). DEVIATION from "a loop of one skill node": needed because the entry node is frozen and patches can
+  only insert on edges - without it no candidate could put anything before the agent's call in a turn (e.g. "after
+  identification, read the customer's orders first"). Behaviour is identical to B0: the act prompt is
+  "<instructions>...</instructions><policy>{policy}</policy>{context}" and {context} is empty unless a node wrote a
+  slot. Tests: the base graph sends exactly B0's requests at the LiteLLM seam on a scripted conversation, and a base
+  graph run after a B0 run (tau/run.py) with the same cache makes no new model call and reproduces rewards and
+  every agent prompt (tests/tau_sa/test_base_equals_b0.py).
+Node implementations (the catalog the planner sees; tau/sa/graph_agent.py):
+- tool nodes (program, READ tools / calculate only; never a write and never transfer - _call_tool raises):
+  identified_user, user_records (the customer's details + each order), proposal_records (every *_id argument of the
+  proposed call read with its read tool, the user of the order too), mentioned_records (orders whose ids appear in the
+  conversation), list_catalog (list_all_product_types), retail only: proposal_products (products of the items the
+  proposal names), proposal_amounts (prices and the refund / price difference computed with calculate). Output to a
+  slot (params into, keep conversation|turn).
+- skill nodes: "act" (an agent call: own system prompt, allowed_tools = tools visible in this phase, n_votes 1|3|5
+  = sample and take the majority, temperature) - its reply becomes the proposal; "skill" (an extra Qwen call, the
+  prompt as one user message, may call allowed READ tools itself up to max_tool_calls; reply to a slot).
+- check nodes: rules (proposal_calls{tools}, proposal_is_text, proposal_ends, first_customer_turn,
+  incoming_results{tools,outcome}, user_identified, customer_affirmed, already_confirmed (confirm_guard's code-only
+  pass from tau.hooks), no_calc_since_write{tools} (calc_first's condition), turn_at_least{n}, slot_verdict{slot,word})
+  and model_check (one Qwen call, YES/NO on the last line; the reply and the proposal go to a slot so a revision sees
+  the reason). A check after act with a loop edge back to act (max_iter 1..5) = "revise at most k times" (aspect B).
+- Slots are shown to prompts through {context} (all slots as <name> blocks) or {slot:NAME}; other placeholders:
+  {policy}, {conversation}, {proposal}, {last_customer_message}, {tool_list}, {write_tools}.
+- Hard limit (doc 2.5): 30 program + skill tool calls per pass; sagraph's 60 node executions per pass. A pass that
+  bypasses every act node is answered by the frozen base act (logged as fallback_act).
+- H4 in stage 3 is the hand-written tau/agents.py H4_policy_arg_check (H1 policy check + H3 argument check, at most
+  2 revisions in total), run unchanged as agent tau_H4_policy_arg_check, not re-expressed as a graph.
+Aspects in the planner text: A = program-called tools and tools visible when; B = number of checks / revisions /
+votes / when to transfer; C = prompts of new skills, triggers and order of checks.
+
+User fixes of 2026-12-08 carried over from Frontier-Eng:
+- tool outputs shown: catalog["tool_outputs"] lists every tool impl, generic placeholder {context}; sagraph's
+  validate() rejects a tool node whose output reaches no following skill prompt.
+- names that cannot exist: catalog["prompt_paths"] rejects planner prompts that name a tool that is not a domain tool
+  (snake_case get_/find_/list_/modify_/... words) or a record id (user, order, item/product, payment method;
+  airline: reservation, flight) that is not in the domain database.
+- voiding: a NEW check node with the same verdict in its first 10 uses voids its candidate for the round (logged in
+  the decision as voided_arms with the reason; playbook row win False, effect -1, measured effect kept). Uses are
+  counted over the arm's conversations in a fixed order (trial seed, task in split order, turn order). DEVIATION
+  (default --void-rule all): void only if the verdict is the same in ALL uses of the arm (at least 10). Reason: in
+  tau2 a trigger such as "the proposal is a write" is "no" in the first turns of every conversation, so the literal
+  rule would void every write-gated candidate; in Frontier-Eng an arm has 10 steps, so "first 10 uses" was
+  essentially "all uses". The literal rule is available as --void-rule first10.
+- playbook: only a success improvement is a win (the deciding measure is a success rate here, so every win is one).
+
+Diagnosis and weights. The classifier (gemini) reads FAILED conversations of the current graph on the growth tasks
+only: the policy and the conversation (customer / agent / tool calls / tool results, long tool results cut) and the
+fact that it failed - nothing about the task (leak test). It assigns 1-2 of: missed_request,
+acted_without_confirmation, wrong_item_or_variant, wrong_tool_or_target, gave_up_or_transferred, policy_violation,
+other (unparsable reply -> other). Share of c = sum_i w_i x (share of task i's conversations showing c); w = task
+weights (1/(0.1+success) capped at 5x the mean, normalised; sagraph.weights.task_weights); stage 2 weights the single
+task 1. Symptom weights f*2^m (sagraph). Planner-proposed categories: regex over the transcript or a YES/NO prompt
+(gemini), applied to failed conversations only.
+Planner input (sagraph.planner.build_prompt): purpose, current graph (text + JSON), the catalog text (the 16 tools
+with descriptions and types, the node implementations, placeholders, two tau examples, the policy), the symptom table,
+task weights and per-task success, 3 example conversations (from different tasks where possible) for each of the 3
+highest-weight symptoms with the classifier's reason, matching playbook entries. sagraph's RULES text contains
+Frontier-Eng examples and a file-path rule; the catalog text says so and gives tau examples.
+
+Stage 1 (python tau/sa/run.py --stage 1). Train 30 x trial_seeds(8), heldout 30 x the same seeds (the base graph's
+first 4 heldout seeds are the B0 pre-check's conversations if that ran with the same cache, simulator and tag).
+Round = sagraph.rounds.grow with this adapter: diagnose the current graph's train window, planner derives 3
+candidates (fix once, then drop), every candidate on train x 8 with the same seeds (control = the current graph's
+stored results), select the eligible (not voided) candidate with the largest task-weighted train success (ties:
+unweighted, then order); only that one is run on heldout, and only if it beats the control on weighted train; accept
+iff weighted train > control and heldout mean >= the current graph's heldout mean. Freeze, playbook, continue. At
+most 6 rounds; stop after 2 rounds in a row without acceptance - also across a restart (grow() counts from 0 at
+every call, so after one rejected round a restart runs one round with patience 1 first). Playbook win = not voided,
+weighted train above the control, and (if the gate ran for it) heldout not below. The playbook's 4th candidate is
+never offered in stage 1: sagraph offers only entries with evidence from another task (doc 3: used from the second
+task on); the planner does see matching entries. After stage 1 the planner groups playbook entries (saved with
+reasons).
+Stage 2: the 6 train tasks where the final stage-1 graph's stage-1 success (8 trials) is lowest, ties by numeric task
+id; one after another (so the playbook of earlier tasks is in use), each from the final stage-1 graph; window = the
+task's 16 conversations (trial_seeds(16); its first 8 = stage 1's seeds, so the control's first 8 come from the
+store), every arm 16 trials, accept iff success > control; at most 3 rounds, never stopping early (patience None);
+the playbook's top applicable entry from other tasks is the 4th candidate. Planner-added categories of stage 1 are
+re-added. Afterwards the stage-1 graph and the task's final graph on 16 fresh seeds trial_seeds(32)[16:] (disjoint).
+Grouping after each task.
+Stage 3: final stage-1 graph, base graph, H4 on the 40 test tasks x trial_seeds(8), same simulator: success, paired
+per-task differences (mean, two-sided 90% percentile-bootstrap interval over tasks, 2000 resamples, seed 0,
+win/tie/loss). Airline: tau2's airline domain (same local agent, same simulator - no new service or key; the driver
+stops the airline part with a message if the domain is missing). 20 tasks = random.Random(20261208).sample(sorted
+ids, 20) (recorded in airline_tasks.json), base graph x trial_seeds(4) = control; one round: 3 fresh planner
+candidates from the airline failures + the top-3 applicable retail playbook entries (by rank score, then tries; the
+latest retail playbook = stage 2's if it exists; entries that do not apply to airline - e.g. retail-only tool nodes or
+retail record ids in prompts - are listed as not applicable), all against the control, weighted success. Reported:
+per arm whether it beats the control, and which single arm would be accepted (largest gain). grow() offers one
+playbook entry per round, so this round is assembled in tau/sa/run.py:airline_round from sagraph's pieces.
+Resume: every conversation result is stored by (agent = graph behaviour hash, domain, task, seed) in
+<out>/evals.jsonl and reused; transcripts in <out>/convs/; rounds continue from rounds.jsonl; the playbook is restored
+from the snapshot taken before the first unfinished round; classifications are kept in classified.jsonl; external
+calls are cached. A job that hits the time limit is resubmitted with the same command.
+Other changes / observations: tau/run.py takes tau2's data from the installed tau2 when the worktree has no
+third_party/ (behaviour otherwise unchanged; without this, tau/run.py in this worktree cannot load tasks). tau/sa/run.py
+stops before any model call if no --api-base is given (unless --cache-only). Observation, not changed: tau2's
+tau2/utils/utils.py calls dotenv's load_dotenv() at import, which searches upward from the tau2 source directory, i.e.
+it can load the main repo's .env into the process environment even when the job runs in this worktree.

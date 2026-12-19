@@ -28,7 +28,14 @@ ROOT = Path(__file__).resolve().parents[1]
 TAU2 = ROOT / "third_party" / "tau2-bench"
 os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")   # no download of LiteLLM's price list
 os.environ["LITELLM_MODE"] = "PRODUCTION"                       # LiteLLM must not load any .env file (credentials)
-os.environ.setdefault("TAU2_DATA_DIR", str(TAU2 / "data"))
+_DATA = TAU2 / "data"
+if not _DATA.exists():
+    # a git worktree has no third_party/ (the tau2 clone is untracked): use the data of the installed (editable) tau2
+    import importlib.util as _ilu
+    _spec = _ilu.find_spec("tau2")
+    if _spec is not None and _spec.origin:
+        _DATA = Path(_spec.origin).resolve().parents[2] / "data"
+os.environ.setdefault("TAU2_DATA_DIR", str(_DATA))
 sys.path[:0] = [str(ROOT)]
 
 from tau import llm as tl  # noqa: E402
@@ -52,6 +59,10 @@ EXT_USER_ARGS = {"temperature": 0.6, "top_p": 0.95, "max_tokens": 16384, "metada
 # (retries move the seed as for the other simulators); served by our own vLLM (no key; "EMPTY" placeholder).
 GPTOSS_USER_ARGS = {"temperature": 1.0, "top_p": 1.0, "max_tokens": 16384,
                     "extra_body": {"reasoning_effort": "medium"}, "metadata": {"tau_role": "user"}}
+# gemini-2.5-flash user simulator through the relay (user plan 2026-12-08): Google's default sampling for the model
+# (temperature 1.0, top_p 0.95), max_tokens 16384, seeded with the trial seed where the API honours it; fixed for
+# the whole project. Calls are cached; the returned model name of every call is checked (LocalCompletion.version_file).
+GEMINI_USER_ARGS = {"temperature": 1.0, "top_p": 0.95, "max_tokens": 16384, "metadata": {"tau_role": "user"}}
 AGENT_ROLES = {"agent", "agent_vote", "h1_check", "h2_plan", "h3_check", "h_tracker", "h_confirm", "h_reflect"}
 LIMIT_REASONS = {"max_steps", "too_many_errors", "timeout", "context_window_exceeded"}
 
@@ -184,7 +195,8 @@ def main(argv=None):
     elif args.user_model:
         base = os.environ["OPENAI_BASE_URL"].rstrip("/")
         lc.external_kwargs = {"api_base": base if base.endswith("/v1") else base + "/v1"}
-        user_model, user_args = args.user_model, EXT_USER_ARGS
+        user_model, user_args = args.user_model, (GEMINI_USER_ARGS if "gemini" in args.user_model else EXT_USER_ARGS)
+        lc.version_file = str(Path(args.out) / "served_versions.json")
     register("retail")
     tasks = {t.id: t for t in registry.get_tasks_loader("retail")(None)}
     ids = args.tasks.split(",") if args.tasks else load_split(args.split)[: args.limit]

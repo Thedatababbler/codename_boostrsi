@@ -1,0 +1,76 @@
+"""Chat client for the local gpt-oss-120b servers with native tool calls (vLLM --tool-call-parser openai).
+
+Sampling as in the earlier Frontier-Eng runs (feng/llm.py): temperature 1.0, top_p 1.0, reasoning effort medium,
+max_tokens 32768; a node may override temperature / reasoning effort (its sampling parameters). Every call is
+appended to calls.jsonl (role, usage, seconds; not the text). Retries move the seed on.
+"""
+from __future__ import annotations
+
+import http.client
+import itertools
+import json
+import threading
+import time
+import urllib.error
+import urllib.request
+
+from feng.llm import MODEL, SAMPLING
+
+
+class ToolLLM:
+    def __init__(self, bases: list[str], log_path=None):
+        self.bases = [b.rstrip("/") for b in bases]
+        self.rr = itertools.cycle(range(len(self.bases)))
+        self.lock = threading.Lock()
+        self.log_path = log_path
+
+    def chat(self, messages, tools=None, seed=0, role="agent", temperature=None, reasoning_effort=None,
+             max_tokens=None, tag="") -> dict:
+        body = {"model": MODEL, "messages": messages, **SAMPLING}
+        if temperature is not None:
+            body["temperature"] = float(temperature)
+        if reasoning_effort:
+            body["reasoning_effort"] = reasoning_effort
+        if max_tokens:
+            body["max_tokens"] = int(max_tokens)
+        if tools:
+            body["tools"] = tools
+            body["tool_choice"] = "auto"
+        err = None
+        for attempt in range(6):
+            with self.lock:
+                base = self.bases[next(self.rr)]
+            body["seed"] = (seed + 1000003 * attempt) % (2 ** 31)
+            t0 = time.time()
+            try:
+                req = urllib.request.Request(base + "/chat/completions", data=json.dumps(body).encode(),
+                                             headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=3600) as f:
+                    r = json.load(f)
+                ch = r["choices"][0]
+                msg = ch["message"]
+                out = {"content": msg.get("content") or "", "reasoning": msg.get("reasoning_content")
+                       or msg.get("reasoning") or "", "tool_calls": msg.get("tool_calls") or [],
+                       "finish_reason": ch.get("finish_reason"), "usage": r.get("usage") or {},
+                       "seconds": time.time() - t0, "message": msg}
+                self._log(role, tag, out, attempt)
+                return out
+            except urllib.error.HTTPError as e:
+                err = e
+                if e.code == 400:            # bad request (e.g. context too long): retrying cannot help
+                    detail = e.read().decode(errors="replace")[:300]
+                    raise RuntimeError(f"model call rejected (400): {detail}") from e
+                time.sleep(5 * (attempt + 1))
+            except (urllib.error.URLError, TimeoutError, KeyError, ValueError, ConnectionError,
+                    http.client.HTTPException, OSError) as e:
+                err = e
+                time.sleep(5 * (attempt + 1))
+        raise RuntimeError(f"model call failed after retries: {type(err).__name__}: {str(err)[:300]}")
+
+    def _log(self, role, tag, out, attempt):
+        if not self.log_path:
+            return
+        with self.lock, open(self.log_path, "a") as f:
+            f.write(json.dumps({"t": time.time(), "role": role, "tag": tag, "usage": out["usage"],
+                                "seconds": round(out["seconds"], 2), "finish": out["finish_reason"],
+                                "n_tool_calls": len(out["tool_calls"]), "attempt": attempt}) + "\n")

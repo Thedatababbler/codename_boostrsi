@@ -22,14 +22,17 @@
 # Env: uv venv, official vLLM 0.19.0 wheel + torch cu128 (aiscii: H200, driver 570 / CUDA 12.8, RHEL 9).
 # Weights: local HF cache, offline. No credentials are read: models/env.sh is not sourced.
 set -uo pipefail
-REPO=/mnt/rds/VipinRDS/VipinRDS/users/yxs1432/projects/boostrsi
+REPO=${REPO:-/mnt/rds/VipinRDS/VipinRDS/users/yxs1432/projects/boostrsi}
 E=${VLLM_ENV:-/mnt/rds/VipinRDS/VipinRDS/users/yxs1432/envs/boostrsi-vllm-0.19.0}
-export HF_HUB_CACHE=/mnt/rds/VipinRDS/VipinRDS/users/yxs1432/models/hub
+export HF_HUB_CACHE=${TAU_HF_HUB_CACHE:-/mnt/rds/VipinRDS/VipinRDS/users/yxs1432/models/hub}
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1
 export VLLM_CACHE_ROOT=/scratch/pioneer/users/yxs1432/boostrsi/vllm-cache
 mkdir -p "$VLLM_CACHE_ROOT"
 # torch inductor runs `nvcc --version` on PATH entries: drop missing / non-searchable directories (marsi notes)
 export PATH=$E/bin:/usr/bin:/bin
+# Nodes without /usr/local/cuda (aisct A100): FlashInfer JIT-compiles the fp8-KV kernels and needs nvcc;
+# TAU_CUDA_HOME points at a CUDA toolkit (the cluster's CUDA/12.8.0 module tree). Unset on aiscii: unchanged.
+if [ -n "${TAU_CUDA_HOME:-}" ]; then export CUDA_HOME=$TAU_CUDA_HOME; export PATH=$E/bin:$CUDA_HOME/bin:/usr/bin:/bin; fi
 MODEL=$HF_HUB_CACHE/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18
 HOST=${SLURMD_NODENAME}
 # Only the GPUs Slurm allocated: aiscii nodes do not hide the other GPUs (nvidia-smi lists all 8), so the list

@@ -1,0 +1,1368 @@
+{
+ "split_seed": 20261203,
+ "rule": "CPU or Singularity, median start evaluation < 120 s, feasible start, deterministic",
+ "tasks": [
+  {
+   "task": "Astrodynamics/MannedLunarLanding",
+   "category": "physical_engineering",
+   "needs": "special software: GNU Octave (run here from a Singularity image)",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    41.5,
+    18.5,
+    20.4
+   ],
+   "seconds_median": 20.4,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    4577.437042,
+    4577.437042,
+    4577.437042
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "SingleCellAnalysis/predict_modality",
+   "category": "physical_engineering",
+   "needs": "CPU + OpenProblems data download (public S3)",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    68.5,
+    47.0,
+    54.3
+   ],
+   "seconds_median": 54.3,
+   "valid": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "score": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deterministic": true,
+   "error": "could not prepare candidate inputs: Failed to download https://openproblems-data.s3.amazonaws.com/resources/task_predict_modality/datasets/openproblems_neurips2021/bmmc_cite/normal/log_cp10k/train_mod1.h5ad -> /scratch/pioneer/users/yxs1432/projects/boostrsi/third_party/Frontier-Engineering/benchmarks/SingleCellAnalysis/predict_modality/resources_cache/openproblems_neurips2021__bmmc_cite__normal__log_cp10k/train_mod1.h5ad: HTTP Error 403: Forbidden",
+   "selected": false,
+   "excluded_because": [
+    "starting solution not feasible in every run (could not prepare candidate inputs: Failed to download https://openproblems-data)"
+   ]
+  },
+  {
+   "task": "QuantumComputing/task_01_routing_qftentangled",
+   "category": "computing_quantum",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    42.4,
+    31.3,
+    29.5
+   ],
+   "seconds_median": 31.3,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.20898716119828828,
+    0.20898716119828828,
+    0.20898716119828828
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "QuantumComputing/task_02_clifford_t_synthesis",
+   "category": "computing_quantum",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    299.0,
+    295.1,
+    295.1
+   ],
+   "seconds_median": 295.1,
+   "valid": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "score": [
+    -1e+18,
+    -1e+18,
+    -1e+18
+   ],
+   "deterministic": true,
+   "error": "benchmark timeout: Command '['bash', '-c', 'bash frontier_eval/run_eval.sh /scratch/pioneer/users/yxs1432/projects/boostrsi/third_party/Frontier-Engineering/.venvs/frontier-v1-main/bin/python /tmp/job.4356417.pioneer/fe_unified_QuantumComputing_task_02_clifford_t_synthesis_ruqojigz/benchmark /tmp/job.4356417.pioneer/fe_unified_QuantumComputing_task_02_clifford_t_synthesis_ruqojigz/benchmark/baseline/solve.py']' timed out after 294.7311317920685 seconds",
+   "selected": false,
+   "excluded_because": [
+    "starting solution not feasible in every run (benchmark timeout: Command '['bash', '-c', 'bash frontier_eval/run_eval.sh /scra)",
+    "evaluation 295 s >= 120 s"
+   ]
+  },
+  {
+   "task": "QuantumComputing/task_03_cross_target_qaoa",
+   "category": "computing_quantum",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    125.2,
+    108.4,
+    99.0
+   ],
+   "seconds_median": 108.4,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    1.4743029710551203,
+    1.4743029710551203,
+    1.4743029710551203
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "Cryptographic/AES-128",
+   "category": "computing_quantum",
+   "needs": "CPU (C++ build, OpenSSL check)",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    20.6,
+    16.4,
+    16.4
+   ],
+   "seconds_median": 16.4,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    23.00798572189906,
+    23.044986391877618,
+    23.034850602295272
+   ],
+   "deterministic": false,
+   "error": null,
+   "selected": false,
+   "excluded_because": [
+    "not deterministic (score varies across the 3 runs; no seed controls it)"
+   ]
+  },
+  {
+   "task": "Cryptographic/SHA-256",
+   "category": "computing_quantum",
+   "needs": "CPU (C++ build, OpenSSL check)",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    18.1,
+    8.1,
+    7.8
+   ],
+   "seconds_median": 8.1,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    38.58932437158777,
+    38.841204655478975,
+    38.334206829048355
+   ],
+   "deterministic": false,
+   "error": null,
+   "selected": false,
+   "excluded_because": [
+    "not deterministic (score varies across the 3 runs; no seed controls it)"
+   ]
+  },
+  {
+   "task": "Cryptographic/SHA3-256",
+   "category": "computing_quantum",
+   "needs": "CPU (C++ build, OpenSSL check)",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    16.9,
+    6.4,
+    4.7
+   ],
+   "seconds_median": 6.4,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    75.32455505107326,
+    67.87841968160706,
+    75.46705096918028
+   ],
+   "deterministic": false,
+   "error": null,
+   "selected": false,
+   "excluded_because": [
+    "not deterministic (score varies across the 3 runs; no seed controls it)"
+   ]
+  },
+  {
+   "task": "EnergyStorage/BatteryFastChargingProfile",
+   "category": "robotics_control_energy",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    16.9,
+    1.3,
+    1.3
+   ],
+   "seconds_median": 1.3,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    71.28056205398363,
+    71.28056205398363,
+    71.28056205398363
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "EnergyStorage/BatteryFastChargingSPMe",
+   "category": "robotics_control_energy",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    17.0,
+    1.2,
+    1.4
+   ],
+   "seconds_median": 1.4,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    66.16356426696784,
+    66.16356426696784,
+    66.16356426696784
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "SustainableDataCenterControl/hand_written_control",
+   "category": "robotics_control_energy",
+   "needs": "CPU + dc-rl checkout (public GitHub)",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    35.9,
+    19.8,
+    19.6
+   ],
+   "seconds_median": 19.8,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    8.3149,
+    8.333,
+    8.3334
+   ],
+   "deterministic": false,
+   "error": null,
+   "selected": false,
+   "excluded_because": [
+    "not deterministic (score varies across the 3 runs; no seed controls it)"
+   ]
+  },
+  {
+   "task": "ReactionOptimisation/snar_multiobjective",
+   "category": "physical_engineering",
+   "needs": "CPU (Summit emulator, python 3.9 env)",
+   "timeout_s": 600,
+   "n_runs": 3,
+   "seconds": [
+    211.1,
+    184.9,
+    187.6
+   ],
+   "seconds_median": 187.6,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    57.523363292468865,
+    57.523363292468865,
+    57.523363292468865
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": false,
+   "excluded_because": [
+    "evaluation 188 s >= 120 s"
+   ]
+  },
+  {
+   "task": "ReactionOptimisation/mit_case1_mixed",
+   "category": "physical_engineering",
+   "needs": "CPU (Summit emulator, python 3.9 env)",
+   "timeout_s": 600,
+   "n_runs": 3,
+   "seconds": [
+    157.9,
+    142.7,
+    129.1
+   ],
+   "seconds_median": 142.7,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    87.30816873120953,
+    87.30816873120953,
+    87.30816873120953
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": false,
+   "excluded_because": [
+    "evaluation 143 s >= 120 s"
+   ]
+  },
+  {
+   "task": "ReactionOptimisation/reizman_suzuki_pareto",
+   "category": "physical_engineering",
+   "needs": "CPU (Summit emulator, python 3.9 env)",
+   "timeout_s": 600,
+   "n_runs": 3,
+   "seconds": [
+    159.9,
+    136.8,
+    137.5
+   ],
+   "seconds_median": 137.5,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    63.52019864794622,
+    63.52019864794622,
+    63.52019864794622
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": false,
+   "excluded_because": [
+    "evaluation 138 s >= 120 s"
+   ]
+  },
+  {
+   "task": "Optics/adaptive_temporal_smooth_control",
+   "category": "optics_communication",
+   "needs": "CPU",
+   "timeout_s": 600,
+   "n_runs": 3,
+   "seconds": [
+    81.0,
+    50.3,
+    61.5
+   ],
+   "seconds_median": 61.5,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.31517132841504814,
+    0.31517132841504814,
+    0.31517132841504814
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "Optics/adaptive_fault_tolerant_fusion",
+   "category": "optics_communication",
+   "needs": "CPU",
+   "timeout_s": 600,
+   "n_runs": 3,
+   "seconds": [
+    91.6,
+    71.1,
+    69.2
+   ],
+   "seconds_median": 71.1,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.3958695233765083,
+    0.3958695233765083,
+    0.3958695233765083
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "Optics/phase_fourier_pattern_holography",
+   "category": "optics_communication",
+   "needs": "CPU",
+   "timeout_s": 600,
+   "n_runs": 3,
+   "seconds": [
+    153.8,
+    98.4,
+    79.7
+   ],
+   "seconds_median": 98.4,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    32.64571443630872,
+    32.64571443630872,
+    32.64571443630872
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "Optics/phase_dammann_uniform_orders",
+   "category": "optics_communication",
+   "needs": "CPU",
+   "timeout_s": 600,
+   "n_runs": 3,
+   "seconds": [
+    127.7,
+    87.2,
+    73.5
+   ],
+   "seconds_median": 87.2,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    26.896904752419037,
+    26.896904752419037,
+    26.896904752419037
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "Optics/fiber_wdm_channel_power_allocation",
+   "category": "optics_communication",
+   "needs": "CPU",
+   "timeout_s": 600,
+   "n_runs": 3,
+   "seconds": [
+    41.0,
+    30.4,
+    31.0
+   ],
+   "seconds_median": 31.0,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.3255243713068484,
+    0.3255243713068484,
+    0.3255243713068484
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "Optics/fiber_mcs_power_scheduling",
+   "category": "optics_communication",
+   "needs": "CPU",
+   "timeout_s": 600,
+   "n_runs": 3,
+   "seconds": [
+    24.4,
+    17.0,
+    16.9
+   ],
+   "seconds_median": 17.0,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.3297323928738737,
+    0.3297323928738737,
+    0.3297323928738737
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "Optics/fiber_guardband_spectrum_packing",
+   "category": "optics_communication",
+   "needs": "CPU",
+   "timeout_s": 600,
+   "n_runs": 3,
+   "seconds": [
+    51.3,
+    31.1,
+    31.1
+   ],
+   "seconds_median": 31.1,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.3860644257703081,
+    0.3860644257703081,
+    0.3860644257703081
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "Optics/holographic_multifocus_power_ratio",
+   "category": "optics_communication",
+   "needs": "CPU",
+   "timeout_s": 600,
+   "n_runs": 3,
+   "seconds": [
+    59.6,
+    38.7,
+    37.6
+   ],
+   "seconds_median": 38.7,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.39273246684623503,
+    0.39273246684623503,
+    0.39273246684623503
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "Optics/holographic_multiplane_focusing",
+   "category": "optics_communication",
+   "needs": "CPU",
+   "timeout_s": 600,
+   "n_runs": 3,
+   "seconds": [
+    107.5,
+    74.5,
+    71.4
+   ],
+   "seconds_median": 74.5,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.33017054376354393,
+    0.33017054376354393,
+    0.33017054376354393
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "ComputerSystems/MallocLab",
+   "category": "computing_quantum",
+   "needs": "CPU + WebAssembly toolchain (wasi-sdk, wasmtime; benchmark setup script)",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    20.9,
+    9.0,
+    10.1
+   ],
+   "seconds_median": 10.1,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    27.24629387399491,
+    26.904010871971966,
+    27.13928611268002
+   ],
+   "deterministic": false,
+   "error": null,
+   "selected": false,
+   "excluded_because": [
+    "not deterministic (score varies across the 3 runs; no seed controls it)"
+   ]
+  },
+  {
+   "task": "InventoryOptimization/tree_gsm_safety_stock",
+   "category": "operations_research",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    30.6,
+    20.6,
+    21.3
+   ],
+   "seconds_median": 21.3,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.38125997730251027,
+    0.38125997730251027,
+    0.38125997730251027
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "InventoryOptimization/general_meio",
+   "category": "operations_research",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    25.5,
+    18.4,
+    19.4
+   ],
+   "seconds_median": 19.4,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.18253152886847146,
+    0.18253152886847146,
+    0.18253152886847146
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "InventoryOptimization/joint_replenishment",
+   "category": "operations_research",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    29.9,
+    21.3,
+    18.4
+   ],
+   "seconds_median": 21.3,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.3034231848949367,
+    0.3034231848949367,
+    0.3034231848949367
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "InventoryOptimization/finite_horizon_dp",
+   "category": "operations_research",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    52.5,
+    36.7,
+    39.2
+   ],
+   "seconds_median": 39.2,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.3673219124866723,
+    0.3673219124866723,
+    0.3673219124866723
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "InventoryOptimization/disruption_eoqd",
+   "category": "operations_research",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    36.4,
+    26.7,
+    18.9
+   ],
+   "seconds_median": 26.7,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.36423022249600623,
+    0.36423022249600623,
+    0.36423022249600623
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "PyPortfolioOpt/robust_mvo_rebalance",
+   "category": "operations_research",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    14.5,
+    5.7,
+    3.6
+   ],
+   "seconds_median": 5.7,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    32.98274515717357,
+    32.98274515717357,
+    32.98274515717357
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "JobShop/abz",
+   "category": "operations_research",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    73.6,
+    67.6,
+    61.4
+   ],
+   "seconds_median": 67.6,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    80.50421052827963,
+    80.50421052827963,
+    80.50421052827963
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "JobShop/swv",
+   "category": "operations_research",
+   "needs": "CPU",
+   "timeout_s": 600,
+   "n_runs": 3,
+   "seconds": [
+    240.0,
+    224.3,
+    226.8
+   ],
+   "seconds_median": 226.8,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    81.6324740519551,
+    81.6324740519551,
+    81.6324740519551
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": false,
+   "excluded_because": [
+    "evaluation 227 s >= 120 s"
+   ]
+  },
+  {
+   "task": "JobShop/ta",
+   "category": "operations_research",
+   "needs": "CPU",
+   "timeout_s": 1200,
+   "n_runs": 3,
+   "seconds": [
+    352.4,
+    368.8,
+    371.9
+   ],
+   "seconds_median": 368.8,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    78.79996227624356,
+    78.79996227624356,
+    78.79996227624356
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": false,
+   "excluded_because": [
+    "evaluation 369 s >= 120 s"
+   ]
+  },
+  {
+   "task": "StructuralOptimization/ISCSO2015",
+   "category": "physical_engineering",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    44.7,
+    29.0,
+    29.7
+   ],
+   "seconds_median": 29.7,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    -5401.589001522704,
+    -5401.589001522704,
+    -5401.589001522704
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "StructuralOptimization/ISCSO2023",
+   "category": "physical_engineering",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    45.5,
+    33.2,
+    33.5
+   ],
+   "seconds_median": 33.5,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    -77813242.90462679,
+    -77813242.90462679,
+    -77813242.90462679
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "StructuralOptimization/TopologyOptimization",
+   "category": "physical_engineering",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    51.1,
+    37.8,
+    36.7
+   ],
+   "seconds_median": 37.8,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    -195.91526210650127,
+    -195.91526210650127,
+    -195.91526210650127
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "Robotics/DynamicObstacleAvoidanceNavigation",
+   "category": "robotics_control_energy",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    11.1,
+    7.4,
+    5.6
+   ],
+   "seconds_median": 7.4,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.07220216606498171,
+    0.07220216606498171,
+    0.07220216606498171
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "Robotics/PIDTuning",
+   "category": "robotics_control_energy",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    19.7,
+    10.8,
+    10.6
+   ],
+   "seconds_median": 10.8,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.036626766599899996,
+    0.036626766599899996,
+    0.036626766599899996
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "Robotics/UAVInspectionCoverageWithWind",
+   "category": "robotics_control_energy",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    31.5,
+    23.1,
+    25.5
+   ],
+   "seconds_median": 25.5,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    28.851886471062485,
+    28.851886471062485,
+    28.851886471062485
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "WirelessChannelSimulation/HighReliableSimulation",
+   "category": "optics_communication",
+   "needs": "CPU",
+   "timeout_s": 300,
+   "n_runs": 3,
+   "seconds": [
+    50.0,
+    32.2,
+    41.1
+   ],
+   "seconds_median": 41.1,
+   "valid": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    -1e+18,
+    159.64147190602168,
+    91.74802136711592
+   ],
+   "deterministic": false,
+   "error": "evaluation run modified the SOURCE benchmark tree at /scratch/pioneer/users/yxs1432/projects/boostrsi/third_party/Frontier-Engineering/benchmarks/WirelessChannelSimulation/HighReliableSimulation -- this persists across runs; restore the tree (e.g. git checkout) before trusting any later score for this task",
+   "selected": false,
+   "excluded_because": [
+    "starting solution not feasible in every run (evaluation run modified the SOURCE benchmark tree at /scratch/pioneer/users/yxs1)",
+    "not deterministic (score varies across the 3 runs; no seed controls it)"
+   ]
+  },
+  {
+   "task": "Robotics/QuadrupedGaitOptimization",
+   "category": "robotics_control_energy",
+   "needs": "CPU",
+   "timeout_s": 600,
+   "n_runs": 3,
+   "seconds": [
+    39.0,
+    32.0,
+    29.3
+   ],
+   "seconds_median": 32.0,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.022148739408481957,
+    0.022148739408481957,
+    0.022148739408481957
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "Robotics/RobotArmCycleTimeOptimization",
+   "category": "robotics_control_energy",
+   "needs": "CPU",
+   "timeout_s": 600,
+   "n_runs": 3,
+   "seconds": [
+    47.4,
+    24.4,
+    32.4
+   ],
+   "seconds_median": 32.4,
+   "valid": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "score": [
+    0.2921925682511491,
+    0.2921925682511491,
+    0.2921925682511491
+   ],
+   "deterministic": true,
+   "error": null,
+   "selected": true,
+   "excluded_because": []
+  },
+  {
+   "task": "Aerodynamics/CarAerodynamicsSensing",
+   "category": "physical_engineering",
+   "needs": "GPU + PhySense data/checkpoint (public)",
+   "timeout_s": 600,
+   "n_runs": 3,
+   "seconds": [
+    32.0,
+    14.8,
+    14.2
+   ],
+   "seconds_median": 14.8,
+   "valid": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "score": [
+    -1e+18,
+    -1e+18,
+    -1e+18
+   ],
+   "deterministic": true,
+   "error": "submission.json not generated: expected output 'submission.json' not produced (returncode=1): bwrap: pivot_root: Invalid argument\n",
+   "selected": false,
+   "excluded_because": [
+    "needs a GPU",
+    "starting solution not feasible in every run (submission.json not generated: expected output 'submission.json' not produced (r)"
+   ]
+  },
+  {
+   "task": "KernelEngineering/MLA",
+   "category": "computing_quantum",
+   "needs": "GPU (CUDA/Triton kernel timing)",
+   "timeout_s": 1200,
+   "n_runs": 3,
+   "seconds": [
+    16.1,
+    4.1,
+    3.7
+   ],
+   "seconds_median": 4.1,
+   "valid": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "score": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deterministic": true,
+   "error": "candidate worker closed its response pipe (returncode=1); stderr: bwrap: pivot_root: Invalid argument\n",
+   "selected": false,
+   "excluded_because": [
+    "needs a GPU",
+    "starting solution not feasible in every run (candidate worker closed its response pipe (returncode=1); stderr: bwrap: pivot_r)"
+   ]
+  },
+  {
+   "task": "KernelEngineering/TriMul",
+   "category": "computing_quantum",
+   "needs": "GPU (CUDA/Triton kernel timing)",
+   "timeout_s": 1200,
+   "n_runs": 3,
+   "seconds": [
+    5.2,
+    3.7,
+    3.6
+   ],
+   "seconds_median": 3.7,
+   "valid": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "score": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deterministic": true,
+   "error": "candidate worker closed its response pipe (returncode=1); stderr: bwrap: pivot_root: Invalid argument\n",
+   "selected": false,
+   "excluded_because": [
+    "needs a GPU",
+    "starting solution not feasible in every run (candidate worker closed its response pipe (returncode=1); stderr: bwrap: pivot_r)"
+   ]
+  },
+  {
+   "task": "KernelEngineering/FlashAttention",
+   "category": "computing_quantum",
+   "needs": "GPU (CUDA/Triton kernel timing)",
+   "timeout_s": 1200,
+   "n_runs": 3,
+   "seconds": [
+    5.3,
+    3.7,
+    3.6
+   ],
+   "seconds_median": 3.7,
+   "valid": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "score": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "deterministic": true,
+   "error": "candidate worker closed its response pipe (returncode=1); stderr: bwrap: pivot_root: Invalid argument\n",
+   "selected": false,
+   "excluded_because": [
+    "needs a GPU",
+    "starting solution not feasible in every run (candidate worker closed its response pipe (returncode=1); stderr: bwrap: pivot_r)"
+   ]
+  },
+  {
+   "task": "EngDesign",
+   "category": "physical_engineering",
+   "needs": "container: Docker image built from the benchmark's Dockerfile (webots base); README asks for a Docker Hub login",
+   "timeout_s": 600,
+   "n_runs": 0,
+   "selected": false,
+   "excluded_because": [
+    "needs a Docker image (no Docker here; Singularity cannot build from the Dockerfile; Docker Hub login asked)",
+    "not measured"
+   ]
+  }
+ ],
+ "selected": [
+  "Astrodynamics/MannedLunarLanding",
+  "QuantumComputing/task_01_routing_qftentangled",
+  "QuantumComputing/task_03_cross_target_qaoa",
+  "EnergyStorage/BatteryFastChargingProfile",
+  "EnergyStorage/BatteryFastChargingSPMe",
+  "Optics/adaptive_temporal_smooth_control",
+  "Optics/adaptive_fault_tolerant_fusion",
+  "Optics/phase_fourier_pattern_holography",
+  "Optics/phase_dammann_uniform_orders",
+  "Optics/fiber_wdm_channel_power_allocation",
+  "Optics/fiber_mcs_power_scheduling",
+  "Optics/fiber_guardband_spectrum_packing",
+  "Optics/holographic_multifocus_power_ratio",
+  "Optics/holographic_multiplane_focusing",
+  "InventoryOptimization/tree_gsm_safety_stock",
+  "InventoryOptimization/general_meio",
+  "InventoryOptimization/joint_replenishment",
+  "InventoryOptimization/finite_horizon_dp",
+  "InventoryOptimization/disruption_eoqd",
+  "PyPortfolioOpt/robust_mvo_rebalance",
+  "JobShop/abz",
+  "StructuralOptimization/ISCSO2015",
+  "StructuralOptimization/ISCSO2023",
+  "StructuralOptimization/TopologyOptimization",
+  "Robotics/DynamicObstacleAvoidanceNavigation",
+  "Robotics/PIDTuning",
+  "Robotics/UAVInspectionCoverageWithWind",
+  "Robotics/QuadrupedGaitOptimization",
+  "Robotics/RobotArmCycleTimeOptimization"
+ ],
+ "splits": {
+  "train": [
+   "QuantumComputing/task_03_cross_target_qaoa",
+   "JobShop/abz",
+   "PyPortfolioOpt/robust_mvo_rebalance",
+   "Robotics/PIDTuning",
+   "EnergyStorage/BatteryFastChargingProfile",
+   "Robotics/QuadrupedGaitOptimization",
+   "Optics/holographic_multifocus_power_ratio",
+   "Optics/holographic_multiplane_focusing",
+   "Optics/adaptive_temporal_smooth_control",
+   "StructuralOptimization/TopologyOptimization"
+  ],
+  "heldout": [
+   "QuantumComputing/task_01_routing_qftentangled",
+   "InventoryOptimization/finite_horizon_dp",
+   "InventoryOptimization/joint_replenishment",
+   "Robotics/UAVInspectionCoverageWithWind",
+   "Robotics/RobotArmCycleTimeOptimization",
+   "Optics/fiber_wdm_channel_power_allocation",
+   "Optics/adaptive_fault_tolerant_fusion",
+   "Optics/fiber_guardband_spectrum_packing",
+   "StructuralOptimization/ISCSO2015",
+   "Astrodynamics/MannedLunarLanding"
+  ],
+  "test": [
+   "InventoryOptimization/general_meio",
+   "InventoryOptimization/disruption_eoqd",
+   "InventoryOptimization/tree_gsm_safety_stock",
+   "EnergyStorage/BatteryFastChargingSPMe",
+   "Robotics/DynamicObstacleAvoidanceNavigation",
+   "Optics/fiber_mcs_power_scheduling",
+   "Optics/phase_fourier_pattern_holography",
+   "Optics/phase_dammann_uniform_orders",
+   "StructuralOptimization/ISCSO2023"
+  ]
+ }
+}

@@ -292,6 +292,7 @@ class LocalCompletion:
             rec = self.cache.put_first(key, {"response": r.to_dict(), "external": model})
             with self._lock:
                 self.external_new += 1
+        self.check_version(model, rec["response"])
         u = rec["response"].get("usage") or {}
         with self._lock:
             self.external_calls += 1
@@ -305,6 +306,34 @@ class LocalCompletion:
                                 "max_tokens_used": None, "external": model,
                                 "served": rec["response"].get("model")})   # the version the provider reports
         return rec["response"] if raw else ModelResponse(**rec["response"])
+
+    # ---- served-version guard (user 2026-12-08): every external call's returned model name / version is recorded;
+    # if it ever differs from the first one seen for that requested model in this run, the job is aborted (no mixing
+    # of versions in one comparison). version_file is set by the driver (one JSON file per run directory).
+    version_file = None
+
+    def check_version(self, model: str, resp: dict):
+        if not self.version_file:
+            return
+        served = {"model": resp.get("model"), "system_fingerprint": resp.get("system_fingerprint")}
+        with self._lock:
+            vf = Path(self.version_file)
+            seen = json.load(open(vf)) if vf.exists() else {}
+            first = seen.get(model)
+            if first is None:
+                seen[model] = {**served, "first_seen": time.time()}
+                tmp = vf.with_suffix(".tmp")
+                json.dump(seen, open(tmp, "w"), indent=1)
+                tmp.replace(vf)
+                return
+            if first.get("model") != served["model"]:
+                msg = (f"ABORT: served version changed for {model}: first {first.get('model')!r}, now "
+                       f"{served['model']!r} (user rule 2026-12-08: do not mix versions)")
+                with open(vf.with_name("VERSION_ABORT.txt"), "a") as f:
+                    f.write(msg + "\n")
+                print(msg, flush=True)
+                import os
+                os._exit(17)
 
     def _call(self, msgs, tools, tool_choice, settings, role) -> dict:
         body = {"model": MODEL_ALIAS, "messages": msgs, **{k: v for k, v in settings.items() if k != "extra_body"},
