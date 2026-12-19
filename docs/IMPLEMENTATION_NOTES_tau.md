@@ -632,3 +632,27 @@ third_party/ (behaviour otherwise unchanged; without this, tau/run.py in this wo
 stops before any model call if no --api-base is given (unless --cache-only). Observation, not changed: tau2's
 tau2/utils/utils.py calls dotenv's load_dotenv() at import, which searches upward from the tau2 source directory, i.e.
 it can load the main repo's .env into the process environment even when the job runs in this worktree.
+
+## T18. Simulator gpt-6-luna on A100; void rule "all"; scratch purge (2026-12-17..19)
+
+- xiaoai relay switched deepseek-v4-flash to version 1214 on 2026-12-16 and then stopped answering (HTML); stage 2 on
+  deepseek 1017 aborted by the version guard (no mixed versions). The user had CLIProxyAPI v8.1.29 set up (CPU job
+  `cliproxy`, auth dir and client key only on scratch, mode 600) and logged in a ChatGPT account (Codex device login).
+- Simulator, planner and classifier: openai/gpt-6-luna via that proxy. The proxy accepts but ignores `seed` (3 calls,
+  same seed, 3 different outputs): conversations are reproducible only through the cache. Served name carries no
+  version, so the version guard can only catch a name change.
+- Pre-check (B0, 30 heldout x 4, A100): success 55/120; trial-0 failures 16, simulator_fault 0/16 (bounds 0-2/16),
+  docs/tau_results/failure_types_precheck_gpt6luna_heldout_trial0.md. Gate met.
+- Hardware: aisc partition (A100 80GB, driver 565). RDS is too slow there (torch import > 7 min), so the vLLM env,
+  tau2 env, tau2-bench and Qwen3-14B weights are copied to scratch; FlashInfer needs nvcc for fp8 KV on A100
+  (TAU_CUDA_HOME = cluster CUDA/12.8.0 module tree). Cache tag kvfp8-a100. Same vLLM arguments as on H200.
+- Stage 1 run 1 (void rule first10, runs/tau_sa_luna_a100, 3 rounds): accepted r0 cand2 (records before act;
+  heldout 0.5375 -> 0.5625); r1's two best train candidates (0.692, 0.662 vs control 0.633) were voided because a
+  write-time check answered "no" in its first 10 uses; r2 planner reply invalid JSON. Superseded.
+- 2026-12-18: scratch was purged by file age. Copies made with rsync -a (old mtimes), the Qwen weights and nearly all
+  git objects of the scratch repo were deleted. Code was restored from working-tree files into the RDS repo
+  (frontier-eng-restored f862c5f, tau-sa 94b5626; all tests pass) and pushed. Scratch copies are now made without
+  preserving mtimes; every stage is synced to RDS when it ends.
+- User decision 2026-12-19: void rule "all" (a new check voids its arm only if it gives the same verdict in every use of
+  the trial, at least 10 uses). Stage 1 is rerun with it (runs/tau_sa_luna_a100_v2), then stages 2 and 3, all on A100.
+  The base-graph conversations of run 1 are reused from the cache (same graph, seeds, simulator, hardware).
