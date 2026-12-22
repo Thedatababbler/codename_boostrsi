@@ -40,6 +40,20 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
         tracker.observe({row["category"]: row["share"] for row in pr["symptoms"]})
         tracker.mark_targeted({c["target_symptom"] for c in pr["candidates"]})
         tried_pb |= {c["playbook_id"] for c in pr["candidates"] if c.get("playbook_id")}
+    # adapter options (Frontier-Eng, user 2026-12-22; defaults keep the earlier behaviour used by tau2):
+    #   explore_policy "no_accept_or_flat": exploration is required after a round without acceptance or when "flat"
+    #     is present, and the exploration candidate must add a node type/impl not yet tried for its symptom;
+    #   max_planner_asks: planner asks per derivation; repeat_lost_rounds: a round whose planner output gave no legal
+    #     candidate is derived again (new seed) up to this many times before it counts as a round.
+    policy = getattr(adapter, "explore_policy", "unresolved")
+    max_asks = getattr(adapter, "max_planner_asks", 2)
+    max_repeat = getattr(adapter, "repeat_lost_rounds", 0)
+    tried_types: dict = {}
+    last_accepted = None
+    for pr in prior_rounds or []:
+        for c in pr["candidates"]:
+            tried_types.setdefault(c.get("target_symptom"), set()).update(P.added_types(c))
+        last_accepted = bool(pr["decision"].get("accepted"))
     stall, hist = 0, []
     for rnd in range(start_round, start_round + max_rounds):
         t0 = time.time()
@@ -62,17 +76,36 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
             r["unresolved_rounds"] >= 1 or (prev.get(r["category"], 0) > 0
                                             and r["share"] > 0.7 * prev.get(r["category"], 0)))]
         explore = (", ".join(unres) + " unresolved for at least one round") if unres else ""
-        # 3 derive
+        tt = None
+        if policy == "no_accept_or_flat":
+            why = []
+            if last_accepted is False:
+                why.append("the previous round accepted nothing")
+            if any(r["category"] == "flat" and r["share"] > 0 for r in table):
+                why.append("the \"flat\" symptom is present")
+            explore = "; ".join(why)
+            tt = {k: set(v) for k, v in tried_types.items()}
+        # 3 derive (a derivation without any legal candidate is repeated with a new seed, up to max_repeat times)
         plog = []
-        try:
-            res = P.derive(adapter.chat_planner, adapter.purpose, graph, adapter.catalog, adapter.catalog_text,
-                           adapter.symptoms_text(table, window), adapter.playbook_text(matches),
-                           list(tracker.categories), top2, log=plog.append, explore=explore,
-                           start_options=getattr(adapter, "start_options", ""))
-        except Exception as e:  # noqa: BLE001 - planner unreachable: the round has no fresh candidates (logged)
-            plog.append({"error": f"{type(e).__name__}: {str(e)[:500]}"})
-            res = {"candidates": [], "dropped": [], "set_violations": ["planner call failed"], "new_categories": [],
-                   "raw": [], "usage": [], "fix_requested": False}
+        lost = []
+        for rep in range(max_repeat + 1):
+            adapter.planner_repeat = rep
+            try:
+                res = P.derive(adapter.chat_planner, adapter.purpose, graph, adapter.catalog, adapter.catalog_text,
+                               adapter.symptoms_text(table, window), adapter.playbook_text(matches),
+                               list(tracker.categories), top2, log=plog.append, explore=explore,
+                               start_options=getattr(adapter, "start_options", ""), max_asks=max_asks,
+                               tried_types=tt)
+            except Exception as e:  # noqa: BLE001 - planner unreachable: the round has no fresh candidates (logged)
+                plog.append({"error": f"{type(e).__name__}: {str(e)[:500]}"})
+                res = {"candidates": [], "dropped": [], "set_violations": ["planner call failed"],
+                       "new_categories": [], "raw": [], "usage": [], "fix_requested": False}
+            if res["candidates"] or rep == max_repeat:
+                break
+            lost.append({"repeat": rep, "raw": res["raw"], "dropped": res["dropped"],
+                         "set_violations": res["set_violations"], "usage": res["usage"]})
+            plog.append({"lost_derivation": rep, "note": "no legal candidate; derived again with a new seed"})
+        adapter.planner_repeat = 0
         for nc in res["new_categories"]:
             try:
                 if nc.get("name") and adapter.add_category(nc):
@@ -120,17 +153,21 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
             rec = {"round": tag, "graph_before": graph.to_json(), "graph_after": graph.to_json(), "symptoms": table,
                    "weights": weights, "top2": top2, "window_steps": len(window), "explore_required": explore,
                    "planner": {"replies": res["raw"], "log": plog, "dropped": res["dropped"],
-                               "set_violations": res["set_violations"], "usage": res["usage"]},
+                               "set_violations": res["set_violations"], "usage": res["usage"],
+                               "lost_derivations": lost},
                    "candidates": [], "decision": {"accepted": False, "best": None, "measure": None,
                                                   "note": "no legal candidate; no trial"},
                    "frozen_check_problems": [], "seconds": round(time.time() - t0)}
             with open(out / "rounds.jsonl", "a") as f:
                 f.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
             hist.append(rec)
+            last_accepted = False
             if patience is not None and stall >= patience:
                 break
             continue
         tracker.mark_targeted({a["cand"]["target_symptom"] for a in arms})
+        for a in arms:
+            tried_types.setdefault(a["cand"].get("target_symptom"), set()).update(P.added_types(a["cand"]))
         # 4 trial (control + candidates, same start state)
         results = adapter.trial(graph, arms, rnd)
         # 5 select
@@ -146,6 +183,7 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
             stall = 0
         else:
             stall += 1
+        last_accepted = bool(dec["accepted"])
         frozen_problems = frozen_unchanged(before, graph)
         for a in arms:
             ev = dec["per_arm"][a["label"]]
@@ -166,7 +204,8 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
                                      "graph_nodes": list(before.nodes)},
                            "replies": res["raw"], "log": plog, "dropped": res["dropped"],
                            "set_violations": res["set_violations"], "new_categories": res["new_categories"],
-                           "usage": res["usage"], "fix_requested": res["fix_requested"]},
+                           "usage": res["usage"], "fix_requested": res["fix_requested"],
+                           "lost_derivations": lost},
                "candidates": [{"label": a["label"], "source": a["source"], **{k: a["cand"].get(k) for k in (
                    "target_symptom", "aspect", "aspect_replacement_reason", "why", "changes", "prompts",
                    "n_changes", "playbook_id", "explore", "start_from")}} for a in arms],

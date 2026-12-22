@@ -118,6 +118,10 @@ def main(argv=None):
     ap.add_argument("--out", default="runs/feng_sa")
     ap.add_argument("--tasks", default=None, help="override the task list (smoke tests)")
     ap.add_argument("--rounds", type=int, default=None)
+    ap.add_argument("--reps", default="", help="stage 2 replication (user 2026-12-22): comma-separated seed indices; "
+                    "run i uses seed tag s2:<task>:<mode>:rep<i> and the directory <task>/<mode>_rep<i>")
+    ap.add_argument("--stage1-playbook", default=None, help="stage-1 playbook to copy for the with-playbook arm")
+    ap.add_argument("--parallel", type=int, default=2, help="stage 2: runs at a time")
     args = ap.parse_args(argv)
     out = Path(args.out)
     bases = [x.strip() for x in open(args.endpoints) if x.strip()]
@@ -144,31 +148,36 @@ def main(argv=None):
         d = out / "stage2"
         d.mkdir(parents=True, exist_ok=True)
         llm = ToolLLM(bases, d / "calls.jsonl")
-        s1 = Playbook(out / "stage1" / "playbook.json")
+        s1 = Playbook(Path(args.stage1_playbook) if args.stage1_playbook else out / "stage1" / "playbook.json")
         tasks = args.tasks.split(",") if args.tasks else stage2_tasks()
+        reps = [int(x) for x in args.reps.split(",") if x.strip()] or [0]
         jobs = []
-        for tid in tasks:
+        for rep in reps:
+          for tid in tasks:
             for mode in ("empty", "stage1"):
-                pdir = d / tid.replace("/", "__") / mode
+                pdir = d / tid.replace("/", "__") / (mode if rep == 0 else f"{mode}_rep{rep}")
                 pdir.mkdir(parents=True, exist_ok=True)
                 pb_path = pdir / "playbook.json"
                 if mode == "empty":
                     pb = Playbook(pb_path)
                 else:
                     pb = Playbook(pb_path) if pb_path.exists() else s1.copy_to(pb_path)
-                jobs.append((tid, mode, pdir / "run", pb))
+                jobs.append((tid, mode, pdir / "run", pb, rep))
         def one(j):
+            tag = f"s2:{j[0]}:{j[1]}" + (f":rep{j[4]}" if j[4] else "")
             try:
-                return {**run_task(j[0], j[2], llm, j[3], args.rounds or 5, f"s2:{j[0]}:{j[1]}", patience=None), "mode": j[1]}
+                return {**run_task(j[0], j[2], llm, j[3], args.rounds or 5, tag, patience=None), "mode": j[1],
+                        "rep": j[4]}
             except Exception as e:  # noqa: BLE001 - one failed run must not lose the others
-                return {"task": j[0], "mode": j[1], "error": f"{type(e).__name__}: {str(e)[:1000]}"}
-        # one task at a time, its two runs (empty / stage-1 playbook) in parallel: 10 arms share the CPU node
+                import traceback
+                return {"task": j[0], "mode": j[1], "rep": j[4], "error": f"{type(e).__name__}: {str(e)[:1000]}",
+                        "traceback": traceback.format_exc()[-3000:]}
+        name = "stage2_summary.json" if reps == [0] else f"stage2_summary_reps{'_'.join(map(str, reps))}.json"
         res = []
-        for i in range(0, len(jobs), 2):
-            with ThreadPoolExecutor(2) as ex:
-                res += list(ex.map(one, jobs[i:i + 2]))
-            json.dump(res, open(d / "stage2_summary.json", "w"), indent=1, default=str)
-        json.dump(res, open(d / "stage2_summary.json", "w"), indent=1, default=str)
+        with ThreadPoolExecutor(args.parallel) as ex:
+            for r in ex.map(one, jobs):
+                res.append(r)
+                json.dump(res, open(d / name, "w"), indent=1, default=str)
 
 
 if __name__ == "__main__":

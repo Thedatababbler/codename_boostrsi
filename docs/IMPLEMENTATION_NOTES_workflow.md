@@ -104,7 +104,7 @@ The user's plan of 2026-11-27 replaces the hand-off to another server: no old ca
 ### P3. Runs of 2026-11-27 (all numbers **[run]** unless marked)
 - Slurm bug fixed: aiscii nodes do not hide unallocated GPUs, so counting GPUs with nvidia-smi started a second server
   on another job's GPU (job 4320351, cancelled after 7 min). The job now uses only CUDA_VISIBLE_DEVICES.
-- Servers started without --enforce-eager (CUDA graphs on), on H200 (aisciit01 for the smoke, 6 GPUs on one node for
+- Servers started without --enforce-eager (CUDA graphs on), on H200 (an H200 node for the smoke, 6 GPUs on one node for
   the pre-check).
 - Smoke (job 4320374, 1 H200, 14.9 min): y0 legal 10/12, mean score 0.442; writer legal 9/12, mean score 0.446;
   0/29 truncated; 16.3k-18.3k tokens per call; 133-156 calls/h/GPU at 12 concurrent requests. improve from a legal

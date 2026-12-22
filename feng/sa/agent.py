@@ -41,7 +41,8 @@ CATEGORY_DESC = {
     "flat": "window-level: the feasible candidates of the window (at least 2) have scores within 1% of each other",
 }
 FLAT_REL = 0.01
-VOID_USES = 10       # user fix 3: a new check node with the same verdict in its first 10 uses voids its candidate
+VOID_USES = 30       # user 2026-12-22: a new check node voids its candidate only if it gave the same verdict on every
+                     # use across the whole trial, with at least 30 uses (was: the same verdict in its first 10 uses)
 
 
 def is_flat(scores) -> bool:
@@ -172,6 +173,23 @@ class Arm:
 
     def done(self) -> bool:
         return len(self.steps) >= self.n_steps or self.voided is not None
+
+    def finalize_void(self):
+        """Decided once the arm's trial is over (user 2026-12-22): a new check node that gave the same verdict on
+        every one of its uses in the whole trial, with at least VOID_USES uses, voids the candidate."""
+        if self.voided is not None:
+            return self.voided
+        for nid, vs in sorted(self.check_verdicts.items()):
+            if len(vs) >= VOID_USES and len(set(vs)) == 1:
+                nd = self.g.nodes[nid]
+                self.voided = {"node": nid, "impl": nd.impl, "verdict": vs[0], "uses": len(vs),
+                               "reason": f"check node {nid} ({nd.impl}) answered {vs[0]!r} in all {len(vs)} of its "
+                                         f"uses in this trial (at least {VOID_USES}): it filtered nothing",
+                               "after_steps": len(self.steps)}
+                with open(self.out / "voided.json", "w") as f:
+                    json.dump(self.voided, f)
+                break
+        return self.voided
 
     def placeholders(self) -> dict:
         st = self.pass_state
@@ -355,16 +373,8 @@ class Arm:
             return self.run_skill(node)
         if node.type == "check":
             v = self.run_check(node)
-            if node.id not in self.g.frozen_nodes and self.voided is None:
-                vs = self.check_verdicts.setdefault(node.id, [])
-                if len(vs) < VOID_USES:
-                    vs.append(v)
-                    if len(vs) == VOID_USES and len(set(vs)) == 1:
-                        self.voided = {"node": node.id, "impl": node.impl, "verdict": v,
-                                       "reason": f"check node {node.id} ({node.impl}) answered {v!r} in all of its "
-                                                 f"first {VOID_USES} uses", "after_steps": len(self.steps)}
-                        with open(self.out / "voided.json", "w") as f:
-                            json.dump(self.voided, f)
+            if node.id not in self.g.frozen_nodes:
+                self.check_verdicts.setdefault(node.id, []).append(v)
             return v
         return None
 

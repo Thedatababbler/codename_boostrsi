@@ -364,9 +364,11 @@ def test_tool_output_must_reach_following_skill():
 
 
 def test_check_node_with_constant_verdict_voids_its_candidate(tmp_path):
-    """Fix 3: a new check node that answers the same in its first 10 uses voids the arm (a loss)."""
+    """User 2026-12-22: a new check node voids its arm only if it gave the same verdict on EVERY use across the whole
+    trial, with at least 30 uses; decided when the arm's trial is over (the arm runs all its steps)."""
     from feng.sa.adapter import base_graph
-    from feng.sa.agent import Arm, LineState
+    from feng.sa.agent import VOID_USES, Arm, LineState
+    assert VOID_USES == 30
     g = base_graph()
     h = apply_patch(g, [
         {"op": "add_node", "node": {"id": "gate", "type": "check", "impl": "model_check", "prompt": "gp"}},
@@ -376,12 +378,21 @@ def test_check_node_with_constant_verdict_voids_its_candidate(tmp_path):
     env = FakeEnv("A/one", 3)
     arm = Arm("cand1", h, LineState(-9.0, env.start_code), env, FakeLLM(), tmp_path / "a", 30, "t")
     arm.run()
-    assert arm.voided and arm.voided["node"] == "gate" and arm.voided["verdict"] == "yes"
-    assert len(arm.steps) == 9 and (tmp_path / "a" / "voided.json").exists()      # voided at the 10th use
+    assert len(arm.steps) == 30 and arm.voided is None            # not voided during the trial
+    assert arm.finalize_void() and arm.voided["node"] == "gate" and arm.voided["uses"] == 30
+    assert (tmp_path / "a" / "voided.json").exists()
+    # fewer than 30 uses: never voided
+    a2 = Arm("cand1", h, LineState(-9.0, env.start_code), env, FakeLLM(), tmp_path / "b", 29, "t")
+    a2.run()
+    assert a2.finalize_void() is None
+    # 30 uses with one different verdict: not voided
+    a3 = Arm("cand1", h, LineState(-9.0, env.start_code), env, FakeLLM(), tmp_path / "d", 1, "t")
+    a3.check_verdicts = {"gate": ["yes"] * 29 + ["no"]}
+    assert a3.finalize_void() is None
     # the frozen base check replace_if_better never voids (the control)
-    ctl = Arm("control", g, LineState(-9.0, env.start_code), env, FakeLLM(), tmp_path / "c", 12, "t")
+    ctl = Arm("control", g, LineState(-9.0, env.start_code), env, FakeLLM(), tmp_path / "c", 31, "t")
     ctl.run()
-    assert ctl.voided is None and len(ctl.steps) == 12
+    assert ctl.finalize_void() is None and len(ctl.steps) == 31
 
 
 def _fake_adapter(snap_best):
@@ -399,6 +410,9 @@ class _Run:
                        "categories": ["feasible_worse"] if s is not None else ["constraint_violation"]}
                       for s in scores]
         self.voided, self.usage, self.errors = voided, Usage(), 0
+
+    def finalize_void(self):
+        return self.voided
 
 
 def test_selection_uses_the_score_only():
@@ -457,3 +471,80 @@ def test_planner_checks_paths_and_explore():
     assert any("explore" in e for e in set_errs)
     per, _ = check_candidates(g, [{**good, "start_from": "elsewhere"}], cat, ["stagnation"], [])
     assert any("start_from" in e for e in per[0])
+
+
+def test_accept_needs_one_percent_of_control():
+    """User 2026-12-22: the best arm is accepted only if it beats the control by at least 1% of |control|."""
+    ad = _fake_adapter(1.0)
+    arms = [{"label": "cand1"}, {"label": "cand2"}]
+    w = {"feasible_worse": 1.0}
+    d = ad.select({"control": _Run([2.0] * 10), "cand1": _Run([2.015] * 10), "cand2": _Run([1.0] * 10)}, arms, w)
+    assert not d["accepted"] and d["best"] == "cand1" and abs(d["accept_margin"] - 0.02) < 1e-12
+    assert not d["per_arm"]["cand1"]["win"]
+    d = ad.select({"control": _Run([2.0] * 10), "cand1": _Run([2.02] * 10), "cand2": _Run([1.0] * 10)}, arms, w)
+    assert d["accepted"] and d["per_arm"]["cand1"]["win"]
+    # negative control score: the margin uses |control|
+    ad = _fake_adapter(-100.0)
+    d = ad.select({"control": _Run([-50.0] * 10), "cand1": _Run([-49.6] * 10), "cand2": _Run([-49.4] * 10)}, arms, w)
+    assert d["accepted"] and d["best"] == "cand2" and not d["per_arm"]["cand1"]["win"]
+
+
+def test_planner_asked_up_to_three_times():
+    from feng.sa.adapter import base_graph
+    from sagraph.planner import derive
+    g = base_graph()
+    replies = iter(["not json", "{still not", json.dumps({"candidates": []})])
+    calls = []
+
+    def chat(m):
+        calls.append(m)
+        return {"content": next(replies), "usage": {}}
+    r = derive(chat, "p", g, CAT, "c", "s", "", ["timeout"], [], max_asks=3)
+    assert len(calls) == 3 and len(r["raw"]) == 3 and r["candidates"] == []
+    replies = iter(["not json", "{still not", "x"])
+    calls.clear()
+    r = derive(chat, "p", g, CAT, "c", "s", "", ["timeout"], [])            # default: 2 asks (tau2 unchanged)
+    assert len(calls) == 2
+
+
+def test_lost_round_is_derived_again(tmp_path):
+    """A derivation that gives no legal candidate is repeated with a new seed (adapter.repeat_lost_rounds)."""
+    class Lossy(FakeAdapter):
+        explore_policy, max_planner_asks, repeat_lost_rounds = "no_accept_or_flat", 3, 2
+
+        def __init__(self):
+            super().__init__()
+            self.n, self.reps = 0, []
+
+        def chat_planner(self, msgs):
+            self.n += 1
+            self.reps.append(self.planner_repeat)
+            if self.n <= 3:                       # the whole first derivation (3 asks) is invalid
+                return {"content": "garbage", "usage": {}}
+            return super().chat_planner(msgs)
+    ad = Lossy()
+    pb = Playbook(tmp_path / "pb.json")
+    _, hist = grow(ad, base(), pb, tmp_path / "r", max_rounds=1, patience=None)
+    rec = hist[0]
+    assert len(rec["planner"]["lost_derivations"]) == 1 and rec["candidates"]
+    assert ad.reps[:3] == [0, 0, 0] and ad.reps[3] == 1
+
+
+def test_exploration_needs_an_untried_node_type():
+    from feng.sa.adapter import base_graph, catalog_for
+    from sagraph.planner import added_types, check_candidates
+    g = base_graph()
+    cat = catalog_for(FakeEnv("A/one", 3))
+    sk = {"target_symptom": "stagnation", "aspect": "C", "why": "w", "explore": True, "changes": [
+        {"op": "add_node", "node": {"id": "rs", "type": "skill", "impl": "skill", "prompt": "rp",
+                                    "params": {"allowed_tools": [], "max_tool_calls": 0, "output": "candidate"}}},
+        {"op": "insert", "edge": {"src": "improve", "when": None}, "path": ["rs"]}],
+        "prompts": {"rp": "Read Task.md, {tool_outputs}, write sol.py from a new idea"}}
+    assert added_types(sk) == {("skill", "skill")}
+    plain = {**sk, "explore": False}
+    _, errs = check_candidates(g, [sk, plain, plain], cat, ["stagnation"], ["stagnation"], explore="no acceptance",
+                               tried_types={"stagnation": {("skill", "skill")}})
+    assert any("not yet tried" in e for e in errs)
+    _, errs = check_candidates(g, [sk, plain, plain], cat, ["stagnation"], ["stagnation"], explore="no acceptance",
+                               tried_types={"stagnation": {("check", "stagnating")}})
+    assert not any("explore" in e or "not yet tried" in e for e in errs)

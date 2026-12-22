@@ -45,7 +45,7 @@ RULES = """Rules for your candidates:
 - The output of every tool node you add must appear in the prompt of the skill node that follows it (see the
   placeholders); a candidate where it does not is illegal.
 - File paths you name in a prompt must be files of this task (see the file list); do not invent paths.
-- A check node that gives the same verdict in its first 10 uses voids its candidate for the round (it filtered
+- A check node that gives the same verdict on every use in the trial voids its candidate for the round (it filtered
   nothing); make checks that can actually go both ways.{explore_rule}
 
 Patch operations ("changes", applied in order):
@@ -105,8 +105,18 @@ EXPLORE_RULE = """
   "start_from" ({start_options})."""
 
 
+def tried_text(tried_types: dict | None) -> str:
+    if not tried_types:
+        return ""
+    rows = [f"  {sym}: " + ", ".join(sorted(f"{t}/{i}" for t, i in ts)) for sym, ts in sorted(tried_types.items()) if ts]
+    return ("\n  Node types (type/impl) already tried by earlier candidates on this task, per target symptom - the "
+            "exploration candidate must add a node of a type/impl NOT in the list for its symptom:\n"
+            + "\n".join(rows)) if rows else ""
+
+
 def build_prompt(purpose: str, graph: Graph, catalog_text: str, symptoms_text: str, playbook_text: str,
-                 top2: list[str], explore: str = "", start_options: str = "") -> list[dict]:
+                 top2: list[str], explore: str = "", start_options: str = "", tried_types: dict | None = None
+                 ) -> list[dict]:
     user = "\n\n".join([
         f"# What the graph is for\n{purpose}",
         f"# Current graph (readable)\n{graph.text()}",
@@ -115,7 +125,8 @@ def build_prompt(purpose: str, graph: Graph, catalog_text: str, symptoms_text: s
         f"# Symptoms of the latest window, sorted by weight (weight = share * 2^unresolved_rounds)\n{symptoms_text}",
         f"# Matching playbook entries\n{playbook_text or '(none)'}",
         RULES.format(top2=", ".join(top2) or "(none)",
-                     explore_rule=EXPLORE_RULE.format(why=explore, start_options=start_options) if explore else "")])
+                     explore_rule=(EXPLORE_RULE.format(why=explore, start_options=start_options)
+                                   + (tried_text(tried_types) if tried_types is not None else "")) if explore else "")])
     return [{"role": "system", "content": PLANNER_SYSTEM}, {"role": "user", "content": user}]
 
 
@@ -130,8 +141,14 @@ def parse_json(text: str):
     return json.loads(t)
 
 
+def added_types(c: dict) -> set:
+    """(type, impl) of every node a candidate adds."""
+    return {(ch["node"].get("type"), ch["node"].get("impl")) for ch in (c.get("changes") or [])
+            if isinstance(ch, dict) and ch.get("op") == "add_node" and isinstance(ch.get("node"), dict)}
+
+
 def check_candidates(graph: Graph, cands: list, catalog: dict, categories: list, top2: list,
-                     explore: str = "") -> tuple[list, list]:
+                     explore: str = "", tried_types: dict | None = None) -> tuple[list, list]:
     """Returns (per-candidate problems, set-level problems). Dataset hooks in the catalog: "prompt_paths"(prompts) ->
     problems (file paths named in new prompts must exist; user fix 3), "start_from"(value) -> problem or None."""
     per = []
@@ -180,17 +197,25 @@ def check_candidates(graph: Graph, cands: list, catalog: dict, categories: list,
     if explore and not any(c.get("explore") is True for c in cands):
         set_errs.append(f"required this round ({explore}): at least one candidate must move far from the current "
                         "best and be marked \"explore\": true")
+    elif explore and tried_types is not None:
+        # user 2026-12-22: the exploration candidate must add a node type (type/impl) not yet tried for its symptom
+        if not any(c.get("explore") is True and added_types(c) - set(tried_types.get(c.get("target_symptom"), ()))
+                   for c in cands):
+            set_errs.append("the candidate marked \"explore\": true must add at least one node of a type/impl not yet "
+                            "tried for its target symptom on this task (see the list of node types already tried)")
     return per, set_errs
 
 
 def derive(chat: Callable, purpose: str, graph: Graph, catalog: dict, catalog_text: str, symptoms_text: str,
            playbook_text: str, categories: list, top2: list, log: Callable = lambda rec: None,
-           explore: str = "", start_options: str = "") -> dict:
-    """chat(messages) -> {"content", "usage"}. Returns {"candidates": [valid ones with their n_changes],
+           explore: str = "", start_options: str = "", max_asks: int = 2, tried_types: dict | None = None) -> dict:
+    """chat(messages) -> {"content", "usage"}. max_asks: the planner is asked up to this many times while its reply has
+    problems (user 2026-12-22: up to 3 for Frontier-Eng). Returns {"candidates": [valid ones with their n_changes],
     "dropped": [...], "set_violations": [...], "new_categories": [...], "raw": [replies], "usage": [...]}."""
-    msgs = build_prompt(purpose, graph, catalog_text, symptoms_text, playbook_text, top2, explore, start_options)
+    msgs = build_prompt(purpose, graph, catalog_text, symptoms_text, playbook_text, top2, explore, start_options,
+                        tried_types)
     raws, usages, attempts = [], [], []
-    for attempt in range(2):
+    for attempt in range(max_asks):
         r = chat(msgs)
         raws.append(r["content"])
         usages.append(r.get("usage", {}))
@@ -203,18 +228,19 @@ def derive(chat: Callable, purpose: str, graph: Graph, catalog: dict, catalog_te
                              "set_errs": [f"reply is not valid JSON: {e}"]})
         else:
             cats = categories + [c.get("name") for c in new_cats if c.get("name")]
-            per, set_errs = check_candidates(graph, cands, catalog, cats, top2, explore)
+            per, set_errs = check_candidates(graph, cands, catalog, cats, top2, explore, tried_types)
             attempts.append({"parsed": True, "cands": cands, "new_cats": new_cats, "per": per, "set_errs": set_errs})
         a = attempts[-1]
         problems = [f"candidate {i + 1}: {e}" for i, es in enumerate(a["per"]) for e in es] + a["set_errs"]
         log({"attempt": attempt, "problems": problems})
-        if not problems or attempt == 1:
+        if not problems or attempt == max_asks - 1:
             break
         msgs = msgs + [{"role": "assistant", "content": r["content"]},
                        {"role": "user", "content": "Your reply has these problems:\n- " + "\n- ".join(problems)
                         + "\nReturn the corrected complete JSON object (all 3 candidates)."}]
-    # the fix reply replaces the first one only if it parsed; otherwise the first reply's legal candidates are kept
-    use = attempts[-1] if attempts[-1]["parsed"] or not attempts[0]["parsed"] else attempts[0]
+    # the latest reply that parsed is used (with 2 asks: the fix reply replaces the first one only if it parsed)
+    parsed = [a for a in attempts if a["parsed"]]
+    use = parsed[-1] if parsed else attempts[0]
     valid, dropped = [], []
     for c, errs in zip(use["cands"], use["per"]):
         if errs:

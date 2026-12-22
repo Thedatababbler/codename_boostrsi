@@ -101,7 +101,7 @@ uses about 3× B0's agent tokens; the actual ratios are reported.
 
 ## T5. Compute
 
-H200, partition aiscii. Clarified by the user 2026-11-29: only GPU jobs count toward the 6-job / 6-GPU limit; CPU-only jobs (SV, LV on compt327/compt335, pw_daily, wrap, paseo) do not. When this work started the account already had 8 jobs (other work; 4 GPUs held), above
+H200, partition aiscii. Clarified by the user 2026-11-29: only GPU jobs count toward the 6-job / 6-GPU limit; CPU-only jobs (SV, LV on a CPU node/a CPU node, pw_daily, wrap, paseo) do not. When this work started the account already had 8 jobs (other work; 4 GPUs held), above
 the 6-job limit, so nothing was submitted until the count dropped below 6; each submission uses at most 6 minus
 the GPUs already held. No Farm search was running from this line of work (none was ever started).
 
@@ -145,7 +145,7 @@ the correct DB [run] (my hand count in T6 was 14 loops; the 5 correct-DB cases a
 
 ### T7 result: B0 with simulator thinking on — go/no-go rule NOT met, part 3 not started
 
-Job 4324333: 4 x H200 (aiscii, aisciit01), 10 min 56 s = 0.73 GPU-h; 160 conversations, 2138 new model calls
+Job 4324333: 4 x H200 (aiscii, an H200 node), 10 min 56 s = 0.73 GPU-h; 160 conversations, 2138 new model calls
 (~2.9k calls per GPU-hour incl. start-up; fewer calls because conversations are much shorter) [run]. Same server
 flags as before (server_config.txt). Reward = DB check (official NL factor pending the judge).
 
@@ -187,7 +187,7 @@ failures in the same 10 conversations, <= 3 of 160 crashes, <= 5 of 160 goodbye 
 
 ### T8 result: go/no-go rule NOT met (1 of 3), part 3 not started
 
-Job 4324606: 4 x H200 (aiscii, aisciit01), 10 min 26 s = 0.70 GPU-h, 2310 new calls (~3.3k per GPU-hour incl.
+Job 4324606: 4 x H200 (aiscii, an H200 node), 10 min 26 s = 0.70 GPU-h, 2310 new calls (~3.3k per GPU-hour incl.
 start-up) [run]. Reward = DB check (official NL factor pending the judge).
 
 | B0 | sim off, T=0 (b0_simthink_off) | sim on, T=0 (b0_simthink_on_t0) | sim on, T=0.6 + guard (b0_simthink_on_t06) |
@@ -635,7 +635,7 @@ it can load the main repo's .env into the process environment even when the job 
 
 ## T18. Simulator gpt-6-luna on A100; void rule "all"; scratch purge (2026-12-17..19)
 
-- xiaoai relay switched deepseek-v4-flash to version 1214 on 2026-12-16 and then stopped answering (HTML); stage 2 on
+- external relay switched deepseek-v4-flash to version 1214 on 2026-12-16 and then stopped answering (HTML); stage 2 on
   deepseek 1017 aborted by the version guard (no mixed versions). The user had CLIProxyAPI v8.1.29 set up (CPU job
   `cliproxy`, auth dir and client key only on scratch, mode 600) and logged in a ChatGPT account (Codex device login).
 - Simulator, planner and classifier: openai/gpt-6-luna via that proxy. The proxy accepts but ignores `seed` (3 calls,

@@ -232,3 +232,27 @@ All four train tasks ran base 10 steps + 6 rounds x 10 steps (70 main-line steps
 - Tokens: 53.06M prompt, 16.78M completion. GPU: gpt-oss server 1 GPU x 48 h (job 4367931, ended at time limit).
 - QuadrupedGait analysis: runs/feng_sa/stage1/quadruped_analysis.md. Main findings: the line anchored on lateral_distance >= 0.18, a plateau where every feasible gait scores ~0.022 (spot-checked: 132 feasible candidates there, one above 0.03); the agent read "insufficient progress" errors as instability and widened the stance; the old chains' jumps were coordinated parameter moves at lateral_distance 0.13; the base improve skill has only list/read tools (no try_run, history or notes), and trial-run results are not fed into any prompt; model-check gates never passed a candidate (deep_check 0 yes / 266 no).
 - Implementation issue found: the round-5 reset prompt names `baseline/init.py`, which does not exist for this task (planner-written prompt; not changed).
+
+## F9. Stage-2 replication (user instruction of 2026-12-22)
+
+Rules changed before the replication runs (code + tests, tests/sagraph/test_core.py, 16 pass):
+- Acceptance: the best eligible arm is accepted only if best - control >= 1% of |control| (and > control);
+  a playbook "win" uses the same margin (feng/sa/adapter.py ACCEPT_MARGIN).
+- Void: a new check node voids its candidate only if it gave the same verdict on every use across the whole trial,
+  with at least 30 uses; decided when the trial ends (Arm.finalize_void). Before: same verdict in the first 10 uses,
+  the arm stopped at once.
+- Planner: asked up to 3 times while its reply has problems (was 2); a derivation that yields no legal candidate is
+  derived again with a new seed up to 2 more times before the round counts (sagraph/rounds.py, lost_derivations).
+- Exploration: required after a round without acceptance or when "flat" is present in the window (was: stagnation
+  or flat unresolved for a round). The exploration candidate must add a node whose type/impl has not been added by
+  any earlier candidate for its target symptom on this task. Interpretation (deviation to note): "node type" is read
+  as the pair (type, impl), since there are only three types (tool, skill, check).
+- Voided candidates and the reason are shown to the planner (symptoms section) for the rest of the task.
+- tau2 keeps its earlier behaviour (defaults of the new options; tau2 search is closed).
+
+Runs: the same 4 heldout tasks, arms empty / stage-1 playbook, 2 new seeds each (seed tags s2:<task>:<mode>:rep1/2),
+5 rounds, 60 steps, never stop early. The stage-1 playbook is the one the first stage-2 run copied
+(runs/feng_sa_copy/stage1/playbook.json, 2026-12-08). Deviation: the first run (seed 0) ran under the earlier rules
+(any margin, void at 10 uses, 2 planner asks, the old exploration trigger); the 3-seed comparison mixes rule sets.
+Hardware: whichever of A100 (aisc, 2 GPUs, one server with tensor parallel 2, weights copied to scratch) or H200
+(aiscii, as the first run) starts first; model, sampling and vLLM settings otherwise unchanged.

@@ -22,6 +22,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+ACCEPT_MARGIN = 0.01    # user 2026-12-22: accept only if best - control >= 1% of |control|
 from feng.sa.agent import AGENT_TOOLS, CATEGORIES, CATEGORY_DESC, Arm, LineState, is_flat
 from feng.sa.taskenv import TaskEnv
 from sagraph.graph import END, Edge, Graph, Node
@@ -196,6 +197,13 @@ class FEAdapter:
         self.purpose = PURPOSE
         self.start_options = '"best" (default), "start", or "step:N" with N a feasible main-line step'
         self.voided_log: list[dict] = []
+        # sagraph.rounds options (user 2026-12-22): exploration after a round without acceptance or with "flat",
+        # with a node type/impl not yet tried for its symptom; planner asked up to 3 times; a derivation without
+        # any legal candidate is repeated (new seed) up to 2 times
+        self.explore_policy = "no_accept_or_flat"
+        self.max_planner_asks = 3
+        self.repeat_lost_rounds = 2
+        self.planner_repeat = 0
         self.main_steps: list[dict] = []
         self.curve: list[float] = []         # main-line best after each main-line step
         self.round_rows: list[dict] = []
@@ -264,6 +272,11 @@ class FEAdapter:
                      f" (start {self.start_score!r}); steps since the last improvement: "
                      f"{self.line.steps_since_improve}; feasible scores in the window: {feas}.")
         lines.append("An error message says what was not met, not which direction to move.")
+        if self.voided_log:
+            lines.append("\n## Voided candidates on this task so far (each counted as a loss; do not repeat them)")
+            for v in self.voided_log:
+                lines.append(f"- round {v['round']} {v['label']} (target {v.get('target_symptom')}; added "
+                             f"{', '.join(v.get('added_nodes') or []) or '-'}): {v['reason']}. Its idea: {v.get('why')}")
         hist = {x["line_step"]: x for x in self.line.history if x.get("kind") == "step"}
         for r in [x for x in table if x["weight"] > 0][:3]:
             c = r["category"]
@@ -298,7 +311,8 @@ class FEAdapter:
         return "\n\n".join(out)
 
     def chat_planner(self, msgs) -> dict:
-        r = self.llm.chat(msgs, seed=hash_seed(f"{self.seed_tag}:planner:{len(self.round_rows)}:{len(msgs)}"),
+        r = self.llm.chat(msgs, seed=hash_seed(f"{self.seed_tag}:planner:{len(self.round_rows)}:{len(msgs)}"
+                                                    + (f":rep{self.planner_repeat}" if getattr(self, "planner_repeat", 0) else "")),
                           role="planner", tag=self.seed_tag)
         with self.lock:
             self.planner_usage["calls"] += 1
@@ -404,26 +418,40 @@ class FEAdapter:
         Symptom rates are reported (diagnosis, weights) but decide nothing. Playbook effect (unit-free, [-1, 1]):
         (cand gain - control gain) / max(cand gain, control gain); win = accepted-eligible and gain above the
         control's (a voided candidate is a loss)."""
+        for a in runs.values():
+            if hasattr(a, "finalize_void"):
+                a.finalize_void()
         summ = {lab: self.arm_summary(a, weights) for lab, a in runs.items()}
         labels = [a["label"] for a in arms]
         ok = [k for k in labels if summ[k]["missing_steps"] == 0 and not summ[k]["voided"]]
         ctrl = summ["control"]
-        for k in labels:
+        for a in arms:
+            k = a["label"]
             if summ[k]["voided"]:
-                self.voided_log.append({"round": len(self.round_rows), "label": k, **summ[k]["voided"]})
+                c = a.get("cand") or {}
+                self.voided_log.append({"round": len(self.round_rows), "label": k, **summ[k]["voided"],
+                                        "target_symptom": c.get("target_symptom"), "why": (c.get("why") or "")[:400],
+                                        "added_nodes": [ch["node"]["id"] + " (" + ch["node"]["type"] + "/"
+                                                        + ch["node"]["impl"] + ")" for ch in c.get("changes", [])
+                                                        if ch.get("op") == "add_node"]})
+        margin = ACCEPT_MARGIN * abs(ctrl["best_after"])
 
         def rel(cand, ctl):
             m = max(cand, ctl)
             return 0.0 if m <= 0 else (cand - ctl) / m
         best = max(ok, key=lambda k: (summ[k]["best_after"], -summ[k]["weighted_rate"])) if ok else None
-        accepted = best is not None and summ[best]["best_after"] > ctrl["best_after"]
+        # user 2026-12-22: accepted only if the best arm beats the no-change control by at least 1% of |control|
+        accepted = best is not None and summ[best]["best_after"] - ctrl["best_after"] >= margin and \
+            summ[best]["best_after"] > ctrl["best_after"]
         per = {}
         for k in labels:
-            win = k in ok and summ[k]["best_after"] > ctrl["best_after"]
+            win = k in ok and summ[k]["best_after"] > ctrl["best_after"] and \
+                summ[k]["best_after"] - ctrl["best_after"] >= margin
             per[k] = {"result": summ[k]["best_after"], "effect": -1.0 if summ[k]["voided"] else
                       rel(summ[k]["gain"], ctrl["gain"]), "win": bool(win),
                       "voided": (summ[k]["voided"] or {}).get("reason")}
         return {"measure": "best_score", "best": best, "accepted": bool(accepted), "control_result": ctrl["best_after"],
+                "accept_margin": margin,
                 "incomplete_arms": [k for k in labels if summ[k]["missing_steps"] and not summ[k]["voided"]],
                 "voided_arms": {k: summ[k]["voided"] for k in labels if summ[k]["voided"]},
                 "start_notes": getattr(self, "_start_notes", {}),
