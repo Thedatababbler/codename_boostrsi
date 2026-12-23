@@ -1,0 +1,971 @@
+[
+ {
+  "task": "InventoryOptimization__finite_horizon_dp",
+  "mode": "empty",
+  "rep": 0,
+  "start": 0.3673219124866723,
+  "final": 0.8263935198326973,
+  "relgain": 0.7742705539834811,
+  "accepted": [
+   null,
+   "cand1",
+   null,
+   null,
+   "cand1"
+  ],
+  "pb_tried": [],
+  "pb_accepted": [],
+  "fresh_accepted": 2,
+  "voided": [],
+  "tokens": 13890421
+ },
+ {
+  "task": "InventoryOptimization__finite_horizon_dp",
+  "mode": "empty",
+  "rep": 1,
+  "start": 0.3673219124866723,
+  "final": 0.9600034556034147,
+  "relgain": 0.9996171825518544,
+  "accepted": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "pb_tried": [],
+  "pb_accepted": [],
+  "fresh_accepted": 0,
+  "voided": [
+   [
+    "r4",
+    "cand1",
+    30
+   ]
+  ],
+  "tokens": 20266755
+ },
+ {
+  "task": "InventoryOptimization__finite_horizon_dp",
+  "mode": "empty",
+  "rep": 2,
+  "start": 0.3673219124866723,
+  "final": 0.9591866732287584,
+  "relgain": 0.9982395967208221,
+  "accepted": [
+   "cand3",
+   null,
+   null,
+   null,
+   null
+  ],
+  "pb_tried": [],
+  "pb_accepted": [],
+  "fresh_accepted": 1,
+  "voided": [],
+  "tokens": 39279097
+ },
+ {
+  "task": "InventoryOptimization__finite_horizon_dp",
+  "mode": "stage1",
+  "rep": 0,
+  "start": 0.3673219124866723,
+  "final": 0.960230431329582,
+  "relgain": 1.0,
+  "accepted": [
+   "cand3",
+   "cand2",
+   "cand2",
+   "cand1",
+   "playbook"
+  ],
+  "pb_tried": [
+   [
+    "pb004",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb003",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb001",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb017",
+    "JobShop/abz"
+   ],
+   [
+    "pb013",
+    "Robotics/QuadrupedGaitOptimization"
+   ]
+  ],
+  "pb_accepted": [
+   [
+    "pb013",
+    "Robotics/QuadrupedGaitOptimization"
+   ]
+  ],
+  "fresh_accepted": 4,
+  "voided": [
+   [
+    "r1",
+    "cand1",
+    null
+   ],
+   [
+    "r1",
+    "cand3",
+    null
+   ],
+   [
+    "r1",
+    "playbook",
+    null
+   ],
+   [
+    "r3",
+    "playbook",
+    null
+   ]
+  ],
+  "tokens": 28599251
+ },
+ {
+  "task": "InventoryOptimization__finite_horizon_dp",
+  "mode": "stage1",
+  "rep": 1,
+  "start": 0.3673219124866723,
+  "final": 0.9598700628597124,
+  "relgain": 0.9993922022396087,
+  "accepted": [
+   "cand3",
+   "cand2",
+   null,
+   null,
+   null
+  ],
+  "pb_tried": [
+   [
+    "pb004",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb006",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb001",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb022",
+    "JobShop/abz"
+   ],
+   [
+    "pb020",
+    "JobShop/abz"
+   ]
+  ],
+  "pb_accepted": [],
+  "fresh_accepted": 2,
+  "voided": [],
+  "tokens": 52171165
+ },
+ {
+  "task": "InventoryOptimization__finite_horizon_dp",
+  "mode": "stage1",
+  "rep": 2,
+  "start": 0.3673219124866723,
+  "final": 0.8533871571749289,
+  "relgain": 0.8197980451298573,
+  "accepted": [
+   "cand3",
+   "cand3",
+   "cand1",
+   null,
+   "cand3"
+  ],
+  "pb_tried": [
+   [
+    "pb004",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb001",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb011",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb006",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb012",
+    "Robotics/QuadrupedGaitOptimization"
+   ]
+  ],
+  "pb_accepted": [],
+  "fresh_accepted": 4,
+  "voided": [
+   [
+    "r0",
+    "cand2",
+    30
+   ],
+   [
+    "r4",
+    "playbook",
+    30
+   ]
+  ],
+  "tokens": 66726327
+ },
+ {
+  "task": "Optics__fiber_wdm_channel_power_allocation",
+  "mode": "empty",
+  "rep": 0,
+  "start": 0.3255243713068484,
+  "final": 0.6695889586679254,
+  "relgain": 0.9263137953880985,
+  "accepted": [
+   "cand2",
+   null,
+   null,
+   null,
+   null
+  ],
+  "pb_tried": [],
+  "pb_accepted": [],
+  "fresh_accepted": 1,
+  "voided": [
+   [
+    "r3",
+    "cand3",
+    null
+   ]
+  ],
+  "tokens": 27371133
+ },
+ {
+  "task": "Optics__fiber_wdm_channel_power_allocation",
+  "mode": "empty",
+  "rep": 1,
+  "start": 0.3255243713068484,
+  "final": 0.6838082906889177,
+  "relgain": 0.9645960362698839,
+  "accepted": [
+   null,
+   "cand1",
+   null,
+   null,
+   null
+  ],
+  "pb_tried": [],
+  "pb_accepted": [],
+  "fresh_accepted": 1,
+  "voided": [
+   [
+    "r2",
+    "cand1",
+    30
+   ],
+   [
+    "r2",
+    "cand2",
+    30
+   ]
+  ],
+  "tokens": 35592411
+ },
+ {
+  "task": "Optics__fiber_wdm_channel_power_allocation",
+  "mode": "empty",
+  "rep": 2,
+  "start": 0.3255243713068484,
+  "final": 0.6871683440269795,
+  "relgain": 0.9736421975855792,
+  "accepted": [
+   "cand3",
+   "cand2",
+   null,
+   null,
+   "cand3"
+  ],
+  "pb_tried": [],
+  "pb_accepted": [],
+  "fresh_accepted": 3,
+  "voided": [],
+  "tokens": 31253480
+ },
+ {
+  "task": "Optics__fiber_wdm_channel_power_allocation",
+  "mode": "stage1",
+  "rep": 0,
+  "start": 0.3255243713068484,
+  "final": 0.6956608214156571,
+  "relgain": 0.9965062157122048,
+  "accepted": [
+   null,
+   null,
+   "cand2",
+   null,
+   "playbook"
+  ],
+  "pb_tried": [
+   [
+    "pb004",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb001",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb017",
+    "JobShop/abz"
+   ],
+   [
+    "pb002",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb009",
+    "Robotics/QuadrupedGaitOptimization"
+   ]
+  ],
+  "pb_accepted": [
+   [
+    "pb009",
+    "Robotics/QuadrupedGaitOptimization"
+   ]
+  ],
+  "fresh_accepted": 1,
+  "voided": [
+   [
+    "r1",
+    "cand1",
+    null
+   ],
+   [
+    "r2",
+    "cand3",
+    null
+   ],
+   [
+    "r3",
+    "playbook",
+    null
+   ]
+  ],
+  "tokens": 29847859
+ },
+ {
+  "task": "Optics__fiber_wdm_channel_power_allocation",
+  "mode": "stage1",
+  "rep": 1,
+  "start": 0.3255243713068484,
+  "final": 0.6627114076796708,
+  "relgain": 0.9077975906029211,
+  "accepted": [
+   "cand1",
+   null,
+   null,
+   null,
+   null
+  ],
+  "pb_tried": [
+   [
+    "pb004",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb001",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb003",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb002",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb006",
+    "Robotics/QuadrupedGaitOptimization"
+   ]
+  ],
+  "pb_accepted": [],
+  "fresh_accepted": 1,
+  "voided": [],
+  "tokens": 35632880
+ },
+ {
+  "task": "Optics__fiber_wdm_channel_power_allocation",
+  "mode": "stage1",
+  "rep": 2,
+  "start": 0.3255243713068484,
+  "final": 0.6969585322511146,
+  "relgain": 1.0,
+  "accepted": [
+   "playbook",
+   null,
+   null,
+   null,
+   null
+  ],
+  "pb_tried": [
+   [
+    "pb004",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb001",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb006",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb009",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb020",
+    "JobShop/abz"
+   ]
+  ],
+  "pb_accepted": [
+   [
+    "pb004",
+    "Robotics/QuadrupedGaitOptimization"
+   ]
+  ],
+  "fresh_accepted": 0,
+  "voided": [],
+  "tokens": 20790961
+ },
+ {
+  "task": "QuantumComputing__task_01_routing_qftentangled",
+  "mode": "empty",
+  "rep": 0,
+  "start": 0.20898716119828828,
+  "final": 3.0,
+  "relgain": 0.7684764821180666,
+  "accepted": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "pb_tried": [],
+  "pb_accepted": [],
+  "fresh_accepted": 0,
+  "voided": [
+   [
+    "r1",
+    "cand1",
+    null
+   ],
+   [
+    "r2",
+    "cand1",
+    null
+   ],
+   [
+    "r2",
+    "cand2",
+    null
+   ],
+   [
+    "r4",
+    "cand1",
+    null
+   ],
+   [
+    "r4",
+    "cand2",
+    null
+   ]
+  ],
+  "tokens": 9532921
+ },
+ {
+  "task": "QuantumComputing__task_01_routing_qftentangled",
+  "mode": "empty",
+  "rep": 1,
+  "start": 0.20898716119828828,
+  "final": 3.7646769505267743,
+  "relgain": 0.9790223616382343,
+  "accepted": [
+   "cand2",
+   null,
+   null,
+   "cand2",
+   "cand2"
+  ],
+  "pb_tried": [],
+  "pb_accepted": [],
+  "fresh_accepted": 3,
+  "voided": [],
+  "tokens": 13054234
+ },
+ {
+  "task": "QuantumComputing__task_01_routing_qftentangled",
+  "mode": "empty",
+  "rep": 2,
+  "start": 0.20898716119828828,
+  "final": 3.8408651740545205,
+  "relgain": 1.0,
+  "accepted": [
+   "cand1",
+   null,
+   "cand2",
+   null,
+   null
+  ],
+  "pb_tried": [],
+  "pb_accepted": [],
+  "fresh_accepted": 2,
+  "voided": [],
+  "tokens": 11059092
+ },
+ {
+  "task": "QuantumComputing__task_01_routing_qftentangled",
+  "mode": "stage1",
+  "rep": 0,
+  "start": 0.20898716119828828,
+  "final": 3.64959412576653,
+  "relgain": 0.947335497610073,
+  "accepted": [
+   null,
+   null,
+   "cand3",
+   null,
+   null
+  ],
+  "pb_tried": [
+   [
+    "pb004",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb022",
+    "JobShop/abz"
+   ],
+   [
+    "pb001",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb006",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb027",
+    "JobShop/abz"
+   ]
+  ],
+  "pb_accepted": [],
+  "fresh_accepted": 1,
+  "voided": [
+   [
+    "r0",
+    "cand1",
+    null
+   ],
+   [
+    "r1",
+    "cand3",
+    null
+   ],
+   [
+    "r2",
+    "cand2",
+    null
+   ],
+   [
+    "r3",
+    "cand1",
+    null
+   ],
+   [
+    "r3",
+    "cand2",
+    null
+   ]
+  ],
+  "tokens": 13558006
+ },
+ {
+  "task": "QuantumComputing__task_01_routing_qftentangled",
+  "mode": "stage1",
+  "rep": 1,
+  "start": 0.20898716119828828,
+  "final": 3.8164536657720447,
+  "relgain": 0.9932785439940265,
+  "accepted": [
+   "playbook",
+   "cand1",
+   null,
+   null,
+   null
+  ],
+  "pb_tried": [
+   [
+    "pb004",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb001",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb020",
+    "JobShop/abz"
+   ],
+   [
+    "pb019",
+    "JobShop/abz"
+   ],
+   [
+    "pb022",
+    "JobShop/abz"
+   ]
+  ],
+  "pb_accepted": [
+   [
+    "pb004",
+    "Robotics/QuadrupedGaitOptimization"
+   ]
+  ],
+  "fresh_accepted": 1,
+  "voided": [
+   [
+    "r2",
+    "cand2",
+    40
+   ],
+   [
+    "r3",
+    "playbook",
+    40
+   ]
+  ],
+  "tokens": 24816173
+ },
+ {
+  "task": "QuantumComputing__task_01_routing_qftentangled",
+  "mode": "stage1",
+  "rep": 2,
+  "start": 0.20898716119828828,
+  "final": 3.2039308647380067,
+  "relgain": 0.8246267338655444,
+  "accepted": [
+   "cand2",
+   null,
+   null,
+   null,
+   "cand2"
+  ],
+  "pb_tried": [
+   [
+    "pb004",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb001",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb022",
+    "JobShop/abz"
+   ],
+   [
+    "pb006",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb009",
+    "Robotics/QuadrupedGaitOptimization"
+   ]
+  ],
+  "pb_accepted": [],
+  "fresh_accepted": 2,
+  "voided": [],
+  "tokens": 24056815
+ },
+ {
+  "task": "Robotics__UAVInspectionCoverageWithWind",
+  "mode": "empty",
+  "rep": 0,
+  "start": 28.851886471062485,
+  "final": 30.07080685456819,
+  "relgain": 0.028201744273445642,
+  "accepted": [
+   null,
+   null,
+   null,
+   null,
+   "cand2"
+  ],
+  "pb_tried": [],
+  "pb_accepted": [],
+  "fresh_accepted": 1,
+  "voided": [
+   [
+    "r1",
+    "cand2",
+    null
+   ],
+   [
+    "r2",
+    "cand2",
+    null
+   ],
+   [
+    "r3",
+    "cand2",
+    null
+   ],
+   [
+    "r4",
+    "cand1",
+    null
+   ],
+   [
+    "r4",
+    "cand3",
+    null
+   ]
+  ],
+  "tokens": 11083534
+ },
+ {
+  "task": "Robotics__UAVInspectionCoverageWithWind",
+  "mode": "empty",
+  "rep": 1,
+  "start": 28.851886471062496,
+  "final": 35.308242545825905,
+  "relgain": 0.14937850365182026,
+  "accepted": [
+   null,
+   null,
+   "cand3",
+   null,
+   null
+  ],
+  "pb_tried": [],
+  "pb_accepted": [],
+  "fresh_accepted": 1,
+  "voided": [],
+  "tokens": 12440014
+ },
+ {
+  "task": "Robotics__UAVInspectionCoverageWithWind",
+  "mode": "empty",
+  "rep": 2,
+  "start": 28.851886471062496,
+  "final": 63.11229925659316,
+  "relgain": 0.7926714600516825,
+  "accepted": [
+   "cand1",
+   null,
+   null,
+   "cand1",
+   null
+  ],
+  "pb_tried": [],
+  "pb_accepted": [],
+  "fresh_accepted": 2,
+  "voided": [],
+  "tokens": 8516150
+ },
+ {
+  "task": "Robotics__UAVInspectionCoverageWithWind",
+  "mode": "stage1",
+  "rep": 0,
+  "start": 28.851886471062485,
+  "final": 47.899433941315436,
+  "relgain": 0.44069659516845405,
+  "accepted": [
+   null,
+   null,
+   null,
+   null,
+   "playbook"
+  ],
+  "pb_tried": [
+   [
+    "pb001",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb004",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb003",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb008",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb002",
+    "Robotics/QuadrupedGaitOptimization"
+   ]
+  ],
+  "pb_accepted": [
+   [
+    "pb002",
+    "Robotics/QuadrupedGaitOptimization"
+   ]
+  ],
+  "fresh_accepted": 0,
+  "voided": [
+   [
+    "r0",
+    "cand1",
+    null
+   ],
+   [
+    "r0",
+    "cand2",
+    null
+   ],
+   [
+    "r1",
+    "cand2",
+    null
+   ],
+   [
+    "r2",
+    "cand2",
+    null
+   ],
+   [
+    "r2",
+    "playbook",
+    null
+   ],
+   [
+    "r3",
+    "cand2",
+    null
+   ],
+   [
+    "r3",
+    "cand3",
+    null
+   ],
+   [
+    "r3",
+    "playbook",
+    null
+   ],
+   [
+    "r4",
+    "cand1",
+    null
+   ]
+  ],
+  "tokens": 16751553
+ },
+ {
+  "task": "Robotics__UAVInspectionCoverageWithWind",
+  "mode": "stage1",
+  "rep": 1,
+  "start": 28.851886471062496,
+  "final": 51.435438676649156,
+  "relgain": 0.5225079280864975,
+  "accepted": [
+   "playbook",
+   "cand2",
+   null,
+   null,
+   null
+  ],
+  "pb_tried": [
+   [
+    "pb004",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb001",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb006",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb022",
+    "JobShop/abz"
+   ],
+   [
+    "pb008",
+    "Robotics/QuadrupedGaitOptimization"
+   ]
+  ],
+  "pb_accepted": [
+   [
+    "pb004",
+    "Robotics/QuadrupedGaitOptimization"
+   ]
+  ],
+  "fresh_accepted": 1,
+  "voided": [],
+  "tokens": 16208315
+ },
+ {
+  "task": "Robotics__UAVInspectionCoverageWithWind",
+  "mode": "stage1",
+  "rep": 2,
+  "start": 28.851886471062496,
+  "final": 72.0733401402748,
+  "relgain": 1.0,
+  "accepted": [
+   "cand1",
+   "playbook",
+   null,
+   null,
+   null
+  ],
+  "pb_tried": [
+   [
+    "pb001",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb008",
+    "Robotics/QuadrupedGaitOptimization"
+   ],
+   [
+    "pb020",
+    "JobShop/abz"
+   ],
+   [
+    "pb000",
+    "Robotics/QuadrupedGaitOptimization"
+   ]
+  ],
+  "pb_accepted": [
+   [
+    "pb008",
+    "Robotics/QuadrupedGaitOptimization"
+   ]
+  ],
+  "fresh_accepted": 1,
+  "voided": [],
+  "tokens": 14279287
+ }
+]
