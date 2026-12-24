@@ -256,3 +256,14 @@ Runs: the same 4 heldout tasks, arms empty / stage-1 playbook, 2 new seeds each 
 (any margin, void at 10 uses, 2 planner asks, the old exploration trigger); the 3-seed comparison mixes rule sets.
 Hardware: whichever of A100 (aisc, 2 GPUs, one server with tensor parallel 2, weights copied to scratch) or H200
 (aiscii, as the first run) starts first; model, sampling and vLLM settings otherwise unchanged.
+
+## F10. Base-graph-only arm (user 2026-12-24)
+
+feng/sa/baseonly.py: the 4 stage-2 heldout tasks, seeds 0, 1, 2 (seed tags s2:<task>:base:rep<i>), the base graph for
+60 main-line steps through FEAdapter.base_steps (the same Arm, tools, step budget and evaluator wiring as the
+replication; no rounds, planner, candidates or playbook). The tools-disabled final answer (NewtonBench M6) is not in
+this code. No earlier run is equivalent: the stage-2 runs had 10 base steps then rounds, and the December B_chain runs
+used the no-tool chain harness with 100 evaluations; so the 12 runs are new.
+Inventory analysis (re-evaluation of the saved 0.960 candidate, no model call, run): cost score 0.927, service score
+1.0 (fill rate 0.978), cadence score 1.0 (4.06 orders vs 8.0); the evaluator's maximum is 1.0, so 0.960 is the best
+seen, not the maximum: a score of 1.0 needs about 1.7% lower expected cost (<= 2549 vs 2590) at a fill rate >= 0.975.
