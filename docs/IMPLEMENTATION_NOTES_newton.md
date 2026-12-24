@@ -1,0 +1,84 @@
+# NewtonBench - implementation notes (branch newton-sa)
+
+All numbers are marked (run) or (inferred). Instruction of 2026-12-24.
+
+## N1. The benchmark as read from the repository (HKUST-KnowComp/NewtonBench @ 912a4ba, cloned 2026-12-24)
+
+- Tasks: 12 domains (modules m0_gravity ... m11_heat_transfer) x law difficulty (easy / medium / hard) x system
+  complexity (vanilla_equation / simple_system / complex_system) x 3 law versions (v0, v1, v2) = 324 (run: counted
+  from the code). Each law version is a "metaphysically shifted" ground-truth function in modules/<m>/laws.py.
+  Noise is not a task dimension but a run setting (`-n`, default 0; relative Gaussian noise utils/noise.py).
+- Agent loop (utils/code_assisted_agent.py): a text protocol with tags. <run_experiment>[{...}, ...]</run_experiment>
+  runs module.run_experiment_for_module per input set; the system prompt says "at most 20 sets of data per
+  experiment" (not enforced in code); <python>...</python> executes code (utils/code_executor.py: in-process exec
+  with a regex block list, 1 python call per turn); <final_law>def discovered_law(...): ...</final_law> submits.
+  Budget: max_turns = 10; a turn ends with an experiment or an invalid action; after 10 turns the model is asked
+  once more for the final law. vanilla_agent.py is the same without <python>.
+- Systems: vanilla_equation returns the law's output directly (a force, a speed, ...); simple_system and
+  complex_system return time series (position, velocity, ...) of a small simulated system that obeys the law, with
+  "assisting laws" (F = ma, energy conservation, kinematics) stated in the prompt.
+- Metrics (modules/common/evaluation.py): RMSLE of the submitted function against the ground truth on 5000 test
+  points drawn log-uniformly in each module's evaluate_law with numpy's global generator and no seed (so the
+  benchmark's own RMSLE varies slightly between evaluations); symbolic accuracy = an LLM judge (prompt
+  SYMBOLIC_EQUIVALENCE_JUDGE_PROMPT) that compares the submitted code with the ground-truth formula extracted from
+  the law's source: default judge "nemotron-ultra" = nvidia/llama-3.1-nemotron-ultra-253b-v1 through OpenRouter
+  (OPENROUTER_API_KEY); run_experiments.py sets judge "gpt41" = gpt-4.1-2025-04-14 (OPENAI_API_KEY, or OpenRouter).
+  So symbolic accuracy NEEDS an external judge model and key; not called here.
+- Credentials: utils/call_llm_api.py runs python-dotenv load_dotenv() at import; it searches upward from its own
+  folder and would load the project's .env (which holds a relay key). newton/bench.py disables load_dotenv and sets
+  the key variables to empty in every process that imports benchmark code (test: test_no_credentials_loaded...).
+
+## N2. Our adapter (deviations from the benchmark's own agent)
+
+- Tool calls instead of tags: the skill node uses native function tools (run_experiment(experiments=[...]),
+  python(code), notes_write/notes_read, history) on the same vLLM server settings as Frontier-Eng (gpt-oss-120b,
+  temperature 1.0, top_p 1.0, reasoning effort medium, max_tokens 32768, --tool-call-parser openai). The benchmark's
+  task prompt is shown unchanged plus a short note mapping its tags to the tools and stating the budget. The law is
+  still submitted in <final_law> tags in the final answer.
+- Budget: the benchmark's 10 turns become at most 10 experiment calls (<= 20 input sets each, enforced) and at most
+  10 python calls per run (its 1 python call per turn); at most 30 tool calls per run in total. After the budget,
+  the final request uses the benchmark's own final prompt text (M6: tools disabled).
+- Python runs in a fresh process (`python -I`, 60 s, output cut at 8000 chars, key variables removed), not the
+  benchmark's in-process exec; each call is a new process (state does not persist between calls; the tool
+  description says so).
+- Evaluation: the benchmark's module.evaluate_law, unchanged, in a separate process; numpy and random are seeded per
+  task (sha256 of the task id) before the call, so the score of a law is deterministic. Primary score
+  s = 1/(1 + RMSLE); a missing or non-evaluable law (RMSLE nan / error) scores 0. The judge inside evaluate_law finds
+  no key and returns "not equivalent", so symbolic_equivalent from our runs is NOT the benchmark's symbolic accuracy
+  and is not reported.
+- Notes store: per run in the pre-check (fresh); kept along a task's main line in growth.
+
+## N3. Symptoms (proposed; computed from our own logs and the agent's own data only)
+
+invalid_expression, no_submission, few_experiments (< 3 experiment calls), narrow_variable (an input never varied or
+a positive input spans < 1 decade), confound_not_isolated (no pair of input sets that differ in one variable only),
+own_error_high (RMSLE > 0.05 of the law on the agent's own scalar measurements; vanilla_equation only, since the other
+systems return time series), single_hypothesis (proxy: < 2 interpreter calls that fit or compare a model), flat
+(window level over a main line; not defined for single pre-check runs). To be adjusted after reading real failures.
+
+## N4. Splits (configs/newton_splits.json, seed 20261224)
+
+Source domains (9): m0, m1, m2, m4, m5, m6, m7, m9, m11; unseen (3): m3_fourier_law, m8_sound_speed,
+m10_be_distribution (run). Every domain: 11 train / 5 heldout / 8 test / 3 final-test (132 / 60 / 96 / 36 overall),
+stratified by law difficulty and, for train, by system complexity (rule in newton/splits.py). Final-test is never
+run until the user says so.
+
+## N5. Core method changes (sagraph/design.py, behind GrowthOptions; tau2 and Frontier-Eng unchanged by default)
+
+M1 code-assigned slots (aspect + symptom; slot mismatch, missing evidence of the aspect in the changes, or a repeat
+of a rejected candidate = invalid, asked again up to 3 times); M2 slot allocation by weight, unresolved symptoms get
+one more slot and a new node type, weighted task mean (selection) next to the unweighted mean; M3 replicated
+decision (R = 3 seeds, mean beats control by >= 1% of |control| and >= 2 of 3 paired seed wins); M4 tried-candidate
+memory in the planner prompt; M5 playbook entries store depends_on / domain / graph signature and are rewritten by
+the planner for another graph or domain (original and rewritten recorded); M6 final answer with tools disabled
+(tool_choice "none", then once without tool definitions). Ablations: no_weights, single_candidate, no_freeze,
+no_playbook. In slot mode the earlier exploration rule (no acceptance / flat -> explore candidate) is replaced by M2b.
+The aspect check is a heuristic on the patch (A: a tool node or allowed_tools; B: budget / loop parameters or loop
+edges; C: prompts, check nodes, sampling settings).
+
+## N6. Compute for the pre-check
+
+gpt-oss-120b server: one job on 2 H200 (aiscii, as Frontier-Eng) or on 2 A100 (aisc, one server with tensor
+parallel 2, scratch copies of weights and vLLM env); both are queued under one job name with --dependency=singleton
+so at most one runs; the driver (CPU job) uses whichever starts and cancels the other. A100 serving of gpt-oss-120b
+was not tested before (inferred risk).
