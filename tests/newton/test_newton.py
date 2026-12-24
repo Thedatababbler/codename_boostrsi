@@ -121,3 +121,15 @@ def test_symptom_helpers():
     assert own_data_check(t, good, ex) == {"valid": True, "rmsle": 0.0}
     assert own_data_check(t, "def discovered_law(mass1, mass2, distance):\n   return 1/0", ex)["valid"] is False
     assert extract_law("x <final_law>```python\ndef f(): pass\n```</final_law>") == "def f(): pass"
+
+
+def test_evaluation_makes_no_judge_or_network_call():
+    """User 2026-12-24: no external model for judging; the law is scored by RMSLE only and kept for later judging."""
+    from newton import agent as A
+    law = "def discovered_law(mass1, mass2, distance):\n   return 1e-8 * mass1 * mass2 / distance ** 2"
+    tid = "m0_gravity/easy/vanilla_equation/v0"
+    r = A.evaluate_law(tid, law, 123)
+    assert r["symbolic_equivalent"] is None and r["symbolic_msg"] == "not judged"
+    assert r["rmsle"] is not None and r["rmsle"] == r["rmsle"]
+    src = open(Path(A.__file__).with_name("evalproc.py")).read()
+    assert "socket.socket.connect = _no_network" in src

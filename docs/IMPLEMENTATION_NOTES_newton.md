@@ -82,3 +82,19 @@ gpt-oss-120b server: one job on 2 H200 (aiscii, as Frontier-Eng) or on 2 A100 (a
 parallel 2, scratch copies of weights and vLLM env); both are queued under one job name with --dependency=singleton
 so at most one runs; the driver (CPU job) uses whichever starts and cancels the other. A100 serving of gpt-oss-120b
 was not tested before (inferred risk).
+
+## N7. No judge call, laws kept for later judging (user 2026-12-24)
+
+The pre-check runs on the primary score only. The benchmark's evaluate_law would call its LLM judge (it sends a request
+even without a key); in our evaluation process the judge function is replaced by a stub and outgoing socket
+connections are disabled before the benchmark is imported, so no request can leave (test
+test_evaluation_makes_no_judge_or_network_call). symbolic_equivalent is recorded as null ("not judged"). Every
+submitted law is stored in runs.jsonl with task id, seed and label, for judging later with GPT-4.1 once the user names
+the key variable.
+
+## N8. Order on the GPUs (user 2026-12-24)
+
+The H200 gpt-oss service runs the Frontier-Eng base-graph-only arm first (tau-sa worktree, feng/sa/baseonly.py, the
+replication harness unchanged), then the NewtonBench pre-check. An A100 service is also queued; if it starts first it
+takes the pre-check only (claim directory runs/newton/precheck.claim), and the H200 service then runs the base-only
+arm alone. Only one of the two serve jobs is expected to run the pre-check.

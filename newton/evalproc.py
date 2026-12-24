@@ -26,14 +26,27 @@ def main():
     t = B.parse_task(req["task"])
     np.random.seed(int(req["seed"]) % (2 ** 32))
     random.seed(int(req["seed"]))
+    # No judge call (user 2026-12-24: no external model for judging until a key is named). The benchmark's
+    # evaluate_law calls modules.common.evaluation.llm_symbolic_equivalence_judge by module-global name; it is
+    # replaced in this process by a stub that makes no request and records "not judged". Laws are saved with task
+    # and seed so symbolic accuracy can be judged later.
+    import socket
+
+    def _no_network(*a, **k):
+        raise OSError("network disabled in the NewtonBench evaluation process")
+    socket.socket.connect = _no_network         # evaluation needs no network; any request fails before it is sent
+    socket.socket.connect_ex = _no_network
+    socket.create_connection = _no_network
+    import modules.common.evaluation as EV
+    EV.llm_symbolic_equivalence_judge = lambda *a, **k: False
+    EV.call_llm_api = None
     mod = B.module(t["domain"])
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         r = mod.evaluate_law(req["law"], param_description=mod.PARAM_DESCRIPTION, difficulty=t["difficulty"],
                              law_version=t["version"], judge_model_name="nemotron-ultra",
                              trial_info={"trial_id": "eval"})
-    out = {"rmsle": r.get("rmsle"), "symbolic_equivalent": bool(r.get("symbolic_equivalent")),
-           "symbolic_msg": (r.get("symbolic_msg") or "")[:300], "error": (r.get("error") or None)}
+    out = {"rmsle": r.get("rmsle"), "symbolic_equivalent": None, "symbolic_msg": "not judged", "error": (r.get("error") or None)}
     sys.stdout.write(json.dumps(out) + "\n")
 
 
