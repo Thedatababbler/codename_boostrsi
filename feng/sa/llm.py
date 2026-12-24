@@ -25,7 +25,7 @@ class ToolLLM:
         self.log_path = log_path
 
     def chat(self, messages, tools=None, seed=0, role="agent", temperature=None, reasoning_effort=None,
-             max_tokens=None, tag="") -> dict:
+             max_tokens=None, tag="", tool_choice="auto") -> dict:
         body = {"model": MODEL, "messages": messages, **SAMPLING}
         if temperature is not None:
             body["temperature"] = float(temperature)
@@ -35,7 +35,7 @@ class ToolLLM:
             body["max_tokens"] = int(max_tokens)
         if tools:
             body["tools"] = tools
-            body["tool_choice"] = "auto"
+            body["tool_choice"] = tool_choice      # "none": tools listed but disabled (M6, NewtonBench)
         err = None
         for attempt in range(6):
             with self.lock:
