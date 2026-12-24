@@ -17,6 +17,7 @@ import json
 import time
 from pathlib import Path
 
+from sagraph import design as D
 from sagraph import planner as P
 from sagraph.graph import Graph, apply_patch, frozen_unchanged, n_changes, rename_new_nodes, validate_patch
 from sagraph.playbook import Playbook
@@ -48,6 +49,13 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
     policy = getattr(adapter, "explore_policy", "unresolved")
     max_asks = getattr(adapter, "max_planner_asks", 2)
     max_repeat = getattr(adapter, "repeat_lost_rounds", 0)
+    # design rules M1-M5 (2026-12-24): only when the adapter sets growth_options (NewtonBench); otherwise unchanged
+    opts = getattr(adapter, "growth_options", None)
+    if opts is not None:
+        max_asks, max_repeat = opts.max_planner_asks, opts.repeat_lost_rounds
+        if opts.slots_by_code:
+            policy = "slots"          # M2b replaces the exploration rule: unresolved symptoms need a new node type
+    domain = getattr(adapter, "domain", "")
     tried_types: dict = {}
     last_accepted = None
     for pr in prior_rounds or []:
@@ -66,7 +74,15 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
         weights = tracker.weights()
         ranked = [r["category"] for r in table if r["weight"] > 0]
         top2 = ranked[:2]
-        matches = playbook.matching(ranked)
+        use_pb = opts is None or opts.use_playbook
+        matches = playbook.matching(ranked) if use_pb else []
+        slots = None
+        if opts is not None and opts.slots_by_code:
+            unres_last = D.unresolved_last_round(tracker) if opts.weighted_slots else []
+            slots = D.assign_slots(table, opts.n_slots, rnd, unres_last, opts.weighted_slots)
+        mem_rows = D.memory_rows(list(prior_rounds or []) + hist) if opts is not None else []
+        memory = D.memory_text(mem_rows) if opts is not None and opts.tried_memory else None
+        rejected = [r for r in mem_rows if r["status"] in ("rejected", "voided")]
         # user fix 6 (2026-12-08): once "stagnation" or "flat" has gone one round unresolved (m >= 1), at least one
         # candidate must deliberately move far from the current best (it may start from another state)
         # unresolved for a round = present in the previous round's window and not down by 30% in this one (whether
@@ -77,6 +93,8 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
                                             and r["share"] > 0.7 * prev.get(r["category"], 0)))]
         explore = (", ".join(unres) + " unresolved for at least one round") if unres else ""
         tt = None
+        if policy == "slots":
+            explore, tt = "", {k: set(v) for k, v in tried_types.items()}
         if policy == "no_accept_or_flat":
             why = []
             if last_accepted is False:
@@ -95,7 +113,9 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
                                adapter.symptoms_text(table, window), adapter.playbook_text(matches),
                                list(tracker.categories), top2, log=plog.append, explore=explore,
                                start_options=getattr(adapter, "start_options", ""), max_asks=max_asks,
-                               tried_types=tt)
+                               tried_types=tt, slots=slots, rejected=rejected if slots is not None else None,
+                               memory=memory,
+                               repeat_threshold=opts.repeat_similarity if opts is not None else 0.9)
             except Exception as e:  # noqa: BLE001 - planner unreachable: the round has no fresh candidates (logged)
                 plog.append({"error": f"{type(e).__name__}: {str(e)[:500]}"})
                 res = {"candidates": [], "dropped": [], "set_violations": ["planner call failed"],
@@ -125,11 +145,15 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
             arms.append({"label": f"cand{i + 1}", "source": "planner", "cand": c,
                          "graph": apply_patch(graph, c["changes"], c.get("prompts") or {}, tag=tag)})
 
+        rewrite = opts is not None and opts.playbook_rewrite
+
         def applicable(e, _g=graph):
             # doc 3: the playbook is written from the first task on and USED from the second task on - an entry is
             # offered only if it has evidence from another task (on its own task it was already tried, won or lost)
             if not any(r.get("task") != adapter.task_id for r in e.get("evidence", [])):
                 return False
+            if rewrite and D.needs_rewrite(e, _g, domain):
+                return True              # M5: recorded on another graph or domain - the planner rewrites it first
             ch, pr = rename_new_nodes(e["branch"]["changes"], e["branch"].get("prompts") or {}, set(_g.nodes),
                                       f"pb{rnd}_")
             try:
@@ -137,17 +161,32 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
             except Exception:  # noqa: BLE001 - not applicable to this graph
                 return False
 
-        pb = playbook.top_candidate(ranked, applicable, exclude=tried_pb)
+        pb = playbook.top_candidate(ranked, applicable, exclude=tried_pb) if use_pb else None
         if pb is not None:
             tried_pb.add(pb["id"])
-            ch, pr = rename_new_nodes(pb["branch"]["changes"], pb["branch"].get("prompts") or {}, set(graph.nodes),
-                                      f"pb{rnd}_")
-            c = {"target_symptom": pb["symptom"]["category"], "aspect": pb["branch"].get("aspect"),
-                 "why": f"playbook entry {pb['id']} ({pb['stats']['wins']}/{pb['stats']['tries']} wins, mean effect "
-                        f"{pb['stats']['mean_effect']:+.4f}, {pb['stats']['status']})", "changes": ch, "prompts": pr,
-                 "playbook_id": pb["id"], "n_changes": n_changes(ch)}
-            arms.append({"label": "playbook", "source": "playbook", "cand": c,
-                         "graph": apply_patch(graph, ch, pr, tag=tag)})
+            orig = {"changes": pb["branch"]["changes"], "prompts": pb["branch"].get("prompts") or {},
+                    "domain": pb["branch"].get("domain"), "graph_signature": pb["branch"].get("graph_signature"),
+                    "depends_on": pb["branch"].get("depends_on")}
+            rw = None
+            if rewrite and D.needs_rewrite(pb, graph, domain):
+                rw = D.rewrite_entry(adapter.chat_planner, pb, graph, adapter.catalog, adapter.catalog_text, domain,
+                                     max_asks=max_asks, log=plog.append)
+                if rw is None:
+                    plog.append({"playbook_rewrite_failed": pb["id"]})
+            if rw is not None or not (rewrite and D.needs_rewrite(pb, graph, domain)):
+                src_ch, src_pr = (rw["changes"], rw["prompts"]) if rw else (orig["changes"], orig["prompts"])
+                ch, pr = rename_new_nodes(src_ch, src_pr, set(graph.nodes), f"pb{rnd}_")
+                c = {"target_symptom": pb["symptom"]["category"], "aspect": pb["branch"].get("aspect"),
+                     "why": f"playbook entry {pb['id']} ({pb['stats']['wins']}/{pb['stats']['tries']} wins, mean "
+                            f"effect {pb['stats']['mean_effect']:+.4f}, {pb['stats']['status']})"
+                            + ("; rewritten for this graph" if rw else ""),
+                     "changes": ch, "prompts": pr, "playbook_id": pb["id"], "n_changes": n_changes(ch)}
+                if opts is not None:
+                    c["playbook_original"] = orig
+                    c["playbook_rewritten"] = ({"changes": rw["changes"], "prompts": rw["prompts"],
+                                                "note": rw["note"]} if rw else None)
+                arms.append({"label": "playbook", "source": "playbook", "cand": c,
+                             "graph": apply_patch(graph, ch, pr, tag=tag)})
         if not arms:                     # nothing to try: a round without acceptance, graph unchanged
             stall += 1
             rec = {"round": tag, "graph_before": graph.to_json(), "graph_after": graph.to_json(), "symptoms": table,
@@ -179,19 +218,25 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
             graph = win["graph"].copy()
             graph.history.append({"round": tag, "label": win["label"], "source": win["source"],
                                   "changes": win["cand"]["changes"], "prompts": win["cand"].get("prompts") or {}})
-            graph.freeze(tag)
+            if opts is None or opts.freeze:
+                graph.freeze(tag)
             stall = 0
         else:
             stall += 1
         last_accepted = bool(dec["accepted"])
         frozen_problems = frozen_unchanged(before, graph)
-        for a in arms:
+        for a in (arms if use_pb else []):
             ev = dec["per_arm"][a["label"]]
             c = a["cand"]
+            br = {"changes": c["changes"], "prompts": c.get("prompts") or {}, "aspect": c.get("aspect")}
+            if opts is not None:         # M5: what the entry depends on and where it was recorded
+                br.update({"depends_on": [f"{h.get('round')}:{h.get('label')}" for h in before.history],
+                           "domain": domain, "graph_signature": D.graph_signature(before),
+                           "graph_nodes": sorted(before.nodes)})
             playbook.record(
                 {"category": c["target_symptom"], "description": adapter.category_description(c["target_symptom"]),
                  "detect": adapter.category_detect(c["target_symptom"])},
-                {"changes": c["changes"], "prompts": c.get("prompts") or {}, "aspect": c.get("aspect")},
+                br,
                 {"task": adapter.task_id, "round": tag, "candidate": ev["result"], "control": dec["control_result"],
                  "measure": dec["measure"], "effect": ev["effect"], "win": ev["win"], "label": a["label"],
                  "accepted": dec["accepted"] and a["label"] == dec["best"], "voided": ev.get("voided")},
@@ -208,7 +253,9 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
                            "lost_derivations": lost},
                "candidates": [{"label": a["label"], "source": a["source"], **{k: a["cand"].get(k) for k in (
                    "target_symptom", "aspect", "aspect_replacement_reason", "why", "changes", "prompts",
-                   "n_changes", "playbook_id", "explore", "start_from")}} for a in arms],
+                   "n_changes", "playbook_id", "explore", "start_from", "slot", "slot_spec", "playbook_original",
+                   "playbook_rewritten")}} for a in arms],
+               "slots": slots, "growth_options": opts.to_json() if opts is not None else None,
                "decision": dec, "frozen_check_problems": frozen_problems, "seconds": round(time.time() - t0)}
         with open(out / "rounds.jsonl", "a") as f:
             f.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")

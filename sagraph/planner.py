@@ -114,19 +114,31 @@ def tried_text(tried_types: dict | None) -> str:
             + "\n".join(rows)) if rows else ""
 
 
+SLOT_HEAD_END = "- Only add around the accepted parts"
+
+
 def build_prompt(purpose: str, graph: Graph, catalog_text: str, symptoms_text: str, playbook_text: str,
-                 top2: list[str], explore: str = "", start_options: str = "", tried_types: dict | None = None
-                 ) -> list[dict]:
-    user = "\n\n".join([
-        f"# What the graph is for\n{purpose}",
-        f"# Current graph (readable)\n{graph.text()}",
-        f"# Current graph (JSON)\n{json.dumps(graph.to_json(), ensure_ascii=False)}",
-        f"# Node implementations, parameters, tools and prompt placeholders\n{catalog_text}",
-        f"# Symptoms of the latest window, sorted by weight (weight = share * 2^unresolved_rounds)\n{symptoms_text}",
-        f"# Matching playbook entries\n{playbook_text or '(none)'}",
-        RULES.format(top2=", ".join(top2) or "(none)",
-                     explore_rule=(EXPLORE_RULE.format(why=explore, start_options=start_options)
-                                   + (tried_text(tried_types) if tried_types is not None else "")) if explore else "")])
+                 top2: list[str], explore: str = "", start_options: str = "", tried_types: dict | None = None,
+                 slots: list | None = None, memory: str | None = None) -> list[dict]:
+    rules = RULES.format(top2=", ".join(top2) or "(none)",
+                         explore_rule=(EXPLORE_RULE.format(why=explore, start_options=start_options)
+                                       + (tried_text(tried_types) if tried_types is not None else ""))
+                         if explore else "")
+    if slots is not None:            # M1 (2026-12-24): aspects and target symptoms are assigned by the code
+        from sagraph.design import slot_rules
+        head, tail = rules.split(SLOT_HEAD_END, 1)
+        rules = ("Rules for your candidates:\n" + slot_rules(slots, tried_types or {}) + "\n" + SLOT_HEAD_END + tail)
+        rules = rules.replace('"candidates": [{"target_symptom"', '"candidates": [{"slot": 1, "target_symptom"')
+    parts = [f"# What the graph is for\n{purpose}",
+             f"# Current graph (readable)\n{graph.text()}",
+             f"# Current graph (JSON)\n{json.dumps(graph.to_json(), ensure_ascii=False)}",
+             f"# Node implementations, parameters, tools and prompt placeholders\n{catalog_text}",
+             f"# Symptoms of the latest window, sorted by weight (weight = share * 2^unresolved_rounds)\n{symptoms_text}",
+             f"# Matching playbook entries\n{playbook_text or '(none)'}"]
+    if memory is not None:           # M4
+        parts.append("# Candidates tried so far on this task (accepted, rejected, voided; score against the "
+                     f"no-change control of their round)\n{memory}")
+    user = "\n\n".join(parts + [rules])
     return [{"role": "system", "content": PLANNER_SYSTEM}, {"role": "user", "content": user}]
 
 
@@ -208,12 +220,14 @@ def check_candidates(graph: Graph, cands: list, catalog: dict, categories: list,
 
 def derive(chat: Callable, purpose: str, graph: Graph, catalog: dict, catalog_text: str, symptoms_text: str,
            playbook_text: str, categories: list, top2: list, log: Callable = lambda rec: None,
-           explore: str = "", start_options: str = "", max_asks: int = 2, tried_types: dict | None = None) -> dict:
+           explore: str = "", start_options: str = "", max_asks: int = 2, tried_types: dict | None = None,
+           slots: list | None = None, rejected: list | None = None, memory: str | None = None,
+           repeat_threshold: float = 0.9) -> dict:
     """chat(messages) -> {"content", "usage"}. max_asks: the planner is asked up to this many times while its reply has
     problems (user 2026-12-22: up to 3 for Frontier-Eng). Returns {"candidates": [valid ones with their n_changes],
     "dropped": [...], "set_violations": [...], "new_categories": [...], "raw": [replies], "usage": [...]}."""
     msgs = build_prompt(purpose, graph, catalog_text, symptoms_text, playbook_text, top2, explore, start_options,
-                        tried_types)
+                        tried_types, slots=slots, memory=memory)
     raws, usages, attempts = [], [], []
     for attempt in range(max_asks):
         r = chat(msgs)
@@ -228,7 +242,12 @@ def derive(chat: Callable, purpose: str, graph: Graph, catalog: dict, catalog_te
                              "set_errs": [f"reply is not valid JSON: {e}"]})
         else:
             cats = categories + [c.get("name") for c in new_cats if c.get("name")]
-            per, set_errs = check_candidates(graph, cands, catalog, cats, top2, explore, tried_types)
+            if slots is not None:
+                from sagraph.design import check_slot_candidates
+                per, set_errs = check_slot_candidates(graph, cands, catalog, cats, slots, tried_types or {},
+                                                      rejected or [], repeat_threshold)
+            else:
+                per, set_errs = check_candidates(graph, cands, catalog, cats, top2, explore, tried_types)
             attempts.append({"parsed": True, "cands": cands, "new_cats": new_cats, "per": per, "set_errs": set_errs})
         a = attempts[-1]
         problems = [f"candidate {i + 1}: {e}" for i, es in enumerate(a["per"]) for e in es] + a["set_errs"]
@@ -237,12 +256,15 @@ def derive(chat: Callable, purpose: str, graph: Graph, catalog: dict, catalog_te
             break
         msgs = msgs + [{"role": "assistant", "content": r["content"]},
                        {"role": "user", "content": "Your reply has these problems:\n- " + "\n- ".join(problems)
-                        + "\nReturn the corrected complete JSON object (all 3 candidates)."}]
+                        + f"\nReturn the corrected complete JSON object (all {len(slots) if slots else 3} "
+                          "candidates)."}]
     # the latest reply that parsed is used (with 2 asks: the fix reply replaces the first one only if it parsed)
     parsed = [a for a in attempts if a["parsed"]]
     use = parsed[-1] if parsed else attempts[0]
     valid, dropped = [], []
-    for c, errs in zip(use["cands"], use["per"]):
+    for idx, (c, errs) in enumerate(zip(use["cands"], use["per"])):
+        if slots is not None and isinstance(c, dict) and idx < len(slots):
+            c = {**c, "slot": slots[idx]["slot"], "slot_spec": slots[idx]}
         if errs:
             dropped.append({"candidate": c, "problems": errs})
         else:
