@@ -1,0 +1,29 @@
+== InventoryOptimization/finite_horizon_dp start 0.3673 best of 9 runs 0.9602
+  seed0 base 0.7392 (0.63)  grow-nopb 0.8264 (0.77)  grow-pb 0.9602 (1.00)
+  seed1 base 0.6784 (0.52)  grow-nopb 0.96 (1.00)  grow-pb 0.9599 (1.00)
+  seed2 base 0.7626 (0.67)  grow-nopb 0.9592 (1.00)  grow-pb 0.8534 (0.82)
+  nopb-base mean +0.32 favour 3/3 | pb-base mean +0.33 favour 3/3
+  tokens/run (M) base 16.0 nopb 24.5 pb 49.2
+  base best_at [[0.734, 0.734, 0.739], [0.638, 0.638, 0.678], [0.723, 0.749, 0.763]]
+== Optics/fiber_wdm_channel_power_allocation start 0.3255 best of 9 runs 0.697
+  seed0 base 0.6832 (0.96)  grow-nopb 0.6696 (0.93)  grow-pb 0.6957 (1.00)
+  seed1 base 0.6728 (0.93)  grow-nopb 0.6838 (0.96)  grow-pb 0.6627 (0.91)
+  seed2 base 0.6761 (0.94)  grow-nopb 0.6872 (0.97)  grow-pb 0.697 (1.00)
+  nopb-base mean +0.01 favour 2/3 | pb-base mean +0.02 favour 2/3
+  tokens/run (M) base 6.5 nopb 31.4 pb 28.8
+  base best_at [[0.669, 0.669, 0.683], [0.614, 0.615, 0.673], [0.676, 0.676, 0.676]]
+== QuantumComputing/task_01_routing_qftentangled start 0.209 best of 9 runs 3.9112
+  seed0 base 3.343 (0.85)  grow-nopb 3 (0.75)  grow-pb 3.65 (0.93)
+  seed1 base 3.911 (1.00)  grow-nopb 3.765 (0.96)  grow-pb 3.816 (0.97)
+  seed2 base 3.816 (0.97)  grow-nopb 3.841 (0.98)  grow-pb 3.204 (0.81)
+  nopb-base mean -0.04 favour 1/3 | pb-base mean -0.04 favour 1/3
+  tokens/run (M) base 2.3 nopb 11.2 pb 20.8
+  base best_at [[0.209, 3.082, 3.343], [0.209, 3.0, 3.911], [3.0, 3.675, 3.816]]
+== Robotics/UAVInspectionCoverageWithWind start 28.8519 best of 9 runs 72.0733
+  seed0 base 28.85 (0.00)  grow-nopb 30.07 (0.03)  grow-pb 47.9 (0.44)
+  seed1 base 60.7 (0.74)  grow-nopb 35.31 (0.15)  grow-pb 51.44 (0.52)
+  seed2 base 29.93 (0.03)  grow-nopb 63.11 (0.79)  grow-pb 72.07 (1.00)
+  nopb-base mean +0.07 favour 2/3 | pb-base mean +0.40 favour 2/3
+  tokens/run (M) base 3.1 nopb 10.7 pb 15.7
+  base best_at [[28.852, 28.852, 28.852], [29.932, 46.699, 60.697], [28.852, 28.852, 29.932]]
+mean tokens/run (M) {'base': 7.0, 'nopb': 19.4, 'pb': 28.6}
