@@ -112,6 +112,15 @@ Reason (Frontier-Eng inventory analysis, 2026-12-27, run): a growth run there sp
 all its arms against 60 for a base-only run, and much of its gain came from control arms (the unchanged base graph)
 picked as the best of 4 arms; a budget-matched best-of-K reference separates that from real graph changes.
 
+## N11. How two graphs are compared (user rule 2026-12-27; no runs yet)
+
+Whenever two graphs are compared - a candidate against the no-change control, or any arm against another - each graph
+is run from scratch on the task with R independent seeds and the means are compared. A graph is never judged by
+continuing one shared trajectory and keeping the luckiest arm. The reported cost of every arm includes all of its runs.
+Consequence for the core code before any NewtonBench growth run (to do): on NewtonBench, M3's R replicated trials
+start each candidate and the control from the task's initial state (a fresh run of the whole graph), not from the
+current main-line state; the Frontier-Eng arms (10 steps continuing the main line) do not satisfy this rule.
+
 ## N10. gpt-oss-120b on the aisc A100 nodes (2026-12-27)
 
 The vLLM 0.19.0 environment that served Qwen3-14B on 4 A100s (same aisc partition, same nodes, driver 565) fails for
