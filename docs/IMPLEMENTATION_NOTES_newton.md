@@ -129,3 +129,9 @@ library, so the same environment working for tau2 says nothing about MoE. No vLL
 (the newest CUDA version driver 565 runs) that also supports gpt-oss (0.10.0 is the last cu126 wheel), so one CPU
 build of vLLM 0.19.0 from source against CUDA 12.6 / torch 2.10.0+cu126 for sm80 was started as a backup (one
 attempt, user 2026-12-27), plus a 20-minute A100 probe that loads the library to read its real load error.
+Probe result (run, aisct, 2026-12-27): torch and vllm/_C load and see the A100; vllm/_moe_C.abi3.so fails to load.
+ldd on an EL8 node (glibc 2.28) shows why: the PyPI wheel's _moe_C needs GLIBC_2.29 (inferred to be the same on the
+aisct nodes, which run driver 565 like the other EL8 nodes; the H200 nodes are EL9). So the cause is the OS, not the
+driver or CUDA version. The first build job (CUDA 12.6) never started (its log path was on RDS, the node had no RDS).
+It was replaced by one build of vLLM 0.19.0 from source on an EL8 node: CUDA 12.8, torch 2.10.0+cu128, GCC 12.3
+(easybuild GCCcore; its libstdc++ must be on LD_LIBRARY_PATH when serving), sm80 only, env on scratch.
