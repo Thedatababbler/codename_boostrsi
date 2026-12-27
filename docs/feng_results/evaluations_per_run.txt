@@ -1,0 +1,37 @@
+task | arm | seed | evaluations
+InventoryOptimization__finite_horizon_dp | base only | 0 | 60
+InventoryOptimization__finite_horizon_dp | base only | 1 | 60
+InventoryOptimization__finite_horizon_dp | base only | 2 | 60
+InventoryOptimization__finite_horizon_dp | growth no playbook | 0 | 140
+InventoryOptimization__finite_horizon_dp | growth no playbook | 1 | 210
+InventoryOptimization__finite_horizon_dp | growth no playbook | 2 | 210
+InventoryOptimization__finite_horizon_dp | growth with playbook | 0 | 236
+InventoryOptimization__finite_horizon_dp | growth with playbook | 1 | 260
+InventoryOptimization__finite_horizon_dp | growth with playbook | 2 | 231
+Optics__fiber_wdm_channel_power_allocation | base only | 0 | 60
+Optics__fiber_wdm_channel_power_allocation | base only | 1 | 60
+Optics__fiber_wdm_channel_power_allocation | base only | 2 | 60
+Optics__fiber_wdm_channel_power_allocation | growth no playbook | 0 | 169
+Optics__fiber_wdm_channel_power_allocation | growth no playbook | 1 | 180
+Optics__fiber_wdm_channel_power_allocation | growth no playbook | 2 | 200
+Optics__fiber_wdm_channel_power_allocation | growth with playbook | 0 | 227
+Optics__fiber_wdm_channel_power_allocation | growth with playbook | 1 | 240
+Optics__fiber_wdm_channel_power_allocation | growth with playbook | 2 | 250
+QuantumComputing__task_01_routing_qftentangled | base only | 0 | 60
+QuantumComputing__task_01_routing_qftentangled | base only | 1 | 60
+QuantumComputing__task_01_routing_qftentangled | base only | 2 | 60
+QuantumComputing__task_01_routing_qftentangled | growth no playbook | 0 | 157
+QuantumComputing__task_01_routing_qftentangled | growth no playbook | 1 | 180
+QuantumComputing__task_01_routing_qftentangled | growth no playbook | 2 | 190
+QuantumComputing__task_01_routing_qftentangled | growth with playbook | 0 | 229
+QuantumComputing__task_01_routing_qftentangled | growth with playbook | 1 | 240
+QuantumComputing__task_01_routing_qftentangled | growth with playbook | 2 | 240
+Robotics__UAVInspectionCoverageWithWind | base only | 0 | 60
+Robotics__UAVInspectionCoverageWithWind | base only | 1 | 60
+Robotics__UAVInspectionCoverageWithWind | base only | 2 | 60
+Robotics__UAVInspectionCoverageWithWind | growth no playbook | 0 | 190
+Robotics__UAVInspectionCoverageWithWind | growth no playbook | 1 | 180
+Robotics__UAVInspectionCoverageWithWind | growth no playbook | 2 | 180
+Robotics__UAVInspectionCoverageWithWind | growth with playbook | 0 | 241
+Robotics__UAVInspectionCoverageWithWind | growth with playbook | 1 | 250
+Robotics__UAVInspectionCoverageWithWind | growth with playbook | 2 | 231

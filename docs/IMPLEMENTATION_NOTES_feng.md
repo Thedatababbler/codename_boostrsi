@@ -267,3 +267,14 @@ used the no-tool chain harness with 100 evaluations; so the 12 runs are new.
 Inventory analysis (re-evaluation of the saved 0.960 candidate, no model call, run): cost score 0.927, service score
 1.0 (fill rate 0.978), cadence score 1.0 (4.06 orders vs 8.0); the evaluator's maximum is 1.0, so 0.960 is the best
 seen, not the maximum: a score of 1.0 needs about 1.7% lower expected cost (<= 2549 vs 2590) at a fill rate >= 0.975.
+
+## F11. Selection-only control arm (user 2026-12-27; code ready, runs after the NewtonBench pre-check is reported)
+
+feng/sa/selonly.py: a stage-2 growth run (10 base steps, 5 rounds of 4 arms x 10 steps from the same state, main line
+continued by one arm, the best program of any arm adopted, 60 main-line steps) in which all 4 arms are the unchanged
+base graph; no planner, candidates or playbook. The kept arm is the one with the best score in the round (ties:
+control, then cand1..cand3). Seed tags and arm labels are those of the growth runs without playbook, so every arm uses
+the sampling seeds of the corresponding growth arm. Formal evaluations per run: 210 (10 + 5 x 4 x 10).
+Formal evaluations of the existing runs (one per step record over all arms; docs/feng_results/evaluations_per_run.txt,
+run): base only 60; growth without playbook 140-210 (an arm that stops early, e.g. voided, has fewer steps); growth
+with playbook 227-260 (a round with a playbook candidate runs 5 arms).
