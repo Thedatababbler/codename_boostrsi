@@ -98,3 +98,25 @@ The H200 gpt-oss service runs the Frontier-Eng base-graph-only arm first (tau-sa
 replication harness unchanged), then the NewtonBench pre-check. An A100 service is also queued; if it starts first it
 takes the pre-check only (claim directory runs/newton/precheck.claim), and the H200 service then runs the base-only
 arm alone. Only one of the two serve jobs is expected to run the pre-check.
+Outcome (run): the A100 service failed at start-up (vLLM MoE library, see N10); the H200 service ran the base-only arm
+(12 runs, 6.7 h), then the pre-check, whose 144 runs all failed in 16 min because the endpoint file was split on commas
+only (fixed 2026-12-27, test added); the pre-check is queued again on H200.
+
+## N9. Plan for the later stages (user 2026-12-27; recorded only, nothing started)
+
+From the start, every growth arm in stages 1-3 gets two reference arms on the same seeds:
+- base-graph-only: the base graph for the same number of main-line steps, no rounds, planner, candidates or playbook;
+- "base graph run K times, best kept": K independent base-graph runs, the best final score kept, with K chosen so
+  that the arm's total tokens match the growth arm's (K fixed per stage from the growth arm's measured tokens).
+Reason (Frontier-Eng inventory analysis, 2026-12-27, run): a growth run there spent 140-260 formal evaluations over
+all its arms against 60 for a base-only run, and much of its gain came from control arms (the unchanged base graph)
+picked as the best of 4 arms; a budget-matched best-of-K reference separates that from real graph changes.
+
+## N10. gpt-oss-120b on the aisc A100 nodes (2026-12-27)
+
+The vLLM 0.19.0 environment that served Qwen3-14B on 4 A100s (same aisc partition, same nodes, driver 565) fails for
+gpt-oss-120b at engine start: torch.ops._moe_C has no topk_softmax. Qwen3-14B is a dense model and never calls the MoE
+library, so the same environment working for tau2 says nothing about MoE. No vLLM release ships a CUDA 12.6 wheel
+(the newest CUDA version driver 565 runs) that also supports gpt-oss (0.10.0 is the last cu126 wheel), so one CPU
+build of vLLM 0.19.0 from source against CUDA 12.6 / torch 2.10.0+cu126 for sm80 was started as a backup (one
+attempt, user 2026-12-27), plus a 20-minute A100 probe that loads the library to read its real load error.
