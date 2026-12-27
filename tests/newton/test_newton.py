@@ -133,3 +133,11 @@ def test_evaluation_makes_no_judge_or_network_call():
     assert r["rmsle"] is not None and r["rmsle"] == r["rmsle"]
     src = open(Path(A.__file__).with_name("evalproc.py")).read()
     assert "socket.socket.connect = _no_network" in src
+
+
+def test_precheck_endpoint_file_with_newlines(tmp_path):
+    from newton.precheck import parse_endpoints
+    f = tmp_path / "ep.txt"
+    f.write_text("http://a:1/v1\nhttp://b:2/v1\n")
+    assert parse_endpoints(str(f)) == ["http://a:1/v1", "http://b:2/v1"]
+    assert parse_endpoints("http://a:1/v1,http://b:2/v1") == ["http://a:1/v1", "http://b:2/v1"]

@@ -24,6 +24,14 @@ from newton.agent import Run, base_graph  # noqa: E402
 SEEDS = [11, 22, 33]
 
 
+def parse_endpoints(e: str) -> list[str]:
+    """A file (one endpoint per line, as the serve job writes it) or a comma-separated list. (Fix 2026-12-27: the
+    first pre-check split the file on commas only and sent every request to 'a\\nb', so all 144 runs failed.)"""
+    import re
+    text = open(e).read() if Path(e).exists() else e
+    return [x for x in re.split(r"[,\s]+", text) if x]
+
+
 def main(argv=None):
     from feng.sa.llm import ToolLLM
     ap = argparse.ArgumentParser()
@@ -34,7 +42,7 @@ def main(argv=None):
     ap.add_argument("--parts", default="code,nointerp")
     args = ap.parse_args(argv)
     e = args.endpoints
-    bases = [x for x in (open(e).read().strip() if Path(e).exists() else e).split(",") if x]
+    bases = parse_endpoints(e)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     llm = ToolLLM(bases, log_path=out / "calls.jsonl")
