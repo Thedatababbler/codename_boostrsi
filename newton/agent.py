@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PY_TIMEOUT = 60
 EVAL_TIMEOUT = 300
 MAX_TOOL_CALLS_HARD = 30
+NUDGES = 2          # reminders after a reply that ends a final skill without a law (fix 2026-12-28)
 FEW_EXPERIMENTS = 3            # symptom few_experiments: fewer experiment calls than this
 NARROW_DECADES = 1.0           # symptom narrow_variable: a positive input spans less than this many decades
 OWN_ERR_HIGH = 0.05            # symptom own_error_high: RMSLE of the law on the agent's own scalar measurements
@@ -90,6 +91,8 @@ TOOL_SPECS = {
 }
 AGENT_TOOLS = set(TOOL_SPECS)
 
+NUDGE_TEXT = ("Your last reply contained no <final_law> block. If you need more data, continue with the tools; "
+              "otherwise give your final law now, inside <final_law> ... </final_law>.")
 FINAL_PROMPT = ("**IMPORTANT:**\nYou have used all your experiment turns. Please submit your final law now using the "
                 "<final_law> tag. Besides, remember that the function signature should be {sig}. All other variables "
                 "needed to be defined inside the function. No comments are allowed inside the function.")
@@ -219,10 +222,12 @@ class Run:
         self.python_calls: list[str] = []
         self.counts = {"run_experiment": 0, "python": 0, "notes_write": 0, "notes_read": 0, "history": 0}
         self.tool_calls = {"agent": {}, "program": {}}
-        self.tokens = {"prompt": 0, "completion": 0}
+        self.events: list[dict] = []
+        self.empty_replies: list[dict] = []
+        self.transcripts: list[dict] = []   # the skill conversations (task text, tool results, replies) for reading failures
         self.model_calls = 0
         self.check_verdicts: dict = {}
-        self.events: list[dict] = []
+        self.tokens = {"prompt": 0, "completion": 0}
         self.lock = threading.Lock()
         self.n_tools = 0
 
@@ -364,7 +369,8 @@ class Run:
         tools = specs if specs and max_calls > 0 else None
         used, exp0, py0 = 0, self.counts["run_experiment"], self.counts["python"]
         final, final_mode = "", "no_tools_needed"
-        for _ in range(MAX_TOOL_CALLS_HARD + 2):
+        nudges = 0
+        for _ in range(MAX_TOOL_CALLS_HARD + 2 + NUDGES):
             try:
                 r = self._chat(node, msgs, tools)
             except RuntimeError as e:
@@ -377,6 +383,18 @@ class Run:
                 break
             if not r["tool_calls"] or tools is None:
                 final, final_mode = r["content"], "answered"
+                # Fix 2026-12-28: in the first pre-check 139 of 143 runs ended with an EMPTY reply (no tool call, no
+                # text) and so no law. A reply without a law ends a "final" skill only after NUDGES reminders; then
+                # the M6 final request follows. The reminder adds no information about the task.
+                if p.get("output", "final") == "final" and not extract_law(final) and tools is not None:
+                    self.empty_replies.append({"node": node.id, "content_chars": len(final or ""),
+                                               "reasoning_tail": (r.get("reasoning") or "")[-400:]})
+                    if nudges < NUDGES:
+                        nudges += 1
+                        msgs.append({"role": "assistant", "content": final or ""})
+                        msgs.append({"role": "user", "content": NUDGE_TEXT})
+                        continue
+                    final_mode = "no_law_after_nudges"
                 break
             msgs.append({"role": "assistant", "content": r["content"] or None, "tool_calls": r["tool_calls"]})
             for tc in r["tool_calls"]:
@@ -384,6 +402,10 @@ class Run:
                 try:
                     args = json.loads(tc.get("function", {}).get("arguments") or "{}")
                 except json.JSONDecodeError:
+                    args = {}
+                if isinstance(args, list) and name == "run_experiment":   # the model passed the list itself
+                    args = {"experiments": args}
+                elif not isinstance(args, dict):
                     args = {}
                 if used >= max_calls:
                     res = "Tool-call budget of this step is used up. Give your final answer now."
@@ -420,6 +442,7 @@ class Run:
                 r = self._chat(node, msgs, None)
                 final, final_mode = r["content"], "no_tools"
         self.events.append({"node": node.id, "tool_calls": used, "final_mode": final_mode})
+        self.transcripts.append({"node": node.id, "messages": msgs, "final": final})
         out = p.get("output", "final")
         if out == "final":
             self.state["final_text"] = final
@@ -467,7 +490,7 @@ class Run:
                "categories": cats, "experiments_used": self.counts["run_experiment"],
                "input_sets": sum(len(e["inputs"]) for e in self.experiments), "python_calls": self.counts["python"],
                "tool_calls": self.tool_calls, "tokens": dict(self.tokens), "model_calls": self.model_calls,
-               "events": self.events, "pass_end": end, "trace": trace, "wall_s": round(time.time() - t0, 1),
+               "events": self.events, "empty_replies": self.empty_replies, "pass_end": end, "trace": trace, "wall_s": round(time.time() - t0, 1),
                "eval_s": ev.get("seconds"), "check_verdicts": self.check_verdicts}
         with self.lock, open(self.out / "runs.jsonl", "a") as f:
             f.write(json.dumps(rec, default=str) + "\n")
@@ -475,6 +498,8 @@ class Run:
             f.write(self.state.get("final_text") or "")
         with open(self.out / f"{self.label}_experiments.json", "w") as f:
             json.dump({"experiments": self.experiments, "python": self.python_calls}, f, default=str)
+        with open(self.out / f"{self.label}_transcript.json", "w") as f:
+            json.dump(self.transcripts, f, default=str)
         return rec
 
 

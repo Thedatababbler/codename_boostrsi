@@ -141,3 +141,22 @@ def test_precheck_endpoint_file_with_newlines(tmp_path):
     f.write_text("http://a:1/v1\nhttp://b:2/v1\n")
     assert parse_endpoints(str(f)) == ["http://a:1/v1", "http://b:2/v1"]
     assert parse_endpoints("http://a:1/v1,http://b:2/v1") == ["http://a:1/v1", "http://b:2/v1"]
+
+
+def test_empty_reply_is_nudged_then_law_taken(tmp_path):
+    """Fix 2026-12-28: a final skill that stops with an empty reply is reminded (no task information added)."""
+    from newton import agent as A
+
+    class LLM:
+        def __init__(self):
+            self.n = 0
+
+        def chat(self, msgs, tools=None, **k):
+            self.n += 1
+            if self.n == 1:
+                return {"content": "", "tool_calls": [], "usage": {}, "reasoning": "thinking"}
+            assert msgs[-1]["content"] == A.NUDGE_TEXT
+            return {"content": LAW, "tool_calls": [], "usage": {}}
+    r = Run(A.base_graph(True), "m0_gravity/easy/vanilla_equation/v0", 1, LLM(), tmp_path, label="t").run()
+    assert r["submitted"] and r["empty_replies"] and r["empty_replies"][0]["content_chars"] == 0
+    assert (tmp_path / "t_transcript.json").exists()
