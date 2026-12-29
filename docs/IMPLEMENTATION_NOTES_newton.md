@@ -135,3 +135,14 @@ aisct nodes, which run driver 565 like the other EL8 nodes; the H200 nodes are E
 driver or CUDA version. The first build job (CUDA 12.6) never started (its log path was on RDS, the node had no RDS).
 It was replaced by one build of vLLM 0.19.0 from source on an EL8 node: CUDA 12.8, torch 2.10.0+cu128, GCC 12.3
 (easybuild GCCcore; its libstdc++ must be on LD_LIBRARY_PATH when serving), sm80 only, env on scratch.
+That build failed after 21 min while compiling the CUDA kernels; the script kept only the last 40 lines, so the root
+error is lost (my mistake). Not retried (one attempt).
+Route taken instead (user 2026-12-29): vLLM 0.11.0 (wheel tagged manylinux1, supports gpt-oss; torch 2.8.0+cu128),
+installed with uv into /scratch/.../envs/vllm-0.11.0, no compile. Its _moe_C.abi3.so still needs exactly one symbol
+from glibc 2.29, log2@GLIBC_2.29 (the 0.19.0 wheel too). Patch (deviation, our env copy only, original kept as
+_moe_C.abi3.so.orig): patchelf --clear-symbol-version log2, and the GLIBC_2.29 version need marked weak
+(runs/slurm/patch_moe_weak.py), so log2 binds to EL8 libm's log2 (the same function). After the patch the library
+loads on an EL8 node and torch.ops._moe_C.topk_softmax exists (run). NewtonBench therefore serves gpt-oss-120b with
+vLLM 0.11.0 on 2 A100 (tensor parallel 2), not 0.19.0 as Frontier-Eng; same weights, server flags and sampling
+settings. All later NewtonBench stages must use the same engine version and GPU type. If the A100 test fails, the
+agent model is switched to a dense Qwen model (user 2026-12-29).
