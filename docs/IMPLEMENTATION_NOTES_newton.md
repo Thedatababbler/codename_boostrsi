@@ -146,3 +146,29 @@ loads on an EL8 node and torch.ops._moe_C.topk_softmax exists (run). NewtonBench
 vLLM 0.11.0 on 2 A100 (tensor parallel 2), not 0.19.0 as Frontier-Eng; same weights, server flags and sampling
 settings. All later NewtonBench stages must use the same engine version and GPU type. If the A100 test fails, the
 agent model is switched to a dense Qwen model (user 2026-12-29).
+
+## N12. Pre-check run 2 (gpt-oss-120b) and the switch to Qwen3.5-27B with SGLang (2026-12-29)
+
+Pre-check run 2 (H200, vLLM 0.19.0, gpt-oss-120b, 38 min, 144 runs, 0 errors) (run): with interpreter mean s 0.138,
+submitted 18.5%; without 0.020, submitted 5.6%. Not usable: in 119 of the 122 runs without a submission all three
+final replies (normal stop, after the two reminders, and the tools-disabled request) had EMPTY content while the
+reasoning (median 1,756 tokens) ended with the law worked out ("Thus law: P = k*A*delta_T/d^2 ... Provide final
+function."). Inferred cause: gpt-oss writes its answer in the Harmony "final" channel; vLLM's parser for gpt-oss
+returned the whole generation as reasoning and nothing as content when the model ended without a clean switch to the
+final channel. Tool calls (1,288) came back fine. Archived in runs/newton/precheck_run2_gptoss_empty_content.
+A100 attempt with vLLM 0.11.0 also failed (an incompatible newer transformers was installed with it).
+
+User decision 2026-12-29: no gpt-oss and no vLLM for NewtonBench; use Qwen3.5 (or Qwen4).
+- Model: Qwen/Qwen3.5-27B (dense, 27.8B, bf16, revision 81a287ca...), on scratch. Qwen4 has only a 35B-A3B MoE
+  release; the dense 27B was chosen so it serves on A100 without any MoE kernel. Thinking mode on (the default).
+- Engine: SGLang 0.5.9 (torch 2.9.1+cu128, transformers 4.57.1, sgl-kernel 0.3.21), env /scratch/.../envs/sglang.
+  Flags from the model card: --reasoning-parser qwen3 --tool-call-parser qwen3_coder; context 131072; tensor
+  parallel = GPUs of the job; --random-seed 0.
+- Sampling: model card, thinking mode for general tasks: temperature 1.0, top_p 0.95, top_k 20, min_p 0,
+  presence_penalty 1.5, repetition_penalty 1.0; max_tokens 32768 per call (newton/llm_config.py). A node's
+  reasoning_effort is dropped (not a Qwen setting).
+- Client: feng/sa/llm.py ToolLLM takes model and sampling as arguments; defaults stay gpt-oss for Frontier-Eng.
+- Server, unit tests, a smoke test (one tool call and one text answer with <final_law>) and the pre-check run in one
+  GPU job (slurm/newton_qwen_precheck.sbatch), because the CPU queue was full until 12-31. Two copies queued
+  (2 A100 aisc, 1 H200 aiscii); the first to start takes a lock and cancels the other.
+- Consequence: NewtonBench and Frontier-Eng no longer use the same model.

@@ -1,0 +1,51 @@
+#!/bin/bash
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=200G
+# NewtonBench pre-check with Qwen3.5-27B on SGLang (user 2026-12-29). Server, unit tests, one tool-call smoke test and
+# the pre-check run inside this one GPU job (the CPU queue was full). Two copies may be queued (A100 and H200): the first
+# to start takes the lock runs/newton/qwen_lock and cancels the other; a copy that finds the lock taken exits.
+set -uo pipefail
+N=/mnt/rds/VipinRDS/VipinRDS/users/yxs1432/projects/boostrsi-wt-newton; cd $N
+mkdir runs/newton/qwen_lock 2>/dev/null || { echo "lock taken: another copy runs the pre-check"; exit 0; }
+echo $SLURM_JOB_ID > runs/newton/qwen_lock/job
+for j in $(cat runs/newton/qwen_jobs.txt); do [ "$j" != "$SLURM_JOB_ID" ] && scancel $j 2>/dev/null && echo "cancelled $j"; done
+S=/scratch/pioneer/users/yxs1432; E=$S/envs/sglang; PY=/mnt/rds/VipinRDS/VipinRDS/users/yxs1432/envs/newtonbench/bin/python
+export HF_HUB_CACHE=$S/models/hub HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_TOKEN=
+MODEL=$(ls -d $HF_HUB_CACHE/models--Qwen--Qwen3.5-27B/snapshots/*/ | head -1)
+IFS=, read -ra G <<< "$CUDA_VISIBLE_DEVICES"; NG=${#G[@]}
+OUT=$N/runs/slurm/job-$SLURM_JOB_ID; mkdir -p $OUT; PORT=$((21000 + (SLURM_JOB_ID % 2000) * 4))
+nvidia-smi -i "$CUDA_VISIBLE_DEVICES" --query-gpu=index,name,memory.total,driver_version --format=csv,noheader | tee $OUT/gpus.txt
+echo "== unit tests"; $PY -m pytest -q -p no:cacheprovider tests/newton 2>&1 | tail -3
+ARGS=(--model-path "$MODEL" --served-model-name qwen3.5-27b --host 127.0.0.1 --port $PORT --tp-size $NG
+      --context-length 131072 --mem-fraction-static 0.85 --reasoning-parser qwen3 --tool-call-parser qwen3_coder
+      --random-seed 0)
+echo "sglang $($E/bin/python -c 'import sglang; print(sglang.__version__)') ${ARGS[*]}" | tee $OUT/server_config.txt
+PATH=$E/bin:$PATH $E/bin/python -m sglang.launch_server "${ARGS[@]}" > $OUT/sglang.log 2>&1 &
+PID=$!; trap 'kill $PID 2>/dev/null; wait 2>/dev/null' EXIT
+for i in $(seq 1 120); do curl -sf http://127.0.0.1:$PORT/v1/models >/dev/null && break
+  kill -0 $PID 2>/dev/null || { echo "server exited during start-up"; grep -iE "error|Error" $OUT/sglang.log | tail -15; exit 3; }; sleep 15; done
+U=http://127.0.0.1:$PORT/v1; echo "$(date) server ready $U"; echo $U > runs/newton/qwen_endpoint.txt
+echo "== smoke test (tool call, then a text answer)"
+$PY - $U > runs/newton/qwen_smoke.json <<'PY'
+import json, sys, time
+sys.path.insert(0, ".")
+from newton.llm_config import make_llm
+llm = make_llm([sys.argv[1]])
+tool = {"type": "function", "function": {"name": "run_experiment", "description": "Run experiments.",
+        "parameters": {"type": "object", "properties": {"experiments": {"type": "array", "items": {"type": "object"}}},
+                       "required": ["experiments"]}}}
+r1 = llm.chat([{"role": "user", "content": "Call run_experiment once with the single experiment {\"x\": 2}."}],
+              tools=[tool], seed=1, max_tokens=4096)
+r2 = llm.chat([{"role": "user", "content": "Reply with <final_law>def f(x): return 2*x</final_law> and nothing else."}],
+              seed=2, max_tokens=4096)
+print(json.dumps({"tool_call": [c["function"] for c in r1["tool_calls"]], "finish1": r1["finish_reason"],
+                  "content2": r2["content"][:200], "reasoning2_chars": len(r2["reasoning"]), "usage1": r1["usage"]}))
+PY
+cat runs/newton/qwen_smoke.json
+grep -q '"run_experiment"' runs/newton/qwen_smoke.json && grep -q 'final_law' runs/newton/qwen_smoke.json \
+  || { echo "SMOKE TEST FAILED"; exit 4; }
+echo "== pre-check"
+$PY -m newton.precheck --endpoints $U --out runs/newton/precheck --parallel 16
+rc=$?; echo "$(date) pre-check exit $rc"
+rsync -a $N/runs/newton/ /mnt/rds/VipinRDS/VipinRDS/users/yxs1432/projects/boostrsi/runs/newton_copy/
+exit $rc

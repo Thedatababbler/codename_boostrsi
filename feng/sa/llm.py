@@ -18,7 +18,14 @@ from feng.llm import MODEL, SAMPLING
 
 
 class ToolLLM:
-    def __init__(self, bases: list[str], log_path=None):
+    def __init__(self, bases: list[str], log_path=None, model: str | None = None, sampling: dict | None = None,
+                 reasoning_effort_ok: bool = True):
+        """model / sampling: defaults are Frontier-Eng's gpt-oss settings (unchanged); NewtonBench passes Qwen3.5's
+        (newton/llm_config.py, 2026-12-29). reasoning_effort_ok=False drops a node's reasoning_effort (not a Qwen
+        setting)."""
+        self.model = model or MODEL
+        self.sampling = dict(SAMPLING if sampling is None else sampling)
+        self.reasoning_effort_ok = reasoning_effort_ok
         self.bases = [b.rstrip("/") for b in bases]
         self.rr = itertools.cycle(range(len(self.bases)))
         self.lock = threading.Lock()
@@ -26,10 +33,10 @@ class ToolLLM:
 
     def chat(self, messages, tools=None, seed=0, role="agent", temperature=None, reasoning_effort=None,
              max_tokens=None, tag="", tool_choice="auto") -> dict:
-        body = {"model": MODEL, "messages": messages, **SAMPLING}
+        body = {"model": self.model, "messages": messages, **self.sampling}
         if temperature is not None:
             body["temperature"] = float(temperature)
-        if reasoning_effort:
+        if reasoning_effort and self.reasoning_effort_ok:
             body["reasoning_effort"] = reasoning_effort
         if max_tokens:
             body["max_tokens"] = int(max_tokens)

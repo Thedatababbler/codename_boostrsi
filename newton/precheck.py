@@ -45,7 +45,8 @@ def main(argv=None):
     bases = parse_endpoints(e)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    llm = ToolLLM(bases, log_path=out / "calls.jsonl")
+    from newton.llm_config import make_llm
+    llm = make_llm(bases, log_path=out / "calls.jsonl")
     tasks = S.precheck_tasks()[: args.max_tasks]
     json.dump({"tasks": tasks, "seeds": SEEDS, "nointerp_seed": SEEDS[0], "endpoints": len(bases),
                "graph_code": base_graph(True).to_json(), "graph_nointerp": base_graph(False).to_json()},
