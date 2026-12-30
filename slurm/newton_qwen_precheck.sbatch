@@ -11,6 +11,14 @@ echo $SLURM_JOB_ID > runs/newton/qwen_lock/job
 for j in $(cat runs/newton/qwen_jobs.txt); do [ "$j" != "$SLURM_JOB_ID" ] && scancel $j 2>/dev/null && echo "cancelled $j"; done
 S=/scratch/pioneer/users/yxs1432; E=$S/envs/sglang; PY=/mnt/rds/VipinRDS/VipinRDS/users/yxs1432/envs/newtonbench/bin/python
 export HF_HUB_CACHE=$S/models/hub HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_TOKEN=
+# Toolchain for JIT kernels (flashinfer, triton): CUDA 12.8 and GCC 12.3 (EL8 system gcc 8.5 is too old).
+C=/usr/local/easybuild_allnodes/software/CUDA/12.8.0; G=/usr/local/easybuild_allnodes/software/GCCcore/12.3.0
+export CUDA_HOME=$C PATH=$E/bin:$C/bin:$G/bin:$PATH LD_LIBRARY_PATH=$G/lib64:${LD_LIBRARY_PATH:-}
+# Per-job caches on scratch: the home-directory caches (~/.triton, ~/.cache) hold modules built on the EL9 H200 nodes,
+# which cannot load on these EL8 nodes ("Triton cache error: compiled module cuda_utils.so could not be loaded").
+CACHE=$S/cache/job-$SLURM_JOB_ID; mkdir -p $CACHE
+export XDG_CACHE_HOME=$CACHE TRITON_CACHE_DIR=$CACHE/triton TORCHINDUCTOR_CACHE_DIR=$CACHE/inductor \
+       FLASHINFER_WORKSPACE_BASE=$CACHE/flashinfer
 MODEL=$(ls -d $HF_HUB_CACHE/models--Qwen--Qwen3.5-27B/snapshots/*/ | head -1)
 IFS=, read -ra G <<< "$CUDA_VISIBLE_DEVICES"; NG=${#G[@]}
 OUT=$N/runs/slurm/job-$SLURM_JOB_ID; mkdir -p $OUT; PORT=$((21000 + (SLURM_JOB_ID % 2000) * 4))
@@ -20,14 +28,25 @@ $E/bin/python -c "import torch,sys; sys.exit(0 if torch.backends.cudnn.version()
 echo "cuDNN $($E/bin/python -c 'import torch; print(torch.backends.cudnn.version())')"
 nvidia-smi -i "$CUDA_VISIBLE_DEVICES" --query-gpu=index,name,memory.total,driver_version --format=csv,noheader | tee $OUT/gpus.txt
 echo "== unit tests"; $PY -m pytest -q -p no:cacheprovider tests/newton 2>&1 | tail -3
-ARGS=(--model-path "$MODEL" --served-model-name qwen3.5-27b --host 127.0.0.1 --port $PORT --tp-size $NG
+BASE=(--model-path "$MODEL" --served-model-name qwen3.5-27b --host 127.0.0.1 --port $PORT --tp-size $NG
       --context-length 131072 --mem-fraction-static 0.85 --reasoning-parser qwen3 --tool-call-parser qwen3_coder
       --random-seed 0)
-echo "sglang $($E/bin/python -c 'import sglang; print(sglang.__version__)') ${ARGS[*]}" | tee $OUT/server_config.txt
-PATH=$E/bin:$PATH $E/bin/python -m sglang.launch_server "${ARGS[@]}" > $OUT/sglang.log 2>&1 &
-PID=$!; trap 'kill $PID 2>/dev/null; wait 2>/dev/null' EXIT
-for i in $(seq 1 120); do curl -sf http://127.0.0.1:$PORT/v1/models >/dev/null && break
-  kill -0 $PID 2>/dev/null || { echo "server exited during start-up"; grep -iE "error|Error" $OUT/sglang.log | tail -15; exit 3; }; sleep 15; done
+# Start-up configurations tried in order; the first that serves is used and recorded.
+CONFIGS=("" "--attention-backend triton" "--attention-backend triton --disable-cuda-graph")
+OK=
+for k in 0 1 2; do
+  X=${CONFIGS[$k]}
+  echo "sglang $($E/bin/python -c 'import sglang; print(sglang.__version__)') ${BASE[*]} $X" | tee $OUT/server_config.txt
+  $E/bin/python -m sglang.launch_server "${BASE[@]}" $X > $OUT/sglang-$k.log 2>&1 &
+  PID=$!; trap 'kill $PID 2>/dev/null; wait 2>/dev/null' EXIT
+  for i in $(seq 1 120); do
+    curl -sf http://127.0.0.1:$PORT/v1/models >/dev/null && { OK=1; break; }
+    kill -0 $PID 2>/dev/null || break; sleep 15; done
+  [ -n "$OK" ] && break
+  echo "configuration $k failed:"; grep -iE "Error|error" $OUT/sglang-$k.log | tail -8 | cut -c1-300
+  kill $PID 2>/dev/null; wait $PID 2>/dev/null; sleep 10
+done
+[ -n "$OK" ] || { echo "no server configuration started"; exit 3; }
 U=http://127.0.0.1:$PORT/v1; echo "$(date) server ready $U"; echo $U > runs/newton/qwen_endpoint.txt
 echo "== smoke test (tool call, then a text answer)"
 $PY - $U > runs/newton/qwen_smoke.json <<'PY'
