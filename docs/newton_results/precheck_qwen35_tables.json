@@ -1,0 +1,2000 @@
+{
+ "n_runs": {
+  "code": 106,
+  "nointerp": 35,
+  "errors": 3
+ },
+ "code": {
+  "mean_s": 0.8590190048200458,
+  "share_s0": 0.02830188679245283,
+  "share_submitted": 0.9811320754716981,
+  "per_difficulty": {
+   "easy": 0.9988030086528474,
+   "hard": 0.7097169930834615,
+   "medium": 0.872802784487731
+  },
+  "per_domain": {
+   "m0_gravity": 0.8304152063856297,
+   "m10_be_distribution": 0.760483383216418,
+   "m11_heat_transfer": 0.9877423013349083,
+   "m1_coulomb_force": 0.8080202386697786,
+   "m2_magnetic_force": 0.9081133382571692,
+   "m3_fourier_law": 1.0,
+   "m4_snell_law": 0.9999999999999992,
+   "m5_radioactive_decay": 0.9038362522417633,
+   "m6_underdamped_harmonic": 0.9993969883047377,
+   "m7_malus_law": 0.6929657921968624,
+   "m8_sound_speed": 0.9664294455540176,
+   "m9_hooke_law": 0.4607844999952035
+  },
+  "tokens_per_run": 279993.5,
+  "completion_tokens_per_run": 14152.16037735849,
+  "model_calls_per_run": 16.67924528301887,
+  "agent_tool_calls_per_run": 12.339622641509434,
+  "experiments_per_run": 3.8867924528301887,
+  "input_sets_per_run": 17.40566037735849,
+  "python_calls_per_run": 8.150943396226415,
+  "wall_s_per_run": 588.3452830188679,
+  "symptom_share": {
+   "invalid_expression": 0.018867924528301886,
+   "no_submission": 0.018867924528301886,
+   "few_experiments": 0.25471698113207547,
+   "narrow_variable": 0.6886792452830188,
+   "confound_not_isolated": 0.39622641509433965,
+   "own_error_high": 0.1509433962264151,
+   "single_hypothesis": 0.41509433962264153
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.047619047619047616,
+   "no_submission": 0.09523809523809523,
+   "few_experiments": 0.047619047619047616,
+   "narrow_variable": 0.5238095238095238,
+   "confound_not_isolated": 0.19047619047619047,
+   "own_error_high": 0.3333333333333333,
+   "single_hypothesis": 0.09523809523809523
+  },
+  "final_modes": {
+   "answered": 103,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "nointerp": {
+  "mean_s": 0.8327135124595995,
+  "share_s0": 0.08571428571428572,
+  "share_submitted": 0.9142857142857143,
+  "per_difficulty": {
+   "easy": 0.999765105690633,
+   "hard": 0.705692170960183,
+   "medium": 0.7890441469341988
+  },
+  "per_domain": {
+   "m0_gravity": 0.999984548612586,
+   "m10_be_distribution": 0.9651139158136536,
+   "m11_heat_transfer": 0.999059922368323,
+   "m1_coulomb_force": 0.6524008799861313,
+   "m2_magnetic_force": 0.9997134731869667,
+   "m3_fourier_law": 0.9999999999999997,
+   "m4_snell_law": 0.6666666666666657,
+   "m5_radioactive_decay": 0.9673435584926389,
+   "m6_underdamped_harmonic": 0.6659832797028145,
+   "m7_malus_law": 0.9999999999999997,
+   "m8_sound_speed": 0.6664711885708726,
+   "m9_hooke_law": 0.45470139812555455
+  },
+  "tokens_per_run": 97598.97142857143,
+  "completion_tokens_per_run": 18585.257142857143,
+  "model_calls_per_run": 9.228571428571428,
+  "agent_tool_calls_per_run": 6.514285714285714,
+  "experiments_per_run": 5.828571428571428,
+  "input_sets_per_run": 21.4,
+  "python_calls_per_run": 0.0,
+  "wall_s_per_run": 547.8714285714286,
+  "symptom_share": {
+   "invalid_expression": 0.02857142857142857,
+   "no_submission": 0.08571428571428572,
+   "few_experiments": 0.02857142857142857,
+   "narrow_variable": 0.6285714285714286,
+   "confound_not_isolated": 0.4,
+   "own_error_high": 0.17142857142857143,
+   "single_hypothesis": 0.0
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.14285714285714285,
+   "no_submission": 0.42857142857142855,
+   "few_experiments": 0.0,
+   "narrow_variable": 0.5714285714285714,
+   "confound_not_isolated": 0.42857142857142855,
+   "own_error_high": 0.2857142857142857,
+   "single_hypothesis": 0.0
+  },
+  "final_modes": {
+   "answered": 32,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "spread": {
+  "tasks": 36,
+  "seed_mad_mean": 0.12146944163091741,
+  "between_task_mad_of_means": 0.21978872334054994,
+  "between_task_sd_of_means": 0.23748871565676874
+ },
+ "gpu_hours": 1.75,
+ "runs_per_gpu_hour": 80.57142857142857
+}
+{
+ "n_runs": {
+  "code": 106,
+  "nointerp": 35,
+  "errors": 3
+ },
+ "code": {
+  "mean_s": 0.8590190048200458,
+  "share_s0": 0.02830188679245283,
+  "share_submitted": 0.9811320754716981,
+  "per_difficulty": {
+   "easy": 0.9988030086528474,
+   "hard": 0.7097169930834615,
+   "medium": 0.872802784487731
+  },
+  "per_domain": {
+   "m0_gravity": 0.8304152063856297,
+   "m10_be_distribution": 0.760483383216418,
+   "m11_heat_transfer": 0.9877423013349083,
+   "m1_coulomb_force": 0.8080202386697786,
+   "m2_magnetic_force": 0.9081133382571692,
+   "m3_fourier_law": 1.0,
+   "m4_snell_law": 0.9999999999999992,
+   "m5_radioactive_decay": 0.9038362522417633,
+   "m6_underdamped_harmonic": 0.9993969883047377,
+   "m7_malus_law": 0.6929657921968624,
+   "m8_sound_speed": 0.9664294455540176,
+   "m9_hooke_law": 0.4607844999952035
+  },
+  "tokens_per_run": 279993.5,
+  "completion_tokens_per_run": 14152.16037735849,
+  "model_calls_per_run": 16.67924528301887,
+  "agent_tool_calls_per_run": 12.339622641509434,
+  "experiments_per_run": 3.8867924528301887,
+  "input_sets_per_run": 17.40566037735849,
+  "python_calls_per_run": 8.150943396226415,
+  "wall_s_per_run": 588.3452830188679,
+  "symptom_share": {
+   "invalid_expression": 0.018867924528301886,
+   "no_submission": 0.018867924528301886,
+   "few_experiments": 0.25471698113207547,
+   "narrow_variable": 0.6886792452830188,
+   "confound_not_isolated": 0.39622641509433965,
+   "own_error_high": 0.1509433962264151,
+   "single_hypothesis": 0.41509433962264153
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.047619047619047616,
+   "no_submission": 0.09523809523809523,
+   "few_experiments": 0.047619047619047616,
+   "narrow_variable": 0.5238095238095238,
+   "confound_not_isolated": 0.19047619047619047,
+   "own_error_high": 0.3333333333333333,
+   "single_hypothesis": 0.09523809523809523
+  },
+  "final_modes": {
+   "answered": 103,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "nointerp": {
+  "mean_s": 0.8327135124595995,
+  "share_s0": 0.08571428571428572,
+  "share_submitted": 0.9142857142857143,
+  "per_difficulty": {
+   "easy": 0.999765105690633,
+   "hard": 0.705692170960183,
+   "medium": 0.7890441469341988
+  },
+  "per_domain": {
+   "m0_gravity": 0.999984548612586,
+   "m10_be_distribution": 0.9651139158136536,
+   "m11_heat_transfer": 0.999059922368323,
+   "m1_coulomb_force": 0.6524008799861313,
+   "m2_magnetic_force": 0.9997134731869667,
+   "m3_fourier_law": 0.9999999999999997,
+   "m4_snell_law": 0.6666666666666657,
+   "m5_radioactive_decay": 0.9673435584926389,
+   "m6_underdamped_harmonic": 0.6659832797028145,
+   "m7_malus_law": 0.9999999999999997,
+   "m8_sound_speed": 0.6664711885708726,
+   "m9_hooke_law": 0.45470139812555455
+  },
+  "tokens_per_run": 97598.97142857143,
+  "completion_tokens_per_run": 18585.257142857143,
+  "model_calls_per_run": 9.228571428571428,
+  "agent_tool_calls_per_run": 6.514285714285714,
+  "experiments_per_run": 5.828571428571428,
+  "input_sets_per_run": 21.4,
+  "python_calls_per_run": 0.0,
+  "wall_s_per_run": 547.8714285714286,
+  "symptom_share": {
+   "invalid_expression": 0.02857142857142857,
+   "no_submission": 0.08571428571428572,
+   "few_experiments": 0.02857142857142857,
+   "narrow_variable": 0.6285714285714286,
+   "confound_not_isolated": 0.4,
+   "own_error_high": 0.17142857142857143,
+   "single_hypothesis": 0.0
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.14285714285714285,
+   "no_submission": 0.42857142857142855,
+   "few_experiments": 0.0,
+   "narrow_variable": 0.5714285714285714,
+   "confound_not_isolated": 0.42857142857142855,
+   "own_error_high": 0.2857142857142857,
+   "single_hypothesis": 0.0
+  },
+  "final_modes": {
+   "answered": 32,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "spread": {
+  "tasks": 36,
+  "seed_mad_mean": 0.12146944163091741,
+  "between_task_mad_of_means": 0.21978872334054994,
+  "between_task_sd_of_means": 0.23748871565676874
+ },
+ "gpu_hours": 1.75,
+ "runs_per_gpu_hour": 80.57142857142857
+}
+{
+ "n_runs": {
+  "code": 106,
+  "nointerp": 35,
+  "errors": 3
+ },
+ "code": {
+  "mean_s": 0.8590190048200458,
+  "share_s0": 0.02830188679245283,
+  "share_submitted": 0.9811320754716981,
+  "per_difficulty": {
+   "easy": 0.9988030086528474,
+   "hard": 0.7097169930834615,
+   "medium": 0.872802784487731
+  },
+  "per_domain": {
+   "m0_gravity": 0.8304152063856297,
+   "m10_be_distribution": 0.760483383216418,
+   "m11_heat_transfer": 0.9877423013349083,
+   "m1_coulomb_force": 0.8080202386697786,
+   "m2_magnetic_force": 0.9081133382571692,
+   "m3_fourier_law": 1.0,
+   "m4_snell_law": 0.9999999999999992,
+   "m5_radioactive_decay": 0.9038362522417633,
+   "m6_underdamped_harmonic": 0.9993969883047377,
+   "m7_malus_law": 0.6929657921968624,
+   "m8_sound_speed": 0.9664294455540176,
+   "m9_hooke_law": 0.4607844999952035
+  },
+  "tokens_per_run": 279993.5,
+  "completion_tokens_per_run": 14152.16037735849,
+  "model_calls_per_run": 16.67924528301887,
+  "agent_tool_calls_per_run": 12.339622641509434,
+  "experiments_per_run": 3.8867924528301887,
+  "input_sets_per_run": 17.40566037735849,
+  "python_calls_per_run": 8.150943396226415,
+  "wall_s_per_run": 588.3452830188679,
+  "symptom_share": {
+   "invalid_expression": 0.018867924528301886,
+   "no_submission": 0.018867924528301886,
+   "few_experiments": 0.25471698113207547,
+   "narrow_variable": 0.6886792452830188,
+   "confound_not_isolated": 0.39622641509433965,
+   "own_error_high": 0.1509433962264151,
+   "single_hypothesis": 0.41509433962264153
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.047619047619047616,
+   "no_submission": 0.09523809523809523,
+   "few_experiments": 0.047619047619047616,
+   "narrow_variable": 0.5238095238095238,
+   "confound_not_isolated": 0.19047619047619047,
+   "own_error_high": 0.3333333333333333,
+   "single_hypothesis": 0.09523809523809523
+  },
+  "final_modes": {
+   "answered": 103,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "nointerp": {
+  "mean_s": 0.8327135124595995,
+  "share_s0": 0.08571428571428572,
+  "share_submitted": 0.9142857142857143,
+  "per_difficulty": {
+   "easy": 0.999765105690633,
+   "hard": 0.705692170960183,
+   "medium": 0.7890441469341988
+  },
+  "per_domain": {
+   "m0_gravity": 0.999984548612586,
+   "m10_be_distribution": 0.9651139158136536,
+   "m11_heat_transfer": 0.999059922368323,
+   "m1_coulomb_force": 0.6524008799861313,
+   "m2_magnetic_force": 0.9997134731869667,
+   "m3_fourier_law": 0.9999999999999997,
+   "m4_snell_law": 0.6666666666666657,
+   "m5_radioactive_decay": 0.9673435584926389,
+   "m6_underdamped_harmonic": 0.6659832797028145,
+   "m7_malus_law": 0.9999999999999997,
+   "m8_sound_speed": 0.6664711885708726,
+   "m9_hooke_law": 0.45470139812555455
+  },
+  "tokens_per_run": 97598.97142857143,
+  "completion_tokens_per_run": 18585.257142857143,
+  "model_calls_per_run": 9.228571428571428,
+  "agent_tool_calls_per_run": 6.514285714285714,
+  "experiments_per_run": 5.828571428571428,
+  "input_sets_per_run": 21.4,
+  "python_calls_per_run": 0.0,
+  "wall_s_per_run": 547.8714285714286,
+  "symptom_share": {
+   "invalid_expression": 0.02857142857142857,
+   "no_submission": 0.08571428571428572,
+   "few_experiments": 0.02857142857142857,
+   "narrow_variable": 0.6285714285714286,
+   "confound_not_isolated": 0.4,
+   "own_error_high": 0.17142857142857143,
+   "single_hypothesis": 0.0
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.14285714285714285,
+   "no_submission": 0.42857142857142855,
+   "few_experiments": 0.0,
+   "narrow_variable": 0.5714285714285714,
+   "confound_not_isolated": 0.42857142857142855,
+   "own_error_high": 0.2857142857142857,
+   "single_hypothesis": 0.0
+  },
+  "final_modes": {
+   "answered": 32,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "spread": {
+  "tasks": 36,
+  "seed_mad_mean": 0.12146944163091741,
+  "between_task_mad_of_means": 0.21978872334054994,
+  "between_task_sd_of_means": 0.23748871565676874
+ },
+ "gpu_hours": 1.75,
+ "runs_per_gpu_hour": 80.57142857142857
+}
+{
+ "n_runs": {
+  "code": 106,
+  "nointerp": 35,
+  "errors": 3
+ },
+ "code": {
+  "mean_s": 0.8590190048200458,
+  "share_s0": 0.02830188679245283,
+  "share_submitted": 0.9811320754716981,
+  "per_difficulty": {
+   "easy": 0.9988030086528474,
+   "hard": 0.7097169930834615,
+   "medium": 0.872802784487731
+  },
+  "per_domain": {
+   "m0_gravity": 0.8304152063856297,
+   "m10_be_distribution": 0.760483383216418,
+   "m11_heat_transfer": 0.9877423013349083,
+   "m1_coulomb_force": 0.8080202386697786,
+   "m2_magnetic_force": 0.9081133382571692,
+   "m3_fourier_law": 1.0,
+   "m4_snell_law": 0.9999999999999992,
+   "m5_radioactive_decay": 0.9038362522417633,
+   "m6_underdamped_harmonic": 0.9993969883047377,
+   "m7_malus_law": 0.6929657921968624,
+   "m8_sound_speed": 0.9664294455540176,
+   "m9_hooke_law": 0.4607844999952035
+  },
+  "tokens_per_run": 279993.5,
+  "completion_tokens_per_run": 14152.16037735849,
+  "model_calls_per_run": 16.67924528301887,
+  "agent_tool_calls_per_run": 12.339622641509434,
+  "experiments_per_run": 3.8867924528301887,
+  "input_sets_per_run": 17.40566037735849,
+  "python_calls_per_run": 8.150943396226415,
+  "wall_s_per_run": 588.3452830188679,
+  "symptom_share": {
+   "invalid_expression": 0.018867924528301886,
+   "no_submission": 0.018867924528301886,
+   "few_experiments": 0.25471698113207547,
+   "narrow_variable": 0.6886792452830188,
+   "confound_not_isolated": 0.39622641509433965,
+   "own_error_high": 0.1509433962264151,
+   "single_hypothesis": 0.41509433962264153
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.047619047619047616,
+   "no_submission": 0.09523809523809523,
+   "few_experiments": 0.047619047619047616,
+   "narrow_variable": 0.5238095238095238,
+   "confound_not_isolated": 0.19047619047619047,
+   "own_error_high": 0.3333333333333333,
+   "single_hypothesis": 0.09523809523809523
+  },
+  "final_modes": {
+   "answered": 103,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "nointerp": {
+  "mean_s": 0.8327135124595995,
+  "share_s0": 0.08571428571428572,
+  "share_submitted": 0.9142857142857143,
+  "per_difficulty": {
+   "easy": 0.999765105690633,
+   "hard": 0.705692170960183,
+   "medium": 0.7890441469341988
+  },
+  "per_domain": {
+   "m0_gravity": 0.999984548612586,
+   "m10_be_distribution": 0.9651139158136536,
+   "m11_heat_transfer": 0.999059922368323,
+   "m1_coulomb_force": 0.6524008799861313,
+   "m2_magnetic_force": 0.9997134731869667,
+   "m3_fourier_law": 0.9999999999999997,
+   "m4_snell_law": 0.6666666666666657,
+   "m5_radioactive_decay": 0.9673435584926389,
+   "m6_underdamped_harmonic": 0.6659832797028145,
+   "m7_malus_law": 0.9999999999999997,
+   "m8_sound_speed": 0.6664711885708726,
+   "m9_hooke_law": 0.45470139812555455
+  },
+  "tokens_per_run": 97598.97142857143,
+  "completion_tokens_per_run": 18585.257142857143,
+  "model_calls_per_run": 9.228571428571428,
+  "agent_tool_calls_per_run": 6.514285714285714,
+  "experiments_per_run": 5.828571428571428,
+  "input_sets_per_run": 21.4,
+  "python_calls_per_run": 0.0,
+  "wall_s_per_run": 547.8714285714286,
+  "symptom_share": {
+   "invalid_expression": 0.02857142857142857,
+   "no_submission": 0.08571428571428572,
+   "few_experiments": 0.02857142857142857,
+   "narrow_variable": 0.6285714285714286,
+   "confound_not_isolated": 0.4,
+   "own_error_high": 0.17142857142857143,
+   "single_hypothesis": 0.0
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.14285714285714285,
+   "no_submission": 0.42857142857142855,
+   "few_experiments": 0.0,
+   "narrow_variable": 0.5714285714285714,
+   "confound_not_isolated": 0.42857142857142855,
+   "own_error_high": 0.2857142857142857,
+   "single_hypothesis": 0.0
+  },
+  "final_modes": {
+   "answered": 32,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "spread": {
+  "tasks": 36,
+  "seed_mad_mean": 0.12146944163091741,
+  "between_task_mad_of_means": 0.21978872334054994,
+  "between_task_sd_of_means": 0.23748871565676874
+ },
+ "gpu_hours": 1.75,
+ "runs_per_gpu_hour": 80.57142857142857
+}
+{
+ "n_runs": {
+  "code": 106,
+  "nointerp": 35,
+  "errors": 3
+ },
+ "code": {
+  "mean_s": 0.8590190048200458,
+  "share_s0": 0.02830188679245283,
+  "share_submitted": 0.9811320754716981,
+  "per_difficulty": {
+   "easy": 0.9988030086528474,
+   "hard": 0.7097169930834615,
+   "medium": 0.872802784487731
+  },
+  "per_domain": {
+   "m0_gravity": 0.8304152063856297,
+   "m10_be_distribution": 0.760483383216418,
+   "m11_heat_transfer": 0.9877423013349083,
+   "m1_coulomb_force": 0.8080202386697786,
+   "m2_magnetic_force": 0.9081133382571692,
+   "m3_fourier_law": 1.0,
+   "m4_snell_law": 0.9999999999999992,
+   "m5_radioactive_decay": 0.9038362522417633,
+   "m6_underdamped_harmonic": 0.9993969883047377,
+   "m7_malus_law": 0.6929657921968624,
+   "m8_sound_speed": 0.9664294455540176,
+   "m9_hooke_law": 0.4607844999952035
+  },
+  "tokens_per_run": 279993.5,
+  "completion_tokens_per_run": 14152.16037735849,
+  "model_calls_per_run": 16.67924528301887,
+  "agent_tool_calls_per_run": 12.339622641509434,
+  "experiments_per_run": 3.8867924528301887,
+  "input_sets_per_run": 17.40566037735849,
+  "python_calls_per_run": 8.150943396226415,
+  "wall_s_per_run": 588.3452830188679,
+  "symptom_share": {
+   "invalid_expression": 0.018867924528301886,
+   "no_submission": 0.018867924528301886,
+   "few_experiments": 0.25471698113207547,
+   "narrow_variable": 0.6886792452830188,
+   "confound_not_isolated": 0.39622641509433965,
+   "own_error_high": 0.1509433962264151,
+   "single_hypothesis": 0.41509433962264153
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.047619047619047616,
+   "no_submission": 0.09523809523809523,
+   "few_experiments": 0.047619047619047616,
+   "narrow_variable": 0.5238095238095238,
+   "confound_not_isolated": 0.19047619047619047,
+   "own_error_high": 0.3333333333333333,
+   "single_hypothesis": 0.09523809523809523
+  },
+  "final_modes": {
+   "answered": 103,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "nointerp": {
+  "mean_s": 0.8327135124595995,
+  "share_s0": 0.08571428571428572,
+  "share_submitted": 0.9142857142857143,
+  "per_difficulty": {
+   "easy": 0.999765105690633,
+   "hard": 0.705692170960183,
+   "medium": 0.7890441469341988
+  },
+  "per_domain": {
+   "m0_gravity": 0.999984548612586,
+   "m10_be_distribution": 0.9651139158136536,
+   "m11_heat_transfer": 0.999059922368323,
+   "m1_coulomb_force": 0.6524008799861313,
+   "m2_magnetic_force": 0.9997134731869667,
+   "m3_fourier_law": 0.9999999999999997,
+   "m4_snell_law": 0.6666666666666657,
+   "m5_radioactive_decay": 0.9673435584926389,
+   "m6_underdamped_harmonic": 0.6659832797028145,
+   "m7_malus_law": 0.9999999999999997,
+   "m8_sound_speed": 0.6664711885708726,
+   "m9_hooke_law": 0.45470139812555455
+  },
+  "tokens_per_run": 97598.97142857143,
+  "completion_tokens_per_run": 18585.257142857143,
+  "model_calls_per_run": 9.228571428571428,
+  "agent_tool_calls_per_run": 6.514285714285714,
+  "experiments_per_run": 5.828571428571428,
+  "input_sets_per_run": 21.4,
+  "python_calls_per_run": 0.0,
+  "wall_s_per_run": 547.8714285714286,
+  "symptom_share": {
+   "invalid_expression": 0.02857142857142857,
+   "no_submission": 0.08571428571428572,
+   "few_experiments": 0.02857142857142857,
+   "narrow_variable": 0.6285714285714286,
+   "confound_not_isolated": 0.4,
+   "own_error_high": 0.17142857142857143,
+   "single_hypothesis": 0.0
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.14285714285714285,
+   "no_submission": 0.42857142857142855,
+   "few_experiments": 0.0,
+   "narrow_variable": 0.5714285714285714,
+   "confound_not_isolated": 0.42857142857142855,
+   "own_error_high": 0.2857142857142857,
+   "single_hypothesis": 0.0
+  },
+  "final_modes": {
+   "answered": 32,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "spread": {
+  "tasks": 36,
+  "seed_mad_mean": 0.12146944163091741,
+  "between_task_mad_of_means": 0.21978872334054994,
+  "between_task_sd_of_means": 0.23748871565676874
+ },
+ "gpu_hours": 1.75,
+ "runs_per_gpu_hour": 80.57142857142857
+}
+{
+ "n_runs": {
+  "code": 106,
+  "nointerp": 35,
+  "errors": 3
+ },
+ "code": {
+  "mean_s": 0.8590190048200458,
+  "share_s0": 0.02830188679245283,
+  "share_submitted": 0.9811320754716981,
+  "per_difficulty": {
+   "easy": 0.9988030086528474,
+   "hard": 0.7097169930834615,
+   "medium": 0.872802784487731
+  },
+  "per_domain": {
+   "m0_gravity": 0.8304152063856297,
+   "m10_be_distribution": 0.760483383216418,
+   "m11_heat_transfer": 0.9877423013349083,
+   "m1_coulomb_force": 0.8080202386697786,
+   "m2_magnetic_force": 0.9081133382571692,
+   "m3_fourier_law": 1.0,
+   "m4_snell_law": 0.9999999999999992,
+   "m5_radioactive_decay": 0.9038362522417633,
+   "m6_underdamped_harmonic": 0.9993969883047377,
+   "m7_malus_law": 0.6929657921968624,
+   "m8_sound_speed": 0.9664294455540176,
+   "m9_hooke_law": 0.4607844999952035
+  },
+  "tokens_per_run": 279993.5,
+  "completion_tokens_per_run": 14152.16037735849,
+  "model_calls_per_run": 16.67924528301887,
+  "agent_tool_calls_per_run": 12.339622641509434,
+  "experiments_per_run": 3.8867924528301887,
+  "input_sets_per_run": 17.40566037735849,
+  "python_calls_per_run": 8.150943396226415,
+  "wall_s_per_run": 588.3452830188679,
+  "symptom_share": {
+   "invalid_expression": 0.018867924528301886,
+   "no_submission": 0.018867924528301886,
+   "few_experiments": 0.25471698113207547,
+   "narrow_variable": 0.6886792452830188,
+   "confound_not_isolated": 0.39622641509433965,
+   "own_error_high": 0.1509433962264151,
+   "single_hypothesis": 0.41509433962264153
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.047619047619047616,
+   "no_submission": 0.09523809523809523,
+   "few_experiments": 0.047619047619047616,
+   "narrow_variable": 0.5238095238095238,
+   "confound_not_isolated": 0.19047619047619047,
+   "own_error_high": 0.3333333333333333,
+   "single_hypothesis": 0.09523809523809523
+  },
+  "final_modes": {
+   "answered": 103,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "nointerp": {
+  "mean_s": 0.8327135124595995,
+  "share_s0": 0.08571428571428572,
+  "share_submitted": 0.9142857142857143,
+  "per_difficulty": {
+   "easy": 0.999765105690633,
+   "hard": 0.705692170960183,
+   "medium": 0.7890441469341988
+  },
+  "per_domain": {
+   "m0_gravity": 0.999984548612586,
+   "m10_be_distribution": 0.9651139158136536,
+   "m11_heat_transfer": 0.999059922368323,
+   "m1_coulomb_force": 0.6524008799861313,
+   "m2_magnetic_force": 0.9997134731869667,
+   "m3_fourier_law": 0.9999999999999997,
+   "m4_snell_law": 0.6666666666666657,
+   "m5_radioactive_decay": 0.9673435584926389,
+   "m6_underdamped_harmonic": 0.6659832797028145,
+   "m7_malus_law": 0.9999999999999997,
+   "m8_sound_speed": 0.6664711885708726,
+   "m9_hooke_law": 0.45470139812555455
+  },
+  "tokens_per_run": 97598.97142857143,
+  "completion_tokens_per_run": 18585.257142857143,
+  "model_calls_per_run": 9.228571428571428,
+  "agent_tool_calls_per_run": 6.514285714285714,
+  "experiments_per_run": 5.828571428571428,
+  "input_sets_per_run": 21.4,
+  "python_calls_per_run": 0.0,
+  "wall_s_per_run": 547.8714285714286,
+  "symptom_share": {
+   "invalid_expression": 0.02857142857142857,
+   "no_submission": 0.08571428571428572,
+   "few_experiments": 0.02857142857142857,
+   "narrow_variable": 0.6285714285714286,
+   "confound_not_isolated": 0.4,
+   "own_error_high": 0.17142857142857143,
+   "single_hypothesis": 0.0
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.14285714285714285,
+   "no_submission": 0.42857142857142855,
+   "few_experiments": 0.0,
+   "narrow_variable": 0.5714285714285714,
+   "confound_not_isolated": 0.42857142857142855,
+   "own_error_high": 0.2857142857142857,
+   "single_hypothesis": 0.0
+  },
+  "final_modes": {
+   "answered": 32,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "spread": {
+  "tasks": 36,
+  "seed_mad_mean": 0.12146944163091741,
+  "between_task_mad_of_means": 0.21978872334054994,
+  "between_task_sd_of_means": 0.23748871565676874
+ },
+ "gpu_hours": 1.75,
+ "runs_per_gpu_hour": 80.57142857142857
+}
+{
+ "n_runs": {
+  "code": 106,
+  "nointerp": 35,
+  "errors": 3
+ },
+ "code": {
+  "mean_s": 0.8590190048200458,
+  "share_s0": 0.02830188679245283,
+  "share_submitted": 0.9811320754716981,
+  "per_difficulty": {
+   "easy": 0.9988030086528474,
+   "hard": 0.7097169930834615,
+   "medium": 0.872802784487731
+  },
+  "per_domain": {
+   "m0_gravity": 0.8304152063856297,
+   "m10_be_distribution": 0.760483383216418,
+   "m11_heat_transfer": 0.9877423013349083,
+   "m1_coulomb_force": 0.8080202386697786,
+   "m2_magnetic_force": 0.9081133382571692,
+   "m3_fourier_law": 1.0,
+   "m4_snell_law": 0.9999999999999992,
+   "m5_radioactive_decay": 0.9038362522417633,
+   "m6_underdamped_harmonic": 0.9993969883047377,
+   "m7_malus_law": 0.6929657921968624,
+   "m8_sound_speed": 0.9664294455540176,
+   "m9_hooke_law": 0.4607844999952035
+  },
+  "tokens_per_run": 279993.5,
+  "completion_tokens_per_run": 14152.16037735849,
+  "model_calls_per_run": 16.67924528301887,
+  "agent_tool_calls_per_run": 12.339622641509434,
+  "experiments_per_run": 3.8867924528301887,
+  "input_sets_per_run": 17.40566037735849,
+  "python_calls_per_run": 8.150943396226415,
+  "wall_s_per_run": 588.3452830188679,
+  "symptom_share": {
+   "invalid_expression": 0.018867924528301886,
+   "no_submission": 0.018867924528301886,
+   "few_experiments": 0.25471698113207547,
+   "narrow_variable": 0.6886792452830188,
+   "confound_not_isolated": 0.39622641509433965,
+   "own_error_high": 0.1509433962264151,
+   "single_hypothesis": 0.41509433962264153
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.047619047619047616,
+   "no_submission": 0.09523809523809523,
+   "few_experiments": 0.047619047619047616,
+   "narrow_variable": 0.5238095238095238,
+   "confound_not_isolated": 0.19047619047619047,
+   "own_error_high": 0.3333333333333333,
+   "single_hypothesis": 0.09523809523809523
+  },
+  "final_modes": {
+   "answered": 103,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "nointerp": {
+  "mean_s": 0.8327135124595995,
+  "share_s0": 0.08571428571428572,
+  "share_submitted": 0.9142857142857143,
+  "per_difficulty": {
+   "easy": 0.999765105690633,
+   "hard": 0.705692170960183,
+   "medium": 0.7890441469341988
+  },
+  "per_domain": {
+   "m0_gravity": 0.999984548612586,
+   "m10_be_distribution": 0.9651139158136536,
+   "m11_heat_transfer": 0.999059922368323,
+   "m1_coulomb_force": 0.6524008799861313,
+   "m2_magnetic_force": 0.9997134731869667,
+   "m3_fourier_law": 0.9999999999999997,
+   "m4_snell_law": 0.6666666666666657,
+   "m5_radioactive_decay": 0.9673435584926389,
+   "m6_underdamped_harmonic": 0.6659832797028145,
+   "m7_malus_law": 0.9999999999999997,
+   "m8_sound_speed": 0.6664711885708726,
+   "m9_hooke_law": 0.45470139812555455
+  },
+  "tokens_per_run": 97598.97142857143,
+  "completion_tokens_per_run": 18585.257142857143,
+  "model_calls_per_run": 9.228571428571428,
+  "agent_tool_calls_per_run": 6.514285714285714,
+  "experiments_per_run": 5.828571428571428,
+  "input_sets_per_run": 21.4,
+  "python_calls_per_run": 0.0,
+  "wall_s_per_run": 547.8714285714286,
+  "symptom_share": {
+   "invalid_expression": 0.02857142857142857,
+   "no_submission": 0.08571428571428572,
+   "few_experiments": 0.02857142857142857,
+   "narrow_variable": 0.6285714285714286,
+   "confound_not_isolated": 0.4,
+   "own_error_high": 0.17142857142857143,
+   "single_hypothesis": 0.0
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.14285714285714285,
+   "no_submission": 0.42857142857142855,
+   "few_experiments": 0.0,
+   "narrow_variable": 0.5714285714285714,
+   "confound_not_isolated": 0.42857142857142855,
+   "own_error_high": 0.2857142857142857,
+   "single_hypothesis": 0.0
+  },
+  "final_modes": {
+   "answered": 32,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "spread": {
+  "tasks": 36,
+  "seed_mad_mean": 0.12146944163091741,
+  "between_task_mad_of_means": 0.21978872334054994,
+  "between_task_sd_of_means": 0.23748871565676874
+ },
+ "gpu_hours": 1.75,
+ "runs_per_gpu_hour": 80.57142857142857
+}
+{
+ "n_runs": {
+  "code": 106,
+  "nointerp": 35,
+  "errors": 3
+ },
+ "code": {
+  "mean_s": 0.8590190048200458,
+  "share_s0": 0.02830188679245283,
+  "share_submitted": 0.9811320754716981,
+  "per_difficulty": {
+   "easy": 0.9988030086528474,
+   "hard": 0.7097169930834615,
+   "medium": 0.872802784487731
+  },
+  "per_domain": {
+   "m0_gravity": 0.8304152063856297,
+   "m10_be_distribution": 0.760483383216418,
+   "m11_heat_transfer": 0.9877423013349083,
+   "m1_coulomb_force": 0.8080202386697786,
+   "m2_magnetic_force": 0.9081133382571692,
+   "m3_fourier_law": 1.0,
+   "m4_snell_law": 0.9999999999999992,
+   "m5_radioactive_decay": 0.9038362522417633,
+   "m6_underdamped_harmonic": 0.9993969883047377,
+   "m7_malus_law": 0.6929657921968624,
+   "m8_sound_speed": 0.9664294455540176,
+   "m9_hooke_law": 0.4607844999952035
+  },
+  "tokens_per_run": 279993.5,
+  "completion_tokens_per_run": 14152.16037735849,
+  "model_calls_per_run": 16.67924528301887,
+  "agent_tool_calls_per_run": 12.339622641509434,
+  "experiments_per_run": 3.8867924528301887,
+  "input_sets_per_run": 17.40566037735849,
+  "python_calls_per_run": 8.150943396226415,
+  "wall_s_per_run": 588.3452830188679,
+  "symptom_share": {
+   "invalid_expression": 0.018867924528301886,
+   "no_submission": 0.018867924528301886,
+   "few_experiments": 0.25471698113207547,
+   "narrow_variable": 0.6886792452830188,
+   "confound_not_isolated": 0.39622641509433965,
+   "own_error_high": 0.1509433962264151,
+   "single_hypothesis": 0.41509433962264153
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.047619047619047616,
+   "no_submission": 0.09523809523809523,
+   "few_experiments": 0.047619047619047616,
+   "narrow_variable": 0.5238095238095238,
+   "confound_not_isolated": 0.19047619047619047,
+   "own_error_high": 0.3333333333333333,
+   "single_hypothesis": 0.09523809523809523
+  },
+  "final_modes": {
+   "answered": 103,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "nointerp": {
+  "mean_s": 0.8327135124595995,
+  "share_s0": 0.08571428571428572,
+  "share_submitted": 0.9142857142857143,
+  "per_difficulty": {
+   "easy": 0.999765105690633,
+   "hard": 0.705692170960183,
+   "medium": 0.7890441469341988
+  },
+  "per_domain": {
+   "m0_gravity": 0.999984548612586,
+   "m10_be_distribution": 0.9651139158136536,
+   "m11_heat_transfer": 0.999059922368323,
+   "m1_coulomb_force": 0.6524008799861313,
+   "m2_magnetic_force": 0.9997134731869667,
+   "m3_fourier_law": 0.9999999999999997,
+   "m4_snell_law": 0.6666666666666657,
+   "m5_radioactive_decay": 0.9673435584926389,
+   "m6_underdamped_harmonic": 0.6659832797028145,
+   "m7_malus_law": 0.9999999999999997,
+   "m8_sound_speed": 0.6664711885708726,
+   "m9_hooke_law": 0.45470139812555455
+  },
+  "tokens_per_run": 97598.97142857143,
+  "completion_tokens_per_run": 18585.257142857143,
+  "model_calls_per_run": 9.228571428571428,
+  "agent_tool_calls_per_run": 6.514285714285714,
+  "experiments_per_run": 5.828571428571428,
+  "input_sets_per_run": 21.4,
+  "python_calls_per_run": 0.0,
+  "wall_s_per_run": 547.8714285714286,
+  "symptom_share": {
+   "invalid_expression": 0.02857142857142857,
+   "no_submission": 0.08571428571428572,
+   "few_experiments": 0.02857142857142857,
+   "narrow_variable": 0.6285714285714286,
+   "confound_not_isolated": 0.4,
+   "own_error_high": 0.17142857142857143,
+   "single_hypothesis": 0.0
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.14285714285714285,
+   "no_submission": 0.42857142857142855,
+   "few_experiments": 0.0,
+   "narrow_variable": 0.5714285714285714,
+   "confound_not_isolated": 0.42857142857142855,
+   "own_error_high": 0.2857142857142857,
+   "single_hypothesis": 0.0
+  },
+  "final_modes": {
+   "answered": 32,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "spread": {
+  "tasks": 36,
+  "seed_mad_mean": 0.12146944163091741,
+  "between_task_mad_of_means": 0.21978872334054994,
+  "between_task_sd_of_means": 0.23748871565676874
+ },
+ "gpu_hours": 1.75,
+ "runs_per_gpu_hour": 80.57142857142857
+}
+{
+ "n_runs": {
+  "code": 106,
+  "nointerp": 35,
+  "errors": 3
+ },
+ "code": {
+  "mean_s": 0.8590190048200458,
+  "share_s0": 0.02830188679245283,
+  "share_submitted": 0.9811320754716981,
+  "per_difficulty": {
+   "easy": 0.9988030086528474,
+   "hard": 0.7097169930834615,
+   "medium": 0.872802784487731
+  },
+  "per_domain": {
+   "m0_gravity": 0.8304152063856297,
+   "m10_be_distribution": 0.760483383216418,
+   "m11_heat_transfer": 0.9877423013349083,
+   "m1_coulomb_force": 0.8080202386697786,
+   "m2_magnetic_force": 0.9081133382571692,
+   "m3_fourier_law": 1.0,
+   "m4_snell_law": 0.9999999999999992,
+   "m5_radioactive_decay": 0.9038362522417633,
+   "m6_underdamped_harmonic": 0.9993969883047377,
+   "m7_malus_law": 0.6929657921968624,
+   "m8_sound_speed": 0.9664294455540176,
+   "m9_hooke_law": 0.4607844999952035
+  },
+  "tokens_per_run": 279993.5,
+  "completion_tokens_per_run": 14152.16037735849,
+  "model_calls_per_run": 16.67924528301887,
+  "agent_tool_calls_per_run": 12.339622641509434,
+  "experiments_per_run": 3.8867924528301887,
+  "input_sets_per_run": 17.40566037735849,
+  "python_calls_per_run": 8.150943396226415,
+  "wall_s_per_run": 588.3452830188679,
+  "symptom_share": {
+   "invalid_expression": 0.018867924528301886,
+   "no_submission": 0.018867924528301886,
+   "few_experiments": 0.25471698113207547,
+   "narrow_variable": 0.6886792452830188,
+   "confound_not_isolated": 0.39622641509433965,
+   "own_error_high": 0.1509433962264151,
+   "single_hypothesis": 0.41509433962264153
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.047619047619047616,
+   "no_submission": 0.09523809523809523,
+   "few_experiments": 0.047619047619047616,
+   "narrow_variable": 0.5238095238095238,
+   "confound_not_isolated": 0.19047619047619047,
+   "own_error_high": 0.3333333333333333,
+   "single_hypothesis": 0.09523809523809523
+  },
+  "final_modes": {
+   "answered": 103,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "nointerp": {
+  "mean_s": 0.8327135124595995,
+  "share_s0": 0.08571428571428572,
+  "share_submitted": 0.9142857142857143,
+  "per_difficulty": {
+   "easy": 0.999765105690633,
+   "hard": 0.705692170960183,
+   "medium": 0.7890441469341988
+  },
+  "per_domain": {
+   "m0_gravity": 0.999984548612586,
+   "m10_be_distribution": 0.9651139158136536,
+   "m11_heat_transfer": 0.999059922368323,
+   "m1_coulomb_force": 0.6524008799861313,
+   "m2_magnetic_force": 0.9997134731869667,
+   "m3_fourier_law": 0.9999999999999997,
+   "m4_snell_law": 0.6666666666666657,
+   "m5_radioactive_decay": 0.9673435584926389,
+   "m6_underdamped_harmonic": 0.6659832797028145,
+   "m7_malus_law": 0.9999999999999997,
+   "m8_sound_speed": 0.6664711885708726,
+   "m9_hooke_law": 0.45470139812555455
+  },
+  "tokens_per_run": 97598.97142857143,
+  "completion_tokens_per_run": 18585.257142857143,
+  "model_calls_per_run": 9.228571428571428,
+  "agent_tool_calls_per_run": 6.514285714285714,
+  "experiments_per_run": 5.828571428571428,
+  "input_sets_per_run": 21.4,
+  "python_calls_per_run": 0.0,
+  "wall_s_per_run": 547.8714285714286,
+  "symptom_share": {
+   "invalid_expression": 0.02857142857142857,
+   "no_submission": 0.08571428571428572,
+   "few_experiments": 0.02857142857142857,
+   "narrow_variable": 0.6285714285714286,
+   "confound_not_isolated": 0.4,
+   "own_error_high": 0.17142857142857143,
+   "single_hypothesis": 0.0
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.14285714285714285,
+   "no_submission": 0.42857142857142855,
+   "few_experiments": 0.0,
+   "narrow_variable": 0.5714285714285714,
+   "confound_not_isolated": 0.42857142857142855,
+   "own_error_high": 0.2857142857142857,
+   "single_hypothesis": 0.0
+  },
+  "final_modes": {
+   "answered": 32,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "spread": {
+  "tasks": 36,
+  "seed_mad_mean": 0.12146944163091741,
+  "between_task_mad_of_means": 0.21978872334054994,
+  "between_task_sd_of_means": 0.23748871565676874
+ },
+ "gpu_hours": 1.75,
+ "runs_per_gpu_hour": 80.57142857142857
+}
+{
+ "n_runs": {
+  "code": 106,
+  "nointerp": 35,
+  "errors": 3
+ },
+ "code": {
+  "mean_s": 0.8590190048200458,
+  "share_s0": 0.02830188679245283,
+  "share_submitted": 0.9811320754716981,
+  "per_difficulty": {
+   "easy": 0.9988030086528474,
+   "hard": 0.7097169930834615,
+   "medium": 0.872802784487731
+  },
+  "per_domain": {
+   "m0_gravity": 0.8304152063856297,
+   "m10_be_distribution": 0.760483383216418,
+   "m11_heat_transfer": 0.9877423013349083,
+   "m1_coulomb_force": 0.8080202386697786,
+   "m2_magnetic_force": 0.9081133382571692,
+   "m3_fourier_law": 1.0,
+   "m4_snell_law": 0.9999999999999992,
+   "m5_radioactive_decay": 0.9038362522417633,
+   "m6_underdamped_harmonic": 0.9993969883047377,
+   "m7_malus_law": 0.6929657921968624,
+   "m8_sound_speed": 0.9664294455540176,
+   "m9_hooke_law": 0.4607844999952035
+  },
+  "tokens_per_run": 279993.5,
+  "completion_tokens_per_run": 14152.16037735849,
+  "model_calls_per_run": 16.67924528301887,
+  "agent_tool_calls_per_run": 12.339622641509434,
+  "experiments_per_run": 3.8867924528301887,
+  "input_sets_per_run": 17.40566037735849,
+  "python_calls_per_run": 8.150943396226415,
+  "wall_s_per_run": 588.3452830188679,
+  "symptom_share": {
+   "invalid_expression": 0.018867924528301886,
+   "no_submission": 0.018867924528301886,
+   "few_experiments": 0.25471698113207547,
+   "narrow_variable": 0.6886792452830188,
+   "confound_not_isolated": 0.39622641509433965,
+   "own_error_high": 0.1509433962264151,
+   "single_hypothesis": 0.41509433962264153
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.047619047619047616,
+   "no_submission": 0.09523809523809523,
+   "few_experiments": 0.047619047619047616,
+   "narrow_variable": 0.5238095238095238,
+   "confound_not_isolated": 0.19047619047619047,
+   "own_error_high": 0.3333333333333333,
+   "single_hypothesis": 0.09523809523809523
+  },
+  "final_modes": {
+   "answered": 103,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "nointerp": {
+  "mean_s": 0.8327135124595995,
+  "share_s0": 0.08571428571428572,
+  "share_submitted": 0.9142857142857143,
+  "per_difficulty": {
+   "easy": 0.999765105690633,
+   "hard": 0.705692170960183,
+   "medium": 0.7890441469341988
+  },
+  "per_domain": {
+   "m0_gravity": 0.999984548612586,
+   "m10_be_distribution": 0.9651139158136536,
+   "m11_heat_transfer": 0.999059922368323,
+   "m1_coulomb_force": 0.6524008799861313,
+   "m2_magnetic_force": 0.9997134731869667,
+   "m3_fourier_law": 0.9999999999999997,
+   "m4_snell_law": 0.6666666666666657,
+   "m5_radioactive_decay": 0.9673435584926389,
+   "m6_underdamped_harmonic": 0.6659832797028145,
+   "m7_malus_law": 0.9999999999999997,
+   "m8_sound_speed": 0.6664711885708726,
+   "m9_hooke_law": 0.45470139812555455
+  },
+  "tokens_per_run": 97598.97142857143,
+  "completion_tokens_per_run": 18585.257142857143,
+  "model_calls_per_run": 9.228571428571428,
+  "agent_tool_calls_per_run": 6.514285714285714,
+  "experiments_per_run": 5.828571428571428,
+  "input_sets_per_run": 21.4,
+  "python_calls_per_run": 0.0,
+  "wall_s_per_run": 547.8714285714286,
+  "symptom_share": {
+   "invalid_expression": 0.02857142857142857,
+   "no_submission": 0.08571428571428572,
+   "few_experiments": 0.02857142857142857,
+   "narrow_variable": 0.6285714285714286,
+   "confound_not_isolated": 0.4,
+   "own_error_high": 0.17142857142857143,
+   "single_hypothesis": 0.0
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.14285714285714285,
+   "no_submission": 0.42857142857142855,
+   "few_experiments": 0.0,
+   "narrow_variable": 0.5714285714285714,
+   "confound_not_isolated": 0.42857142857142855,
+   "own_error_high": 0.2857142857142857,
+   "single_hypothesis": 0.0
+  },
+  "final_modes": {
+   "answered": 32,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "spread": {
+  "tasks": 36,
+  "seed_mad_mean": 0.12146944163091741,
+  "between_task_mad_of_means": 0.21978872334054994,
+  "between_task_sd_of_means": 0.23748871565676874
+ },
+ "gpu_hours": 1.75,
+ "runs_per_gpu_hour": 80.57142857142857
+}
+{
+ "n_runs": {
+  "code": 106,
+  "nointerp": 35,
+  "errors": 3
+ },
+ "code": {
+  "mean_s": 0.8590190048200458,
+  "share_s0": 0.02830188679245283,
+  "share_submitted": 0.9811320754716981,
+  "per_difficulty": {
+   "easy": 0.9988030086528474,
+   "hard": 0.7097169930834615,
+   "medium": 0.872802784487731
+  },
+  "per_domain": {
+   "m0_gravity": 0.8304152063856297,
+   "m10_be_distribution": 0.760483383216418,
+   "m11_heat_transfer": 0.9877423013349083,
+   "m1_coulomb_force": 0.8080202386697786,
+   "m2_magnetic_force": 0.9081133382571692,
+   "m3_fourier_law": 1.0,
+   "m4_snell_law": 0.9999999999999992,
+   "m5_radioactive_decay": 0.9038362522417633,
+   "m6_underdamped_harmonic": 0.9993969883047377,
+   "m7_malus_law": 0.6929657921968624,
+   "m8_sound_speed": 0.9664294455540176,
+   "m9_hooke_law": 0.4607844999952035
+  },
+  "tokens_per_run": 279993.5,
+  "completion_tokens_per_run": 14152.16037735849,
+  "model_calls_per_run": 16.67924528301887,
+  "agent_tool_calls_per_run": 12.339622641509434,
+  "experiments_per_run": 3.8867924528301887,
+  "input_sets_per_run": 17.40566037735849,
+  "python_calls_per_run": 8.150943396226415,
+  "wall_s_per_run": 588.3452830188679,
+  "symptom_share": {
+   "invalid_expression": 0.018867924528301886,
+   "no_submission": 0.018867924528301886,
+   "few_experiments": 0.25471698113207547,
+   "narrow_variable": 0.6886792452830188,
+   "confound_not_isolated": 0.39622641509433965,
+   "own_error_high": 0.1509433962264151,
+   "single_hypothesis": 0.41509433962264153
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.047619047619047616,
+   "no_submission": 0.09523809523809523,
+   "few_experiments": 0.047619047619047616,
+   "narrow_variable": 0.5238095238095238,
+   "confound_not_isolated": 0.19047619047619047,
+   "own_error_high": 0.3333333333333333,
+   "single_hypothesis": 0.09523809523809523
+  },
+  "final_modes": {
+   "answered": 103,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "nointerp": {
+  "mean_s": 0.8327135124595995,
+  "share_s0": 0.08571428571428572,
+  "share_submitted": 0.9142857142857143,
+  "per_difficulty": {
+   "easy": 0.999765105690633,
+   "hard": 0.705692170960183,
+   "medium": 0.7890441469341988
+  },
+  "per_domain": {
+   "m0_gravity": 0.999984548612586,
+   "m10_be_distribution": 0.9651139158136536,
+   "m11_heat_transfer": 0.999059922368323,
+   "m1_coulomb_force": 0.6524008799861313,
+   "m2_magnetic_force": 0.9997134731869667,
+   "m3_fourier_law": 0.9999999999999997,
+   "m4_snell_law": 0.6666666666666657,
+   "m5_radioactive_decay": 0.9673435584926389,
+   "m6_underdamped_harmonic": 0.6659832797028145,
+   "m7_malus_law": 0.9999999999999997,
+   "m8_sound_speed": 0.6664711885708726,
+   "m9_hooke_law": 0.45470139812555455
+  },
+  "tokens_per_run": 97598.97142857143,
+  "completion_tokens_per_run": 18585.257142857143,
+  "model_calls_per_run": 9.228571428571428,
+  "agent_tool_calls_per_run": 6.514285714285714,
+  "experiments_per_run": 5.828571428571428,
+  "input_sets_per_run": 21.4,
+  "python_calls_per_run": 0.0,
+  "wall_s_per_run": 547.8714285714286,
+  "symptom_share": {
+   "invalid_expression": 0.02857142857142857,
+   "no_submission": 0.08571428571428572,
+   "few_experiments": 0.02857142857142857,
+   "narrow_variable": 0.6285714285714286,
+   "confound_not_isolated": 0.4,
+   "own_error_high": 0.17142857142857143,
+   "single_hypothesis": 0.0
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.14285714285714285,
+   "no_submission": 0.42857142857142855,
+   "few_experiments": 0.0,
+   "narrow_variable": 0.5714285714285714,
+   "confound_not_isolated": 0.42857142857142855,
+   "own_error_high": 0.2857142857142857,
+   "single_hypothesis": 0.0
+  },
+  "final_modes": {
+   "answered": 32,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "spread": {
+  "tasks": 36,
+  "seed_mad_mean": 0.12146944163091741,
+  "between_task_mad_of_means": 0.21978872334054994,
+  "between_task_sd_of_means": 0.23748871565676874
+ },
+ "gpu_hours": 1.75,
+ "runs_per_gpu_hour": 80.57142857142857
+}
+{
+ "n_runs": {
+  "code": 106,
+  "nointerp": 35,
+  "errors": 3
+ },
+ "code": {
+  "mean_s": 0.8590190048200458,
+  "share_s0": 0.02830188679245283,
+  "share_submitted": 0.9811320754716981,
+  "per_difficulty": {
+   "easy": 0.9988030086528474,
+   "hard": 0.7097169930834615,
+   "medium": 0.872802784487731
+  },
+  "per_domain": {
+   "m0_gravity": 0.8304152063856297,
+   "m10_be_distribution": 0.760483383216418,
+   "m11_heat_transfer": 0.9877423013349083,
+   "m1_coulomb_force": 0.8080202386697786,
+   "m2_magnetic_force": 0.9081133382571692,
+   "m3_fourier_law": 1.0,
+   "m4_snell_law": 0.9999999999999992,
+   "m5_radioactive_decay": 0.9038362522417633,
+   "m6_underdamped_harmonic": 0.9993969883047377,
+   "m7_malus_law": 0.6929657921968624,
+   "m8_sound_speed": 0.9664294455540176,
+   "m9_hooke_law": 0.4607844999952035
+  },
+  "tokens_per_run": 279993.5,
+  "completion_tokens_per_run": 14152.16037735849,
+  "model_calls_per_run": 16.67924528301887,
+  "agent_tool_calls_per_run": 12.339622641509434,
+  "experiments_per_run": 3.8867924528301887,
+  "input_sets_per_run": 17.40566037735849,
+  "python_calls_per_run": 8.150943396226415,
+  "wall_s_per_run": 588.3452830188679,
+  "symptom_share": {
+   "invalid_expression": 0.018867924528301886,
+   "no_submission": 0.018867924528301886,
+   "few_experiments": 0.25471698113207547,
+   "narrow_variable": 0.6886792452830188,
+   "confound_not_isolated": 0.39622641509433965,
+   "own_error_high": 0.1509433962264151,
+   "single_hypothesis": 0.41509433962264153
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.047619047619047616,
+   "no_submission": 0.09523809523809523,
+   "few_experiments": 0.047619047619047616,
+   "narrow_variable": 0.5238095238095238,
+   "confound_not_isolated": 0.19047619047619047,
+   "own_error_high": 0.3333333333333333,
+   "single_hypothesis": 0.09523809523809523
+  },
+  "final_modes": {
+   "answered": 103,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "nointerp": {
+  "mean_s": 0.8327135124595995,
+  "share_s0": 0.08571428571428572,
+  "share_submitted": 0.9142857142857143,
+  "per_difficulty": {
+   "easy": 0.999765105690633,
+   "hard": 0.705692170960183,
+   "medium": 0.7890441469341988
+  },
+  "per_domain": {
+   "m0_gravity": 0.999984548612586,
+   "m10_be_distribution": 0.9651139158136536,
+   "m11_heat_transfer": 0.999059922368323,
+   "m1_coulomb_force": 0.6524008799861313,
+   "m2_magnetic_force": 0.9997134731869667,
+   "m3_fourier_law": 0.9999999999999997,
+   "m4_snell_law": 0.6666666666666657,
+   "m5_radioactive_decay": 0.9673435584926389,
+   "m6_underdamped_harmonic": 0.6659832797028145,
+   "m7_malus_law": 0.9999999999999997,
+   "m8_sound_speed": 0.6664711885708726,
+   "m9_hooke_law": 0.45470139812555455
+  },
+  "tokens_per_run": 97598.97142857143,
+  "completion_tokens_per_run": 18585.257142857143,
+  "model_calls_per_run": 9.228571428571428,
+  "agent_tool_calls_per_run": 6.514285714285714,
+  "experiments_per_run": 5.828571428571428,
+  "input_sets_per_run": 21.4,
+  "python_calls_per_run": 0.0,
+  "wall_s_per_run": 547.8714285714286,
+  "symptom_share": {
+   "invalid_expression": 0.02857142857142857,
+   "no_submission": 0.08571428571428572,
+   "few_experiments": 0.02857142857142857,
+   "narrow_variable": 0.6285714285714286,
+   "confound_not_isolated": 0.4,
+   "own_error_high": 0.17142857142857143,
+   "single_hypothesis": 0.0
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.14285714285714285,
+   "no_submission": 0.42857142857142855,
+   "few_experiments": 0.0,
+   "narrow_variable": 0.5714285714285714,
+   "confound_not_isolated": 0.42857142857142855,
+   "own_error_high": 0.2857142857142857,
+   "single_hypothesis": 0.0
+  },
+  "final_modes": {
+   "answered": 32,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "spread": {
+  "tasks": 36,
+  "seed_mad_mean": 0.12146944163091741,
+  "between_task_mad_of_means": 0.21978872334054994,
+  "between_task_sd_of_means": 0.23748871565676874
+ },
+ "gpu_hours": 1.75,
+ "runs_per_gpu_hour": 80.57142857142857
+}
+{
+ "n_runs": {
+  "code": 106,
+  "nointerp": 35,
+  "errors": 3
+ },
+ "code": {
+  "mean_s": 0.8590190048200458,
+  "share_s0": 0.02830188679245283,
+  "share_submitted": 0.9811320754716981,
+  "per_difficulty": {
+   "easy": 0.9988030086528474,
+   "hard": 0.7097169930834615,
+   "medium": 0.872802784487731
+  },
+  "per_domain": {
+   "m0_gravity": 0.8304152063856297,
+   "m10_be_distribution": 0.760483383216418,
+   "m11_heat_transfer": 0.9877423013349083,
+   "m1_coulomb_force": 0.8080202386697786,
+   "m2_magnetic_force": 0.9081133382571692,
+   "m3_fourier_law": 1.0,
+   "m4_snell_law": 0.9999999999999992,
+   "m5_radioactive_decay": 0.9038362522417633,
+   "m6_underdamped_harmonic": 0.9993969883047377,
+   "m7_malus_law": 0.6929657921968624,
+   "m8_sound_speed": 0.9664294455540176,
+   "m9_hooke_law": 0.4607844999952035
+  },
+  "tokens_per_run": 279993.5,
+  "completion_tokens_per_run": 14152.16037735849,
+  "model_calls_per_run": 16.67924528301887,
+  "agent_tool_calls_per_run": 12.339622641509434,
+  "experiments_per_run": 3.8867924528301887,
+  "input_sets_per_run": 17.40566037735849,
+  "python_calls_per_run": 8.150943396226415,
+  "wall_s_per_run": 588.3452830188679,
+  "symptom_share": {
+   "invalid_expression": 0.018867924528301886,
+   "no_submission": 0.018867924528301886,
+   "few_experiments": 0.25471698113207547,
+   "narrow_variable": 0.6886792452830188,
+   "confound_not_isolated": 0.39622641509433965,
+   "own_error_high": 0.1509433962264151,
+   "single_hypothesis": 0.41509433962264153
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.047619047619047616,
+   "no_submission": 0.09523809523809523,
+   "few_experiments": 0.047619047619047616,
+   "narrow_variable": 0.5238095238095238,
+   "confound_not_isolated": 0.19047619047619047,
+   "own_error_high": 0.3333333333333333,
+   "single_hypothesis": 0.09523809523809523
+  },
+  "final_modes": {
+   "answered": 103,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "nointerp": {
+  "mean_s": 0.8327135124595995,
+  "share_s0": 0.08571428571428572,
+  "share_submitted": 0.9142857142857143,
+  "per_difficulty": {
+   "easy": 0.999765105690633,
+   "hard": 0.705692170960183,
+   "medium": 0.7890441469341988
+  },
+  "per_domain": {
+   "m0_gravity": 0.999984548612586,
+   "m10_be_distribution": 0.9651139158136536,
+   "m11_heat_transfer": 0.999059922368323,
+   "m1_coulomb_force": 0.6524008799861313,
+   "m2_magnetic_force": 0.9997134731869667,
+   "m3_fourier_law": 0.9999999999999997,
+   "m4_snell_law": 0.6666666666666657,
+   "m5_radioactive_decay": 0.9673435584926389,
+   "m6_underdamped_harmonic": 0.6659832797028145,
+   "m7_malus_law": 0.9999999999999997,
+   "m8_sound_speed": 0.6664711885708726,
+   "m9_hooke_law": 0.45470139812555455
+  },
+  "tokens_per_run": 97598.97142857143,
+  "completion_tokens_per_run": 18585.257142857143,
+  "model_calls_per_run": 9.228571428571428,
+  "agent_tool_calls_per_run": 6.514285714285714,
+  "experiments_per_run": 5.828571428571428,
+  "input_sets_per_run": 21.4,
+  "python_calls_per_run": 0.0,
+  "wall_s_per_run": 547.8714285714286,
+  "symptom_share": {
+   "invalid_expression": 0.02857142857142857,
+   "no_submission": 0.08571428571428572,
+   "few_experiments": 0.02857142857142857,
+   "narrow_variable": 0.6285714285714286,
+   "confound_not_isolated": 0.4,
+   "own_error_high": 0.17142857142857143,
+   "single_hypothesis": 0.0
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.14285714285714285,
+   "no_submission": 0.42857142857142855,
+   "few_experiments": 0.0,
+   "narrow_variable": 0.5714285714285714,
+   "confound_not_isolated": 0.42857142857142855,
+   "own_error_high": 0.2857142857142857,
+   "single_hypothesis": 0.0
+  },
+  "final_modes": {
+   "answered": 32,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "spread": {
+  "tasks": 36,
+  "seed_mad_mean": 0.12146944163091741,
+  "between_task_mad_of_means": 0.21978872334054994,
+  "between_task_sd_of_means": 0.23748871565676874
+ },
+ "gpu_hours": 1.75,
+ "runs_per_gpu_hour": 80.57142857142857
+}
+{
+ "n_runs": {
+  "code": 106,
+  "nointerp": 35,
+  "errors": 3
+ },
+ "code": {
+  "mean_s": 0.8590190048200458,
+  "share_s0": 0.02830188679245283,
+  "share_submitted": 0.9811320754716981,
+  "per_difficulty": {
+   "easy": 0.9988030086528474,
+   "hard": 0.7097169930834615,
+   "medium": 0.872802784487731
+  },
+  "per_domain": {
+   "m0_gravity": 0.8304152063856297,
+   "m10_be_distribution": 0.760483383216418,
+   "m11_heat_transfer": 0.9877423013349083,
+   "m1_coulomb_force": 0.8080202386697786,
+   "m2_magnetic_force": 0.9081133382571692,
+   "m3_fourier_law": 1.0,
+   "m4_snell_law": 0.9999999999999992,
+   "m5_radioactive_decay": 0.9038362522417633,
+   "m6_underdamped_harmonic": 0.9993969883047377,
+   "m7_malus_law": 0.6929657921968624,
+   "m8_sound_speed": 0.9664294455540176,
+   "m9_hooke_law": 0.4607844999952035
+  },
+  "tokens_per_run": 279993.5,
+  "completion_tokens_per_run": 14152.16037735849,
+  "model_calls_per_run": 16.67924528301887,
+  "agent_tool_calls_per_run": 12.339622641509434,
+  "experiments_per_run": 3.8867924528301887,
+  "input_sets_per_run": 17.40566037735849,
+  "python_calls_per_run": 8.150943396226415,
+  "wall_s_per_run": 588.3452830188679,
+  "symptom_share": {
+   "invalid_expression": 0.018867924528301886,
+   "no_submission": 0.018867924528301886,
+   "few_experiments": 0.25471698113207547,
+   "narrow_variable": 0.6886792452830188,
+   "confound_not_isolated": 0.39622641509433965,
+   "own_error_high": 0.1509433962264151,
+   "single_hypothesis": 0.41509433962264153
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.047619047619047616,
+   "no_submission": 0.09523809523809523,
+   "few_experiments": 0.047619047619047616,
+   "narrow_variable": 0.5238095238095238,
+   "confound_not_isolated": 0.19047619047619047,
+   "own_error_high": 0.3333333333333333,
+   "single_hypothesis": 0.09523809523809523
+  },
+  "final_modes": {
+   "answered": 103,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "nointerp": {
+  "mean_s": 0.8327135124595995,
+  "share_s0": 0.08571428571428572,
+  "share_submitted": 0.9142857142857143,
+  "per_difficulty": {
+   "easy": 0.999765105690633,
+   "hard": 0.705692170960183,
+   "medium": 0.7890441469341988
+  },
+  "per_domain": {
+   "m0_gravity": 0.999984548612586,
+   "m10_be_distribution": 0.9651139158136536,
+   "m11_heat_transfer": 0.999059922368323,
+   "m1_coulomb_force": 0.6524008799861313,
+   "m2_magnetic_force": 0.9997134731869667,
+   "m3_fourier_law": 0.9999999999999997,
+   "m4_snell_law": 0.6666666666666657,
+   "m5_radioactive_decay": 0.9673435584926389,
+   "m6_underdamped_harmonic": 0.6659832797028145,
+   "m7_malus_law": 0.9999999999999997,
+   "m8_sound_speed": 0.6664711885708726,
+   "m9_hooke_law": 0.45470139812555455
+  },
+  "tokens_per_run": 97598.97142857143,
+  "completion_tokens_per_run": 18585.257142857143,
+  "model_calls_per_run": 9.228571428571428,
+  "agent_tool_calls_per_run": 6.514285714285714,
+  "experiments_per_run": 5.828571428571428,
+  "input_sets_per_run": 21.4,
+  "python_calls_per_run": 0.0,
+  "wall_s_per_run": 547.8714285714286,
+  "symptom_share": {
+   "invalid_expression": 0.02857142857142857,
+   "no_submission": 0.08571428571428572,
+   "few_experiments": 0.02857142857142857,
+   "narrow_variable": 0.6285714285714286,
+   "confound_not_isolated": 0.4,
+   "own_error_high": 0.17142857142857143,
+   "single_hypothesis": 0.0
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.14285714285714285,
+   "no_submission": 0.42857142857142855,
+   "few_experiments": 0.0,
+   "narrow_variable": 0.5714285714285714,
+   "confound_not_isolated": 0.42857142857142855,
+   "own_error_high": 0.2857142857142857,
+   "single_hypothesis": 0.0
+  },
+  "final_modes": {
+   "answered": 32,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "spread": {
+  "tasks": 36,
+  "seed_mad_mean": 0.12146944163091741,
+  "between_task_mad_of_means": 0.21978872334054994,
+  "between_task_sd_of_means": 0.23748871565676874
+ },
+ "gpu_hours": 1.75,
+ "runs_per_gpu_hour": 80.57142857142857
+}
+{
+ "n_runs": {
+  "code": 106,
+  "nointerp": 35,
+  "errors": 3
+ },
+ "code": {
+  "mean_s": 0.8590190048200458,
+  "share_s0": 0.02830188679245283,
+  "share_submitted": 0.9811320754716981,
+  "per_difficulty": {
+   "easy": 0.9988030086528474,
+   "hard": 0.7097169930834615,
+   "medium": 0.872802784487731
+  },
+  "per_domain": {
+   "m0_gravity": 0.8304152063856297,
+   "m10_be_distribution": 0.760483383216418,
+   "m11_heat_transfer": 0.9877423013349083,
+   "m1_coulomb_force": 0.8080202386697786,
+   "m2_magnetic_force": 0.9081133382571692,
+   "m3_fourier_law": 1.0,
+   "m4_snell_law": 0.9999999999999992,
+   "m5_radioactive_decay": 0.9038362522417633,
+   "m6_underdamped_harmonic": 0.9993969883047377,
+   "m7_malus_law": 0.6929657921968624,
+   "m8_sound_speed": 0.9664294455540176,
+   "m9_hooke_law": 0.4607844999952035
+  },
+  "tokens_per_run": 279993.5,
+  "completion_tokens_per_run": 14152.16037735849,
+  "model_calls_per_run": 16.67924528301887,
+  "agent_tool_calls_per_run": 12.339622641509434,
+  "experiments_per_run": 3.8867924528301887,
+  "input_sets_per_run": 17.40566037735849,
+  "python_calls_per_run": 8.150943396226415,
+  "wall_s_per_run": 588.3452830188679,
+  "symptom_share": {
+   "invalid_expression": 0.018867924528301886,
+   "no_submission": 0.018867924528301886,
+   "few_experiments": 0.25471698113207547,
+   "narrow_variable": 0.6886792452830188,
+   "confound_not_isolated": 0.39622641509433965,
+   "own_error_high": 0.1509433962264151,
+   "single_hypothesis": 0.41509433962264153
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.047619047619047616,
+   "no_submission": 0.09523809523809523,
+   "few_experiments": 0.047619047619047616,
+   "narrow_variable": 0.5238095238095238,
+   "confound_not_isolated": 0.19047619047619047,
+   "own_error_high": 0.3333333333333333,
+   "single_hypothesis": 0.09523809523809523
+  },
+  "final_modes": {
+   "answered": 103,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "nointerp": {
+  "mean_s": 0.8327135124595995,
+  "share_s0": 0.08571428571428572,
+  "share_submitted": 0.9142857142857143,
+  "per_difficulty": {
+   "easy": 0.999765105690633,
+   "hard": 0.705692170960183,
+   "medium": 0.7890441469341988
+  },
+  "per_domain": {
+   "m0_gravity": 0.999984548612586,
+   "m10_be_distribution": 0.9651139158136536,
+   "m11_heat_transfer": 0.999059922368323,
+   "m1_coulomb_force": 0.6524008799861313,
+   "m2_magnetic_force": 0.9997134731869667,
+   "m3_fourier_law": 0.9999999999999997,
+   "m4_snell_law": 0.6666666666666657,
+   "m5_radioactive_decay": 0.9673435584926389,
+   "m6_underdamped_harmonic": 0.6659832797028145,
+   "m7_malus_law": 0.9999999999999997,
+   "m8_sound_speed": 0.6664711885708726,
+   "m9_hooke_law": 0.45470139812555455
+  },
+  "tokens_per_run": 97598.97142857143,
+  "completion_tokens_per_run": 18585.257142857143,
+  "model_calls_per_run": 9.228571428571428,
+  "agent_tool_calls_per_run": 6.514285714285714,
+  "experiments_per_run": 5.828571428571428,
+  "input_sets_per_run": 21.4,
+  "python_calls_per_run": 0.0,
+  "wall_s_per_run": 547.8714285714286,
+  "symptom_share": {
+   "invalid_expression": 0.02857142857142857,
+   "no_submission": 0.08571428571428572,
+   "few_experiments": 0.02857142857142857,
+   "narrow_variable": 0.6285714285714286,
+   "confound_not_isolated": 0.4,
+   "own_error_high": 0.17142857142857143,
+   "single_hypothesis": 0.0
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.14285714285714285,
+   "no_submission": 0.42857142857142855,
+   "few_experiments": 0.0,
+   "narrow_variable": 0.5714285714285714,
+   "confound_not_isolated": 0.42857142857142855,
+   "own_error_high": 0.2857142857142857,
+   "single_hypothesis": 0.0
+  },
+  "final_modes": {
+   "answered": 32,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "spread": {
+  "tasks": 36,
+  "seed_mad_mean": 0.12146944163091741,
+  "between_task_mad_of_means": 0.21978872334054994,
+  "between_task_sd_of_means": 0.23748871565676874
+ },
+ "gpu_hours": 1.75,
+ "runs_per_gpu_hour": 80.57142857142857
+}
+{
+ "n_runs": {
+  "code": 106,
+  "nointerp": 35,
+  "errors": 3
+ },
+ "code": {
+  "mean_s": 0.8590190048200458,
+  "share_s0": 0.02830188679245283,
+  "share_submitted": 0.9811320754716981,
+  "per_difficulty": {
+   "easy": 0.9988030086528474,
+   "hard": 0.7097169930834615,
+   "medium": 0.872802784487731
+  },
+  "per_domain": {
+   "m0_gravity": 0.8304152063856297,
+   "m10_be_distribution": 0.760483383216418,
+   "m11_heat_transfer": 0.9877423013349083,
+   "m1_coulomb_force": 0.8080202386697786,
+   "m2_magnetic_force": 0.9081133382571692,
+   "m3_fourier_law": 1.0,
+   "m4_snell_law": 0.9999999999999992,
+   "m5_radioactive_decay": 0.9038362522417633,
+   "m6_underdamped_harmonic": 0.9993969883047377,
+   "m7_malus_law": 0.6929657921968624,
+   "m8_sound_speed": 0.9664294455540176,
+   "m9_hooke_law": 0.4607844999952035
+  },
+  "tokens_per_run": 279993.5,
+  "completion_tokens_per_run": 14152.16037735849,
+  "model_calls_per_run": 16.67924528301887,
+  "agent_tool_calls_per_run": 12.339622641509434,
+  "experiments_per_run": 3.8867924528301887,
+  "input_sets_per_run": 17.40566037735849,
+  "python_calls_per_run": 8.150943396226415,
+  "wall_s_per_run": 588.3452830188679,
+  "symptom_share": {
+   "invalid_expression": 0.018867924528301886,
+   "no_submission": 0.018867924528301886,
+   "few_experiments": 0.25471698113207547,
+   "narrow_variable": 0.6886792452830188,
+   "confound_not_isolated": 0.39622641509433965,
+   "own_error_high": 0.1509433962264151,
+   "single_hypothesis": 0.41509433962264153
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.047619047619047616,
+   "no_submission": 0.09523809523809523,
+   "few_experiments": 0.047619047619047616,
+   "narrow_variable": 0.5238095238095238,
+   "confound_not_isolated": 0.19047619047619047,
+   "own_error_high": 0.3333333333333333,
+   "single_hypothesis": 0.09523809523809523
+  },
+  "final_modes": {
+   "answered": 103,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "nointerp": {
+  "mean_s": 0.8327135124595995,
+  "share_s0": 0.08571428571428572,
+  "share_submitted": 0.9142857142857143,
+  "per_difficulty": {
+   "easy": 0.999765105690633,
+   "hard": 0.705692170960183,
+   "medium": 0.7890441469341988
+  },
+  "per_domain": {
+   "m0_gravity": 0.999984548612586,
+   "m10_be_distribution": 0.9651139158136536,
+   "m11_heat_transfer": 0.999059922368323,
+   "m1_coulomb_force": 0.6524008799861313,
+   "m2_magnetic_force": 0.9997134731869667,
+   "m3_fourier_law": 0.9999999999999997,
+   "m4_snell_law": 0.6666666666666657,
+   "m5_radioactive_decay": 0.9673435584926389,
+   "m6_underdamped_harmonic": 0.6659832797028145,
+   "m7_malus_law": 0.9999999999999997,
+   "m8_sound_speed": 0.6664711885708726,
+   "m9_hooke_law": 0.45470139812555455
+  },
+  "tokens_per_run": 97598.97142857143,
+  "completion_tokens_per_run": 18585.257142857143,
+  "model_calls_per_run": 9.228571428571428,
+  "agent_tool_calls_per_run": 6.514285714285714,
+  "experiments_per_run": 5.828571428571428,
+  "input_sets_per_run": 21.4,
+  "python_calls_per_run": 0.0,
+  "wall_s_per_run": 547.8714285714286,
+  "symptom_share": {
+   "invalid_expression": 0.02857142857142857,
+   "no_submission": 0.08571428571428572,
+   "few_experiments": 0.02857142857142857,
+   "narrow_variable": 0.6285714285714286,
+   "confound_not_isolated": 0.4,
+   "own_error_high": 0.17142857142857143,
+   "single_hypothesis": 0.0
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.14285714285714285,
+   "no_submission": 0.42857142857142855,
+   "few_experiments": 0.0,
+   "narrow_variable": 0.5714285714285714,
+   "confound_not_isolated": 0.42857142857142855,
+   "own_error_high": 0.2857142857142857,
+   "single_hypothesis": 0.0
+  },
+  "final_modes": {
+   "answered": 32,
+   "tools_disabled_retry": 2,
+   "tools_disabled": 1
+  }
+ },
+ "spread": {
+  "tasks": 36,
+  "seed_mad_mean": 0.12146944163091741,
+  "between_task_mad_of_means": 0.21978872334054994,
+  "between_task_sd_of_means": 0.23748871565676874
+ },
+ "gpu_hours": 1.75,
+ "runs_per_gpu_hour": 80.57142857142857
+}
