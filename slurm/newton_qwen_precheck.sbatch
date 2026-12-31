@@ -68,7 +68,14 @@ cat runs/newton/qwen_smoke.json
 grep -q '"run_experiment"' runs/newton/qwen_smoke.json && grep -q 'final_law' runs/newton/qwen_smoke.json \
   || { echo "SMOKE TEST FAILED"; exit 4; }
 echo "== pre-check"
-$PY -m newton.precheck --endpoints $U --parallel 16 ${PRECHECK_ARGS:---out runs/newton/precheck}
-rc=$?; echo "$(date) pre-check exit $rc"
+# PRECHECK_ARGS may hold several argument sets separated by ";" (conditions run one after another).
+rc=0
+IFS=';' read -ra SETS <<< "${PRECHECK_ARGS:---out runs/newton/precheck}"
+for A in "${SETS[@]}"; do
+  echo "== pre-check: $A"
+  $PY -m newton.precheck --endpoints $U --parallel 16 $A; r=$?; [ $r -ne 0 ] && rc=$r
+  echo "$(date) pre-check ($A) exit $r"
+done
+echo "$(date) pre-check exit $rc"
 rsync -a $N/runs/newton/ /mnt/rds/VipinRDS/VipinRDS/users/yxs1432/projects/boostrsi/runs/newton_copy/
 exit $rc

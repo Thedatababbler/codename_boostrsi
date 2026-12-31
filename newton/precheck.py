@@ -41,6 +41,7 @@ def main(argv=None):
     ap.add_argument("--max-tasks", type=int, default=None, help="smoke tests only")
     ap.add_argument("--parts", default="code,nointerp")
     ap.add_argument("--system", default="simple_system")
+    ap.add_argument("--noise", type=float, default=0.0, help="the benchmark's relative Gaussian noise level")
     ap.add_argument("--difficulties", default="easy,medium,hard")
     args = ap.parse_args(argv)
     e = args.endpoints
@@ -50,7 +51,7 @@ def main(argv=None):
     from newton.llm_config import make_llm
     llm = make_llm(bases, log_path=out / "calls.jsonl")
     tasks = S.precheck_tasks(system=args.system, difficulties=args.difficulties.split(","))[: args.max_tasks]
-    json.dump({"system": args.system, "difficulties": args.difficulties, "tasks": tasks, "seeds": SEEDS, "nointerp_seed": SEEDS[0], "endpoints": len(bases),
+    json.dump({"system": args.system, "noise": args.noise, "difficulties": args.difficulties, "tasks": tasks, "seeds": SEEDS, "nointerp_seed": SEEDS[0], "endpoints": len(bases),
                "graph_code": base_graph(True).to_json(), "graph_nointerp": base_graph(False).to_json()},
               open(out / "config.json", "w"), indent=1)
     done = set()
@@ -71,7 +72,8 @@ def main(argv=None):
         t, s, ca = j
         lab = f"{t.replace('/', '__')}__s{s}__{'code' if ca else 'nointerp'}"
         try:
-            r = Run(base_graph(ca), t, s, llm, out, code_assisted=ca, label=lab, tag="precheck").run()
+            r = Run(base_graph(ca), t, s, llm, out, code_assisted=ca, noise=args.noise, label=lab,
+                    tag="precheck").run()
             print(f"{lab}: s={r['s']:.3f} exp={r['experiments_used']} py={r['python_calls']} "
                   f"tok={r['tokens']['prompt'] + r['tokens']['completion']} wall={r['wall_s']}", flush=True)
         except Exception as ex:  # noqa: BLE001 - logged, the run counts as an error
