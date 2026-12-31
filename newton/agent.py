@@ -578,8 +578,10 @@ def not_isolated(tid: str, experiments: list) -> list[str]:
         seen = {}
         ok = False
         for i in inputs:
-            key = tuple(i.get(m) for m in others) + tuple(sorted((k, str(v)) for k, v in i.items() if k not in names))
-            seen.setdefault(key, set()).add(i.get(n))
+            # values compared as text: an input value may be a list (fix 2026-12-31: 3 pre-check runs crashed here)
+            key = tuple(repr(i.get(m)) for m in others) + tuple(sorted((k, repr(v)) for k, v in i.items()
+                                                                       if k not in names))
+            seen.setdefault(key, set()).add(repr(i.get(n)))
             if len(seen[key]) >= 2:
                 ok = True
                 break

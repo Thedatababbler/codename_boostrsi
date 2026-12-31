@@ -60,15 +60,17 @@ def load() -> dict:
     return json.load(open(OUT))
 
 
-def precheck_tasks(sp: dict | None = None) -> list[str]:
-    """One train task per domain x law difficulty at the middle system complexity (simple_system): 36 tasks. If a
-    (domain, difficulty) has several such train tasks, the first by hash."""
+def precheck_tasks(sp: dict | None = None, system: str = "simple_system",
+                   difficulties: list[str] | None = None) -> list[str]:
+    """One train task per domain x law difficulty at one system complexity (default simple_system: 36 tasks; the
+    second pre-check, user 2026-12-31: complex_system, medium and hard: 24 tasks). If a (domain, difficulty) has
+    several such train tasks, the first by hash."""
     sp = sp or load()
     tr = set(sp["splits"]["train"])
     out = []
     for d in B.DOMAINS:
-        for f in B.DIFFICULTIES:
-            c = sorted((t for t in tr if t.startswith(f"{d}/{f}/simple_system/")), key=lambda t: h("task", t))
+        for f in (difficulties or B.DIFFICULTIES):
+            c = sorted((t for t in tr if t.startswith(f"{d}/{f}/{system}/")), key=lambda t: h("task", t))
             out.append(c[0])
     return out
 

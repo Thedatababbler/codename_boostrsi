@@ -40,6 +40,8 @@ def main(argv=None):
     ap.add_argument("--parallel", type=int, default=16)
     ap.add_argument("--max-tasks", type=int, default=None, help="smoke tests only")
     ap.add_argument("--parts", default="code,nointerp")
+    ap.add_argument("--system", default="simple_system")
+    ap.add_argument("--difficulties", default="easy,medium,hard")
     args = ap.parse_args(argv)
     e = args.endpoints
     bases = parse_endpoints(e)
@@ -47,8 +49,8 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     from newton.llm_config import make_llm
     llm = make_llm(bases, log_path=out / "calls.jsonl")
-    tasks = S.precheck_tasks()[: args.max_tasks]
-    json.dump({"tasks": tasks, "seeds": SEEDS, "nointerp_seed": SEEDS[0], "endpoints": len(bases),
+    tasks = S.precheck_tasks(system=args.system, difficulties=args.difficulties.split(","))[: args.max_tasks]
+    json.dump({"system": args.system, "difficulties": args.difficulties, "tasks": tasks, "seeds": SEEDS, "nointerp_seed": SEEDS[0], "endpoints": len(bases),
                "graph_code": base_graph(True).to_json(), "graph_nointerp": base_graph(False).to_json()},
               open(out / "config.json", "w"), indent=1)
     done = set()

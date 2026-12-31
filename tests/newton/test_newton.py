@@ -160,3 +160,12 @@ def test_empty_reply_is_nudged_then_law_taken(tmp_path):
     r = Run(A.base_graph(True), "m0_gravity/easy/vanilla_equation/v0", 1, LLM(), tmp_path, label="t").run()
     assert r["submitted"] and r["empty_replies"] and r["empty_replies"][0]["content_chars"] == 0
     assert (tmp_path / "t_transcript.json").exists()
+
+
+def test_not_isolated_accepts_list_values():
+    from newton import agent as A
+    tid = next(t for t in __import__("newton.splits", fromlist=["x"]).precheck_tasks())
+    names = A.B.input_names(tid)
+    e = [{"inputs": [{**{n: 1.0 for n in names}, names[0]: [1, 2]}, {**{n: 1.0 for n in names}, names[0]: 3.0}]}]
+    bad = A.not_isolated(tid, e)          # must not raise TypeError on the list value
+    assert names[0] not in bad
