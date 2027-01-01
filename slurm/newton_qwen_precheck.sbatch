@@ -43,11 +43,9 @@ BASE=(--model-path "$MODEL" --served-model-name qwen3.5-27b --host 127.0.0.1 --p
 # Start-up configurations tried in order; each must pass the smoke test (one tool call, one text answer with
 # <final_law>). On A100 the default configuration served broken output (2026-12-31: empty tool call, reasoning ran to
 # the token limit), so A100 tries triton attention first.
-if grep -q A100 $OUT/gpus.txt; then
-  CONFIGS=("--attention-backend triton" "--attention-backend triton --disable-cuda-graph" "")
-else
-  CONFIGS=("" "--attention-backend triton" "--attention-backend triton --disable-cuda-graph")
-fi
+# 2026-12-31: on 2 A100 (tensor parallel 2, Exclusive_Process) every configuration served garbage; on 1 H200 (tensor
+# parallel 1) the default configuration was fine. Jobs now use one GPU (the model fits in 80 GB).
+CONFIGS=("" "--attention-backend triton" "--attention-backend triton --disable-cuda-graph")
 cat > $STG/smoke.py <<'PY'
 import json, sys
 sys.path.insert(0, ".")
