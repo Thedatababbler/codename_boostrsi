@@ -1,0 +1,69 @@
+{
+ "n_runs": {
+  "code": 72,
+  "nointerp": 0,
+  "errors": 0
+ },
+ "code": {
+  "mean_s": 0.5867692564816137,
+  "share_s0": 0.027777777777777776,
+  "share_submitted": 0.9722222222222222,
+  "per_difficulty": {
+   "hard": 0.5368519196800039,
+   "medium": 0.6366865932832236
+  },
+  "per_domain": {
+   "m0_gravity": 0.3974044791444851,
+   "m10_be_distribution": 0.908274328714007,
+   "m11_heat_transfer": 0.24668327855261651,
+   "m1_coulomb_force": 0.6608693273822945,
+   "m2_magnetic_force": 0.5037240641506474,
+   "m3_fourier_law": 0.6054012036075992,
+   "m4_snell_law": 0.5339101271163823,
+   "m5_radioactive_decay": 0.49382555731981254,
+   "m6_underdamped_harmonic": 0.8296026034986883,
+   "m7_malus_law": 0.4081045726764399,
+   "m8_sound_speed": 0.9405555078889979,
+   "m9_hooke_law": 0.5128760277273946
+  },
+  "tokens_per_run": 471368.9166666667,
+  "completion_tokens_per_run": 21526.416666666668,
+  "model_calls_per_run": 20.75,
+  "agent_tool_calls_per_run": 15.01388888888889,
+  "experiments_per_run": 5.444444444444445,
+  "input_sets_per_run": 23.416666666666668,
+  "python_calls_per_run": 9.23611111111111,
+  "wall_s_per_run": 4523.079166666666,
+  "symptom_share": {
+   "invalid_expression": 0.027777777777777776,
+   "no_submission": 0.027777777777777776,
+   "few_experiments": 0.041666666666666664,
+   "narrow_variable": 0.7222222222222222,
+   "confound_not_isolated": 0.4722222222222222,
+   "own_error_high": 0.2361111111111111,
+   "single_hypothesis": 0.19444444444444445
+  },
+  "symptom_share_failed": {
+   "invalid_expression": 0.03636363636363636,
+   "no_submission": 0.03636363636363636,
+   "few_experiments": 0.03636363636363636,
+   "narrow_variable": 0.6545454545454545,
+   "confound_not_isolated": 0.38181818181818183,
+   "own_error_high": 0.2909090909090909,
+   "single_hypothesis": 0.2
+  },
+  "final_modes": {
+   "answered": 63,
+   "tools_disabled": 5,
+   "tools_disabled_retry": 4
+  }
+ },
+ "spread": {
+  "tasks": 24,
+  "seed_mad_mean": 0.16627388150790515,
+  "between_task_mad_of_means": 0.3052044473073476,
+  "between_task_sd_of_means": 0.2544742737052464
+ },
+ "gpu_hours": 6.0,
+ "runs_per_gpu_hour": 12.0
+}
