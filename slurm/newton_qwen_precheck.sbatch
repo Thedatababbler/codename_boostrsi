@@ -27,30 +27,26 @@ $E/bin/python -c "import torch,sys; sys.exit(0 if torch.backends.cudnn.version()
   UV_CACHE_DIR=$S/uv-cache /home/yxs1432/.local/bin/uv pip install -p $E/bin/python "nvidia-cudnn-cu12>=9.15,<10" 2>&1 | tail -3
 echo "cuDNN $($E/bin/python -c 'import torch; print(torch.backends.cudnn.version())')"
 nvidia-smi -i "$CUDA_VISIBLE_DEVICES" --query-gpu=index,name,memory.total,driver_version --format=csv,noheader | tee $OUT/gpus.txt
+# Stage the code and the NewtonBench env on scratch: on aisct01 every fresh Python process took minutes to import numpy
+# from RDS, so each law evaluation (a new process) timed out (2026-12-31). Results are still written to RDS.
+STG=$S/stage/job-$SLURM_JOB_ID; mkdir -p $STG; t0=$(date +%s)
+rsync -a --no-times --exclude runs --exclude .git $N/ $STG/repo/
+rsync -a --no-times /mnt/rds/VipinRDS/VipinRDS/users/yxs1432/envs/newtonbench/ $STG/newtonbench/
+PY=$STG/newtonbench/bin/python; echo "staged on scratch in $(( $(date +%s) - t0 )) s"; cd $STG/repo
 echo "== unit tests"; $PY -m pytest -q -p no:cacheprovider tests/newton 2>&1 | tail -3
 BASE=(--model-path "$MODEL" --served-model-name qwen3.5-27b --host 127.0.0.1 --port $PORT --tp-size $NG
       --context-length 131072 --mem-fraction-static 0.85 --reasoning-parser qwen3 --tool-call-parser qwen3_coder
       --random-seed 0)
-# Start-up configurations tried in order; the first that serves is used and recorded.
-CONFIGS=("" "--attention-backend triton" "--attention-backend triton --disable-cuda-graph")
-OK=
-for k in 0 1 2; do
-  X=${CONFIGS[$k]}
-  echo "sglang $($E/bin/python -c 'import sglang; print(sglang.__version__)') ${BASE[*]} $X" | tee $OUT/server_config.txt
-  $E/bin/python -m sglang.launch_server "${BASE[@]}" $X > $OUT/sglang-$k.log 2>&1 &
-  PID=$!; trap 'kill $PID 2>/dev/null; wait 2>/dev/null' EXIT
-  for i in $(seq 1 120); do
-    curl -sf http://127.0.0.1:$PORT/v1/models >/dev/null && { OK=1; break; }
-    kill -0 $PID 2>/dev/null || break; sleep 15; done
-  [ -n "$OK" ] && break
-  echo "configuration $k failed:"; grep -iE "Error|error" $OUT/sglang-$k.log | tail -8 | cut -c1-300
-  kill $PID 2>/dev/null; wait $PID 2>/dev/null; sleep 10
-done
-[ -n "$OK" ] || { echo "no server configuration started"; exit 3; }
-U=http://127.0.0.1:$PORT/v1; echo "$(date) server ready $U"; echo $U > runs/newton/qwen_endpoint.txt
-echo "== smoke test (tool call, then a text answer)"
-$PY - $U > runs/newton/qwen_smoke.json <<'PY'
-import json, sys, time
+# Start-up configurations tried in order; each must pass the smoke test (one tool call, one text answer with
+# <final_law>). On A100 the default configuration served broken output (2026-12-31: empty tool call, reasoning ran to
+# the token limit), so A100 tries triton attention first.
+if grep -q A100 $OUT/gpus.txt; then
+  CONFIGS=("--attention-backend triton" "--attention-backend triton --disable-cuda-graph" "")
+else
+  CONFIGS=("" "--attention-backend triton" "--attention-backend triton --disable-cuda-graph")
+fi
+cat > $STG/smoke.py <<'PY'
+import json, sys
 sys.path.insert(0, ".")
 from newton.llm_config import make_llm
 llm = make_llm([sys.argv[1]])
@@ -64,13 +60,33 @@ r2 = llm.chat([{"role": "user", "content": "Reply with <final_law>def f(x): retu
 print(json.dumps({"tool_call": [c["function"] for c in r1["tool_calls"]], "finish1": r1["finish_reason"],
                   "content2": r2["content"][:200], "reasoning2_chars": len(r2["reasoning"]), "usage1": r1["usage"]}))
 PY
-cat runs/newton/qwen_smoke.json
-grep -q '"run_experiment"' runs/newton/qwen_smoke.json && grep -q 'final_law' runs/newton/qwen_smoke.json \
-  || { echo "SMOKE TEST FAILED"; exit 4; }
+OK=
+for k in 0 1 2; do
+  X=${CONFIGS[$k]}
+  echo "sglang $($E/bin/python -c 'import sglang; print(sglang.__version__)') ${BASE[*]} $X" | tee $OUT/server_config.txt
+  $E/bin/python -m sglang.launch_server "${BASE[@]}" $X > $OUT/sglang-$k.log 2>&1 &
+  PID=$!; trap 'kill $PID 2>/dev/null; wait 2>/dev/null' EXIT
+  UP=
+  for i in $(seq 1 120); do
+    curl -sf http://127.0.0.1:$PORT/v1/models >/dev/null && { UP=1; break; }
+    kill -0 $PID 2>/dev/null || break; sleep 15; done
+  if [ -n "$UP" ]; then
+    U=http://127.0.0.1:$PORT/v1; echo "$(date) server up (configuration $k), smoke test"
+    $PY $STG/smoke.py $U > $N/runs/newton/qwen_smoke-$k.json 2>&1; cat $N/runs/newton/qwen_smoke-$k.json | cut -c1-400
+    if grep -q '"run_experiment"' $N/runs/newton/qwen_smoke-$k.json && grep -q 'final_law' $N/runs/newton/qwen_smoke-$k.json; then
+      OK=1; echo "configuration $k passed"; break; fi
+    echo "configuration $k: SMOKE TEST FAILED"
+  else
+    echo "configuration $k did not start:"; grep -iE "Error|error" $OUT/sglang-$k.log | tail -8 | cut -c1-300
+  fi
+  kill $PID 2>/dev/null; wait $PID 2>/dev/null; sleep 20
+done
+[ -n "$OK" ] || { echo "no server configuration passed the smoke test"; exit 3; }
+echo $U > $N/runs/newton/qwen_endpoint.txt
 echo "== pre-check"
 # PRECHECK_ARGS may hold several argument sets separated by ";" (conditions run one after another).
 rc=0
-IFS=';' read -ra SETS <<< "${PRECHECK_ARGS:---out runs/newton/precheck}"
+IFS=';' read -ra SETS <<< "${PRECHECK_ARGS:---out $N/runs/newton/precheck}"
 for A in "${SETS[@]}"; do
   echo "== pre-check: $A"
   $PY -m newton.precheck --endpoints $U --parallel 16 $A; r=$?; [ $r -ne 0 ] && rc=$r
