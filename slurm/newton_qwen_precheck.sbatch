@@ -26,7 +26,7 @@ OUT=$N/runs/slurm/job-$SLURM_JOB_ID; mkdir -p $OUT; PORT=$((21000 + (SLURM_JOB_I
 $E/bin/python -c "import torch,sys; sys.exit(0 if torch.backends.cudnn.version() >= 91500 else 1)" 2>/dev/null || \
   UV_CACHE_DIR=$S/uv-cache /home/yxs1432/.local/bin/uv pip install -p $E/bin/python "nvidia-cudnn-cu12>=9.15,<10" 2>&1 | tail -3
 echo "cuDNN $($E/bin/python -c 'import torch; print(torch.backends.cudnn.version())')"
-nvidia-smi -i "$CUDA_VISIBLE_DEVICES" --query-gpu=index,name,memory.total,driver_version --format=csv,noheader | tee $OUT/gpus.txt
+nvidia-smi -i "$CUDA_VISIBLE_DEVICES" --query-gpu=index,name,memory.total,driver_version,compute_mode --format=csv,noheader | tee $OUT/gpus.txt
 # Stage the code and the NewtonBench env on scratch: on aisct01 every fresh Python process took minutes to import numpy
 # from RDS, so each law evaluation (a new process) timed out (2026-12-31). Results are still written to RDS.
 STG=$S/stage/job-$SLURM_JOB_ID; mkdir -p $STG; t0=$(date +%s)
@@ -36,7 +36,10 @@ PY=$STG/newtonbench/bin/python; echo "staged on scratch in $(( $(date +%s) - t0 
 echo "== unit tests"; $PY -m pytest -q -p no:cacheprovider tests/newton 2>&1 | tail -3
 BASE=(--model-path "$MODEL" --served-model-name qwen3.5-27b --host 127.0.0.1 --port $PORT --tp-size $NG
       --context-length 131072 --mem-fraction-static 0.85 --reasoning-parser qwen3 --tool-call-parser qwen3_coder
-      --random-seed 0)
+      --random-seed 0 --disable-fast-image-processor)
+# --disable-fast-image-processor: SGLang otherwise preprocesses the warm-up image on the GPU from its main process;
+# on the aisc A100 nodes that extra CUDA context is refused ("device busy or unavailable", 2026-12-31, aisct03).
+# Our tasks are text only, so preprocessing on the CPU changes nothing for them.
 # Start-up configurations tried in order; each must pass the smoke test (one tool call, one text answer with
 # <final_law>). On A100 the default configuration served broken output (2026-12-31: empty tool call, reasoning ran to
 # the token limit), so A100 tries triton attention first.
