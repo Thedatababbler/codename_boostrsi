@@ -24,6 +24,7 @@ from sagraph.playbook import Playbook
 from sagraph.weights import SymptomTracker
 
 EXPLORE_TRIGGERS = ("stagnation", "flat")
+MAX_LOST = 3
 
 
 def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, patience: int | None = 2,
@@ -63,7 +64,14 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
             tried_types.setdefault(c.get("target_symptom"), set()).update(P.added_types(c))
         last_accepted = bool(pr["decision"].get("accepted"))
     stall, hist = 0, []
-    for rnd in range(start_round, start_round + max_rounds):
+    # NewtonBench (opts set, 2027-01-02): a round lost to invalid planner output (no legal candidate after all
+    # repeats) does not count - neither toward max_rounds nor toward patience; at most MAX_LOST such rounds per call
+    extra, lost_rounds = 0, 0
+    rnd = start_round - 1
+    while True:
+        rnd += 1
+        if rnd >= start_round + max_rounds + extra:
+            break
         t0 = time.time()
         tag = f"{task_tag}:r{rnd}"
         # 1-2 observe, diagnose
@@ -194,6 +202,7 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
                    "planner": {"replies": res["raw"], "log": plog, "dropped": res["dropped"],
                                "set_violations": res["set_violations"], "usage": res["usage"],
                                "lost_derivations": lost},
+                   "slots": slots, "growth_options": opts.to_json() if opts is not None else None,
                    "candidates": [], "decision": {"accepted": False, "best": None, "measure": None,
                                                   "note": "no legal candidate; no trial"},
                    "frozen_check_problems": [], "seconds": round(time.time() - t0)}
@@ -201,6 +210,17 @@ def grow(adapter, graph: Graph, playbook: Playbook, out: Path, max_rounds: int, 
                 f.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
             hist.append(rec)
             last_accepted = False
+            if opts is not None and lost_rounds < MAX_LOST:
+                lost_rounds += 1
+                extra += 1
+                stall -= 1
+                rec["not_counted"] = True
+                with open(out / "rounds.jsonl", "r+") as f:     # mark the logged record as not counted
+                    lines = f.read().splitlines()
+                    lines[-1] = json.dumps(rec, ensure_ascii=False, default=str)
+                    f.seek(0)
+                    f.write("\n".join(lines) + "\n")
+                    f.truncate()
             if patience is not None and stall >= patience:
                 break
             continue

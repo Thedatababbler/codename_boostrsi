@@ -24,6 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 NB = Path(os.environ.get("NEWTONBENCH_ROOT", ROOT / "third_party" / "NewtonBench"))
 KEY_VARS = ("OPENAI_API_KEY", "OPENROUTER_API_KEY", "OPENAI_BASE_URL", "OPENAI_API_BASE", "ANTHROPIC_API_KEY",
             "GEMINI_API_KEY", "GOOGLE_API_KEY", "DEEPSEEK_API_KEY")
+# the relay for the planner / failure classifier (gpt-6-luna). Not blanked here (our own client reads it), but removed
+# from the environment of every child process (law evaluation, the agent's python); the benchmark never reads it.
+RELAY_VARS = ("NEWTON_RELAY_KEY", "NEWTON_RELAY_BASE")
 
 
 def _block_credentials():
@@ -83,13 +86,27 @@ def input_names(tid: str) -> list[str]:
     return [a.strip() for a in re.search(r"\((.*)\)", sig).group(1).split(",") if a.strip()]
 
 
-def run_experiments(tid: str, inputs: list, noise: float = 0.0):
+_NOISE_LOCK = __import__("threading").Lock()
+
+
+def run_experiments(tid: str, inputs: list, noise: float = 0.0, noise_seed: int | None = None):
     """The benchmark's experiment call for a list of input dicts (at most MAX_POINTS). Returns (results, text)
-    exactly as the benchmark formats them for its agents."""
+    exactly as the benchmark formats them for its agents.
+    noise_seed (2027-01-02): the benchmark draws its noise from the global `random` / `numpy.random` generators; with a
+    seed, both are seeded right before the call under a process-wide lock, so a run's noise depends only on its own
+    seed and call index, not on other runs in the same process. The benchmark's code is not changed."""
     import json
 
     from utils.code_assisted_agent import format_experiment_results, run_experiment_from_response
     t = parse_task(tid)
     resp = "<run_experiment>\n" + json.dumps(inputs) + "\n</run_experiment>"
-    res = run_experiment_from_response(module(t["domain"]), resp, t["system"], noise, t["difficulty"], t["version"])
+    with _NOISE_LOCK:
+        if noise and noise_seed is not None:
+            import random
+
+            import numpy as np
+            random.seed(noise_seed)
+            np.random.seed(noise_seed & 0xFFFFFFFF)
+        res = run_experiment_from_response(module(t["domain"]), resp, t["system"], noise, t["difficulty"],
+                                           t["version"])
     return res, format_experiment_results(res)

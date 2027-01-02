@@ -169,7 +169,7 @@ def extract_law(text: str):
 
 def run_python(code: str, timeout: int = PY_TIMEOUT) -> str:
     """A fresh python process (the NewtonBench venv), no network variables, in a temporary directory."""
-    env = {k: v for k, v in os.environ.items() if k not in B.KEY_VARS}
+    env = {k: v for k, v in os.environ.items() if k not in B.KEY_VARS + B.RELAY_VARS}
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "code.py"
         f.write_text(code)
@@ -187,7 +187,7 @@ def evaluate_law(tid: str, law: str | None, eval_seed: int) -> dict:
     if not law:
         return {"rmsle": None, "s": 0.0, "symbolic_equivalent": False, "error": "no law submitted", "seconds": 0.0}
     t0 = time.time()
-    env = {k: v for k, v in os.environ.items() if k not in B.KEY_VARS}
+    env = {k: v for k, v in os.environ.items() if k not in B.KEY_VARS + B.RELAY_VARS}
     try:
         r = subprocess.run([sys.executable, str(ROOT / "newton" / "evalproc.py")], input=json.dumps(
             {"task": tid, "law": law, "seed": eval_seed}), capture_output=True, text=True, timeout=EVAL_TIMEOUT,
@@ -201,6 +201,12 @@ def evaluate_law(tid: str, law: str | None, eval_seed: int) -> dict:
     out["s"] = 1.0 / (1.0 + rm) if ok else 0.0
     out["seconds"] = round(time.time() - t0, 2)
     return out
+
+
+def noise_seed(tid: str, seed: int, call: int) -> int:
+    """Noise seed of one experiment call: depends only on the task, the run's seed and the call's index."""
+    import hashlib
+    return int(hashlib.sha256(f"newton-noise:{tid}:{seed}:{call}".encode()).hexdigest()[:8], 16)
 
 
 def task_eval_seed(tid: str) -> int:
@@ -251,7 +257,8 @@ class Run:
                 exps, note = exps[:B.MAX_POINTS], f"\n(only the first {B.MAX_POINTS} input sets were run)"
             self.counts["run_experiment"] += 1
             try:
-                res, text = B.run_experiments(self.tid, exps, self.noise)
+                res, text = B.run_experiments(self.tid, exps, self.noise,
+                                              noise_seed=noise_seed(self.tid, self.seed, self.counts["run_experiment"]))
             except Exception as e:  # noqa: BLE001 - a malformed request is the agent's error, reported back
                 res, text = None, f"[Experiment Results - Error]\n{type(e).__name__}: {str(e)[:300]}"
             self.experiments.append({"inputs": exps, "outputs": res})
@@ -538,7 +545,7 @@ def own_data_check(tid: str, law: str | None, experiments: list) -> dict:
     if not inputs:
         inputs = [dict(e) for ex in experiments for e in ex.get("inputs", []) if isinstance(e, dict)
                   and all(_num(e.get(n)) for n in names)][:50] or [{n: 1.0 for n in names}]
-    env = {k: v for k, v in os.environ.items() if k not in B.KEY_VARS}
+    env = {k: v for k, v in os.environ.items() if k not in B.KEY_VARS + B.RELAY_VARS}
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "law.py"
         f.write_text(code)

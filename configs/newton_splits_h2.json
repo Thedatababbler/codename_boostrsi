@@ -1,0 +1,163 @@
+{
+ "seed": 20270101,
+ "system": "complex_system",
+ "noise": 0.0001,
+ "difficulties": [
+  "medium",
+  "hard"
+ ],
+ "rule": "Splits for condition H2 (complex_system, noise 1e-4, medium and hard laws), user instruction 2027-01-01.\n\nPool: per domain 2 difficulties x 3 law versions = 6 tasks (72 over 12 domains).\nDomains: the same seeded hash as newton/splits.py (SEED 20261224): 9 source domains, 3 unseen domains (unseen are not\nrun in the 2027-01-01 instruction). Inside every source domain and difficulty the 3 versions are ordered by\nsha256(\"20270101:h2:<task>\") and go to train, heldout, test, one each: per source domain 2 / 2 / 2 tasks (one medium\nand one hard in every split); 18 / 18 / 18 overall.",
+ "source_domains": [
+  "m0_gravity",
+  "m11_heat_transfer",
+  "m1_coulomb_force",
+  "m2_magnetic_force",
+  "m4_snell_law",
+  "m5_radioactive_decay",
+  "m6_underdamped_harmonic",
+  "m7_malus_law",
+  "m9_hooke_law"
+ ],
+ "unseen_domains": [
+  "m10_be_distribution",
+  "m3_fourier_law",
+  "m8_sound_speed"
+ ],
+ "splits": {
+  "train": [
+   "m0_gravity/hard/complex_system/v1",
+   "m0_gravity/medium/complex_system/v0",
+   "m11_heat_transfer/hard/complex_system/v0",
+   "m11_heat_transfer/medium/complex_system/v0",
+   "m1_coulomb_force/hard/complex_system/v2",
+   "m1_coulomb_force/medium/complex_system/v0",
+   "m2_magnetic_force/hard/complex_system/v0",
+   "m2_magnetic_force/medium/complex_system/v1",
+   "m4_snell_law/hard/complex_system/v1",
+   "m4_snell_law/medium/complex_system/v1",
+   "m5_radioactive_decay/hard/complex_system/v1",
+   "m5_radioactive_decay/medium/complex_system/v1",
+   "m6_underdamped_harmonic/hard/complex_system/v0",
+   "m6_underdamped_harmonic/medium/complex_system/v1",
+   "m7_malus_law/hard/complex_system/v0",
+   "m7_malus_law/medium/complex_system/v2",
+   "m9_hooke_law/hard/complex_system/v2",
+   "m9_hooke_law/medium/complex_system/v1"
+  ],
+  "heldout": [
+   "m0_gravity/hard/complex_system/v0",
+   "m0_gravity/medium/complex_system/v1",
+   "m11_heat_transfer/hard/complex_system/v1",
+   "m11_heat_transfer/medium/complex_system/v1",
+   "m1_coulomb_force/hard/complex_system/v0",
+   "m1_coulomb_force/medium/complex_system/v2",
+   "m2_magnetic_force/hard/complex_system/v2",
+   "m2_magnetic_force/medium/complex_system/v2",
+   "m4_snell_law/hard/complex_system/v0",
+   "m4_snell_law/medium/complex_system/v0",
+   "m5_radioactive_decay/hard/complex_system/v0",
+   "m5_radioactive_decay/medium/complex_system/v2",
+   "m6_underdamped_harmonic/hard/complex_system/v1",
+   "m6_underdamped_harmonic/medium/complex_system/v2",
+   "m7_malus_law/hard/complex_system/v1",
+   "m7_malus_law/medium/complex_system/v1",
+   "m9_hooke_law/hard/complex_system/v0",
+   "m9_hooke_law/medium/complex_system/v2"
+  ],
+  "test": [
+   "m0_gravity/hard/complex_system/v2",
+   "m0_gravity/medium/complex_system/v2",
+   "m11_heat_transfer/hard/complex_system/v2",
+   "m11_heat_transfer/medium/complex_system/v2",
+   "m1_coulomb_force/hard/complex_system/v1",
+   "m1_coulomb_force/medium/complex_system/v1",
+   "m2_magnetic_force/hard/complex_system/v1",
+   "m2_magnetic_force/medium/complex_system/v0",
+   "m4_snell_law/hard/complex_system/v2",
+   "m4_snell_law/medium/complex_system/v2",
+   "m5_radioactive_decay/hard/complex_system/v2",
+   "m5_radioactive_decay/medium/complex_system/v0",
+   "m6_underdamped_harmonic/hard/complex_system/v2",
+   "m6_underdamped_harmonic/medium/complex_system/v0",
+   "m7_malus_law/hard/complex_system/v2",
+   "m7_malus_law/medium/complex_system/v0",
+   "m9_hooke_law/hard/complex_system/v1",
+   "m9_hooke_law/medium/complex_system/v0"
+  ]
+ },
+ "unseen_tasks": [
+  "m10_be_distribution/hard/complex_system/v0",
+  "m10_be_distribution/hard/complex_system/v1",
+  "m10_be_distribution/hard/complex_system/v2",
+  "m10_be_distribution/medium/complex_system/v0",
+  "m10_be_distribution/medium/complex_system/v1",
+  "m10_be_distribution/medium/complex_system/v2",
+  "m3_fourier_law/hard/complex_system/v0",
+  "m3_fourier_law/hard/complex_system/v1",
+  "m3_fourier_law/hard/complex_system/v2",
+  "m3_fourier_law/medium/complex_system/v0",
+  "m3_fourier_law/medium/complex_system/v1",
+  "m3_fourier_law/medium/complex_system/v2",
+  "m8_sound_speed/hard/complex_system/v0",
+  "m8_sound_speed/hard/complex_system/v1",
+  "m8_sound_speed/hard/complex_system/v2",
+  "m8_sound_speed/medium/complex_system/v0",
+  "m8_sound_speed/medium/complex_system/v1",
+  "m8_sound_speed/medium/complex_system/v2"
+ ],
+ "n": {
+  "train": 18,
+  "heldout": 18,
+  "test": 18
+ },
+ "pool_per_domain": {
+  "m0_gravity": {
+   "medium": 3,
+   "hard": 3
+  },
+  "m1_coulomb_force": {
+   "medium": 3,
+   "hard": 3
+  },
+  "m2_magnetic_force": {
+   "medium": 3,
+   "hard": 3
+  },
+  "m3_fourier_law": {
+   "medium": 3,
+   "hard": 3
+  },
+  "m4_snell_law": {
+   "medium": 3,
+   "hard": 3
+  },
+  "m5_radioactive_decay": {
+   "medium": 3,
+   "hard": 3
+  },
+  "m6_underdamped_harmonic": {
+   "medium": 3,
+   "hard": 3
+  },
+  "m7_malus_law": {
+   "medium": 3,
+   "hard": 3
+  },
+  "m8_sound_speed": {
+   "medium": 3,
+   "hard": 3
+  },
+  "m9_hooke_law": {
+   "medium": 3,
+   "hard": 3
+  },
+  "m10_be_distribution": {
+   "medium": 3,
+   "hard": 3
+  },
+  "m11_heat_transfer": {
+   "medium": 3,
+   "hard": 3
+  }
+ }
+}

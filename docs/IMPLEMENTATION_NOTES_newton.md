@@ -172,3 +172,34 @@ User decision 2026-12-29: no gpt-oss and no vLLM for NewtonBench; use Qwen3.5 (o
   GPU job (slurm/newton_qwen_precheck.sbatch), because the CPU queue was full until 12-31. Two copies queued
   (2 A100 aisc, 1 H200 aiscii); the first to start takes a lock and cancels the other.
 - Consequence: NewtonBench and Frontier-Eng no longer use the same model.
+
+## N13. Stages 1 and 2: preparation (2027-01-02)
+
+- Symptoms, tested on the 144 pre-check-2 runs (fail = s < 0.5, n = 64; success = s >= 0.999, n = 20; run):
+  own_error_high 34% vs 5%; no_submission 11% vs 0%; no_fresh_check 34% vs 20% (the same ratio in H1 and H2);
+  invalid_expression 3% vs 0%; few_points 5% vs 0%. Not usable (at least as frequent in successes): no_repeats
+  39/45, few_forms 73/90, no_one_at_a_time 56/90, early_submit 50/75. Used: own_error_high, no_fresh_check,
+  no_submission, plus the two rare ones (invalid_expression, few_points). Code: newton/symptoms2.py.
+- H2 splits (configs/newton_splits_h2.json, seed 20270101, newton/splits_h2.py): 6 H2 tasks per domain (3 medium,
+  3 hard); source m0 m1 m2 m4 m5 m6 m7 m9 m11, unseen m3 m8 m10; inside each source domain and difficulty 1 / 1 / 1
+  train / heldout / test, i.e. 18 / 18 / 18 tasks.
+- Hand-written reference graph H (newton/graphs.py hand_graph, frozen before any growth result): plan (no tools) ->
+  measure (vary one variable at a time, repeats; up to 7 experiment calls) -> fit (python, at least two forms) ->
+  verify (up to 3 fresh experiment calls) -> submit.
+- Noise seeding: the benchmark draws noise from the global random / numpy.random generators. newton/bench.py now
+  seeds both right before each experiment call, under a process-wide lock, from (task, run seed, call index)
+  (newton/agent.py noise_seed). A run's noise therefore depends only on its own seed; the benchmark's code is not
+  changed. Pre-checks 1 and 2 ran without this (noise not reproducible there).
+- Planner / classifier client newton/relay.py: gpt-6-luna, temperature 0.6, top_p 0.95, max_tokens 32768, seed per
+  call, cached; endpoint and key only from NEWTON_RELAY_BASE / NEWTON_RELAY_KEY; version check (the served model name
+  of every call must equal the first one; otherwise VERSION_ABORT.txt and stop). The relay variables are removed from
+  the environment of every child process (law evaluation, the agent's python).
+- Stage driver newton/stages.py + adapter newton/adapter.py: every comparison runs graphs from scratch (RunStore keyed
+  by graph hash, task, seed; identical graph/task/seed reused). Stage 1 selection: weighted mean s, >= 1% of the
+  control's weighted mean; heldout gate p20 > 0 and mean difference > 0. Stage 2: mean >= 1% over the control, then
+  beats the control on 3 new seeds. Void: same verdict on every use, >= 30 uses.
+- Change to the shared loop (sagraph/rounds.py), NewtonBench only (growth_options set): a round lost to invalid
+  planner output does not count toward max_rounds or patience (at most 3 such rounds per stage; logged with
+  not_counted). Frontier-Eng and tau2 behaviour unchanged (their adapters do not set growth_options).
+- Tests: tests/newton/test_stages.py (noise seeding, relay env and version abort, voiding, heldout gate, confirmation,
+  weighted selection, a lost round through grow()). 60 tests pass (tests/newton + tests/sagraph).
