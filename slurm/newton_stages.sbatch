@@ -6,11 +6,18 @@
 # seed) and planner calls are cached, so a resubmitted job continues where the last one stopped.
 set -uo pipefail
 N=/mnt/rds/VipinRDS/VipinRDS/users/yxs1432/projects/boostrsi-wt-newton; cd $N
-# relay: base URL and the proxy's client key are read from files into the environment of this job only (never printed)
+# relay: the CLIProxyAPI relay runs inside this job on 127.0.0.1 (the aisc nodes cannot reach a relay on the compt
+# nodes, 2027-01-02). Its config (with the proxy's own client key) is copied to a per-job file on scratch (mode 600);
+# the client key goes into this job's environment only (never printed).
 R=/scratch/pioneer/users/yxs1432/tools/cliproxyapi
-export NEWTON_RELAY_BASE=$(cat $R/base_url.txt) NEWTON_RELAY_KEY=$(cat $R/client_key)
-curl -sf -m 30 -H "Authorization: Bearer $NEWTON_RELAY_KEY" $NEWTON_RELAY_BASE/models >/dev/null \
-  && echo "relay reachable" || { echo "relay NOT reachable from $(hostname)"; exit 4; }
+RPORT=$((18000 + SLURM_JOB_ID % 1000)); RCFG=$R/config-job-$SLURM_JOB_ID.yaml
+( umask 077; sed "s/^  port: .*/  port: $RPORT/; s/^  host: .*/  host: \"127.0.0.1\"/" $R/config.yaml > $RCFG )
+( cd $R && exec ./pkg/cli-proxy-api -config $RCFG >> $R/logs/serve-$SLURM_JOB_ID.log 2>&1 ) &
+RPID=$!
+export NEWTON_RELAY_BASE=http://127.0.0.1:$RPORT/v1 NEWTON_RELAY_KEY=$(cat $R/client_key)
+for i in $(seq 1 30); do curl -sf -m 10 -H "Authorization: Bearer $NEWTON_RELAY_KEY" $NEWTON_RELAY_BASE/models >/dev/null && break; sleep 5; done
+curl -sf -m 10 -H "Authorization: Bearer $NEWTON_RELAY_KEY" $NEWTON_RELAY_BASE/models >/dev/null \
+  && echo "relay up on this node" || { echo "relay did not start"; kill $RPID; exit 4; }
 S=/scratch/pioneer/users/yxs1432; E=$S/envs/sglang; PY=/mnt/rds/VipinRDS/VipinRDS/users/yxs1432/envs/newtonbench/bin/python
 export HF_HUB_CACHE=$S/models/hub HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_TOKEN=
 # Toolchain for JIT kernels (flashinfer, triton): CUDA 12.8 and GCC 12.3 (EL8 system gcc 8.5 is too old).
@@ -68,7 +75,7 @@ for k in 0 1 2; do
   echo "config $k failed on GPU 0"; kill $pid 2>/dev/null; wait $pid 2>/dev/null; sleep 20
 done
 [ -n "$K" ] || { echo "no server configuration passed the smoke test"; exit 3; }
-trap 'kill ${PIDS[*]} 2>/dev/null; wait 2>/dev/null' EXIT
+trap 'kill ${PIDS[*]} $RPID 2>/dev/null; rm -f $RCFG; wait 2>/dev/null' EXIT
 for g in $(seq 1 $((NG - 1))); do
   pid=$(start_server $g $K); p=$((PORT + g))
   if wait_up $p $pid && smoke $p; then PIDS+=($pid); URLS+=(http://127.0.0.1:$p/v1); echo "GPU $g up";
