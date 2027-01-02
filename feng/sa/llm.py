@@ -28,6 +28,7 @@ class ToolLLM:
         self.reasoning_effort_ok = reasoning_effort_ok
         self.bases = [b.rstrip("/") for b in bases]
         self.rr = itertools.cycle(range(len(self.bases)))
+        self.down: dict = {}              # base -> time of the last refused connection
         self.lock = threading.Lock()
         self.log_path = log_path
 
@@ -44,9 +45,15 @@ class ToolLLM:
             body["tools"] = tools
             body["tool_choice"] = tool_choice      # "none": tools listed but disabled (M6, NewtonBench)
         err = None
-        for attempt in range(6):
-            with self.lock:
-                base = self.bases[next(self.rr)]
+        for attempt in range(8):
+            with self.lock:   # skip servers that refused a connection in the last 120 s (2027-01-02), if any is up
+                base = None
+                for _ in range(len(self.bases)):
+                    b = self.bases[next(self.rr)]
+                    if time.time() - self.down.get(b, 0) > 120:
+                        base = b
+                        break
+                base = base or self.bases[next(self.rr)]
             body["seed"] = (seed + 1000003 * attempt) % (2 ** 31)
             t0 = time.time()
             try:
@@ -71,6 +78,9 @@ class ToolLLM:
             except (urllib.error.URLError, TimeoutError, KeyError, ValueError, ConnectionError,
                     http.client.HTTPException, OSError) as e:
                 err = e
+                if isinstance(e, (urllib.error.URLError, ConnectionError)) and not isinstance(e, urllib.error.HTTPError):
+                    with self.lock:
+                        self.down[base] = time.time()
                 time.sleep(5 * (attempt + 1))
         raise RuntimeError(f"model call failed after retries: {type(err).__name__}: {str(err)[:300]}")
 

@@ -43,6 +43,9 @@ rsync -a --no-times --exclude runs --exclude .git $N/ $STG/repo/
 rsync -a --no-times /mnt/rds/VipinRDS/VipinRDS/users/yxs1432/envs/newtonbench/ $STG/newtonbench/
 PY=$STG/newtonbench/bin/python; echo "staged on scratch in $(( $(date +%s) - t0 )) s"; cd $STG/repo
 echo "== unit tests"; $PY -m pytest -q -p no:cacheprovider tests/newton 2>&1 | tail -3
+# SGLang's idle-time KV "memory leak" check raised on Qwen3.5 (hybrid mamba) although available + evictable = pool size
+# (2027-01-02: 3 of 4 servers exited with it); as a warning instead of an exit:
+export SGLANG_ENABLE_STRICT_MEM_CHECK_DURING_IDLE=0
 # one server per GPU, each on its own port; the start-up configuration that passed on A100 in pre-check 2 is tried first
 CONFIGS=("" "--attention-backend triton" "--attention-backend triton --disable-cuda-graph")
 cat > $STG/smoke.py <<'PY'
@@ -63,7 +66,7 @@ start_server() {  # $1 gpu index in CUDA_VISIBLE_DEVICES list, $2 config index -
   local g=$1 k=$2 p=$((PORT + $1))
   CUDA_VISIBLE_DEVICES=${G[$g]} $E/bin/python -m sglang.launch_server --model-path "$MODEL" --served-model-name qwen3.5-27b \
     --host 127.0.0.1 --port $p --tp-size 1 --context-length 131072 --mem-fraction-static 0.85 --reasoning-parser qwen3 \
-    --tool-call-parser qwen3_coder --random-seed 0 --disable-fast-image-processor ${CONFIGS[$k]} > $OUT/sglang-g$g-k$k.log 2>&1 &
+    --tool-call-parser qwen3_coder --random-seed 0 --disable-fast-image-processor ${CONFIGS[$k]} >> $OUT/sglang-g$g-k$k.log 2>&1 &
   echo $!
 }
 wait_up() { for i in $(seq 1 120); do curl -sf http://127.0.0.1:$1/v1/models >/dev/null && return 0; kill -0 $2 2>/dev/null || return 1; sleep 15; done; return 1; }
@@ -75,12 +78,24 @@ for k in 0 1 2; do
   echo "config $k failed on GPU 0"; kill $pid 2>/dev/null; wait $pid 2>/dev/null; sleep 20
 done
 [ -n "$K" ] || { echo "no server configuration passed the smoke test"; exit 3; }
-trap 'kill ${PIDS[*]} $RPID 2>/dev/null; rm -f $RCFG; wait 2>/dev/null' EXIT
+PF=$OUT/server_pids; echo "0 ${PIDS[0]}" > $PF; UG=(0)
+trap 'kill $(awk "{print \$2}" $PF) $WPID $RPID 2>/dev/null; rm -f $RCFG; wait 2>/dev/null' EXIT
 for g in $(seq 1 $((NG - 1))); do
   pid=$(start_server $g $K); p=$((PORT + g))
-  if wait_up $p $pid && smoke $p; then PIDS+=($pid); URLS+=(http://127.0.0.1:$p/v1); echo "GPU $g up";
+  if wait_up $p $pid && smoke $p; then echo "$g $pid" >> $PF; UG+=($g); URLS+=(http://127.0.0.1:$p/v1); echo "GPU $g up";
   else echo "GPU $g FAILED its smoke test; not used"; kill $pid 2>/dev/null; fi
 done
+# watchdog: a server that exits is started again with the same configuration (logged); the client skips a server that
+# refuses connections for 120 s, so runs continue on the others meanwhile
+( while true; do sleep 60
+    while read g pid; do
+      if ! kill -0 $pid 2>/dev/null; then
+        echo "$(date) server on GPU $g exited; restarting" | tee -a $OUT/watchdog.log
+        np=$(start_server $g $K); sed -i "s/^$g .*/$g $np/" $PF
+      fi
+    done < <(cat $PF)
+  done ) &
+WPID=$!
 EP=$(IFS=,; echo "${URLS[*]}"); echo "$(date) ${#URLS[@]} servers: $EP"
 echo "== stages"
 $PY -m newton.stages --endpoints $EP --workers $((16 * ${#URLS[@]})) --out $N/runs/newton/stages ${STAGES_ARGS:-}
