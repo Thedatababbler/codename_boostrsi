@@ -142,6 +142,8 @@ class RunStore:
             for line in open(p):
                 try:
                     r = json.loads(line)
+                    if r.get("error"):        # a harness error (not the agent's): the run is redone after a restart
+                        continue
                     self.rows[(r["graph"], r["task"], r["seed"])] = r
                 except (json.JSONDecodeError, KeyError):
                     pass
@@ -163,14 +165,23 @@ class RunStore:
         g = self.graphs[h]
         lab = f"{task.replace('/', '__')}__s{seed}"
         d = self.out / h
-        try:
-            r = A.Run(g, task, seed, self.llm, d, code_assisted=True, noise=self.noise, label=lab,
-                      tag=f"{h}").run()
-            r = {k2: v for k2, v in r.items() if k2 not in ("trace",)}
-            r["error"] = None
-        except Exception as e:  # noqa: BLE001 - a crashed run scores 0 and is logged
+        r = None
+        for attempt in range(2):      # a harness error (e.g. a rejected model request) is retried once
+            try:
+                r = A.Run(g, task, seed, self.llm, d, code_assisted=True, noise=self.noise, label=lab,
+                          tag=f"{h}").run()
+                r = {k2: v for k2, v in r.items() if k2 not in ("trace",)}
+                r["error"] = None
+                break
+            except Exception as e:  # noqa: BLE001
+                err = f"{type(e).__name__}: {str(e)[:300]}"
+                with open(self.out / "errors.jsonl", "a") as f:
+                    f.write(json.dumps({"graph": h, "task": task, "seed": seed, "attempt": attempt, "error": err})
+                            + "\n")
+        if r is None:                 # still failing: scores 0, logged; redone after a restart
+            e_msg = err
             r = {"task": task, "seed": seed, "label": lab, "s": 0.0, "submitted": False, "categories": [],
-                 "error": f"{type(e).__name__}: {str(e)[:300]}", "tokens": {"prompt": 0, "completion": 0},
+                 "error": e_msg, "tokens": {"prompt": 0, "completion": 0},
                  "experiments_used": 0, "python_calls": 0, "check_verdicts": {}, "own_rmsle": None}
         r["graph"] = h
         r["dir"] = str(d)

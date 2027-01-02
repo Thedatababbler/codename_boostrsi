@@ -403,13 +403,28 @@ class Run:
                         continue
                     final_mode = "no_law_after_nudges"
                 break
-            msgs.append({"role": "assistant", "content": r["content"] or None, "tool_calls": r["tool_calls"]})
+            # Fix 2027-01-02: a tool call whose arguments are not valid JSON was echoed back verbatim, and SGLang then
+            # rejected the whole next request (HTTP 400), which ended the run. The echo now carries the arguments
+            # re-serialised ("{}" if they could not be parsed) and the tool result tells the model what went wrong.
+            parsed, echo = [], []
             for tc in r["tool_calls"]:
-                name = tc.get("function", {}).get("name", "")
+                raw_args = tc.get("function", {}).get("arguments") or "{}"
                 try:
-                    args = json.loads(tc.get("function", {}).get("arguments") or "{}")
-                except json.JSONDecodeError:
-                    args = {}
+                    a = json.loads(raw_args)
+                    bad = None
+                except json.JSONDecodeError as e:
+                    a, bad = {}, str(e)
+                parsed.append((tc, a, bad))
+                echo.append({**tc, "function": {**tc.get("function", {}), "arguments": json.dumps(a)}})
+            msgs.append({"role": "assistant", "content": r["content"] or None, "tool_calls": echo})
+            for tc, args, bad in parsed:
+                name = tc.get("function", {}).get("name", "")
+                if bad is not None:
+                    self.events.append({"node": node.id, "event": "invalid_tool_arguments", "tool": name})
+                    msgs.append({"role": "tool", "tool_call_id": tc.get("id", ""),
+                                 "content": f"Error: the arguments of this {name} call were not valid JSON ({bad}); "
+                                            "the call was not run."})
+                    continue
                 if isinstance(args, list) and name == "run_experiment":   # the model passed the list itself
                     args = {"experiments": args}
                 elif not isinstance(args, dict):

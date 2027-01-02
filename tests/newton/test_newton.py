@@ -169,3 +169,23 @@ def test_not_isolated_accepts_list_values():
     e = [{"inputs": [{**{n: 1.0 for n in names}, names[0]: [1, 2]}, {**{n: 1.0 for n in names}, names[0]: 3.0}]}]
     bad = A.not_isolated(tid, e)          # must not raise TypeError on the list value
     assert names[0] not in bad
+
+
+def test_invalid_tool_arguments_are_not_echoed(tmp_path):
+    bad = {"id": "call_bad", "type": "function", "function": {"name": "run_experiment", "arguments": '{"experiments": [{"m": 1,}'}}
+
+    class Rec(FakeLLM):
+        def chat(self, messages, **kw):
+            self.calls.append({"tools": bool(kw.get("tools")), "tool_choice": kw.get("tool_choice", "auto"),
+                               "n_msgs": len(messages), "messages": json.loads(json.dumps(messages))})
+            content, tcs = self.script.pop(0)
+            return {"content": content, "tool_calls": tcs, "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+                    "finish_reason": "stop"}
+    llm = Rec([("", [bad]), (LAW, [])])
+    r = Run(base_graph(True), "m0_gravity/easy/vanilla_equation/v0", 1, llm, tmp_path, label="bad").run()
+    sent = llm.calls[1]["messages"]
+    echoed = [m for m in sent if m.get("tool_calls")][0]["tool_calls"][0]["function"]["arguments"]
+    assert json.loads(echoed) == {}                       # valid JSON sent back to the server
+    assert "not valid JSON" in [m for m in sent if m["role"] == "tool"][0]["content"]
+    assert r["submitted"] and r["experiments_used"] == 0
+    assert any(e.get("event") == "invalid_tool_arguments" for e in r["events"])
